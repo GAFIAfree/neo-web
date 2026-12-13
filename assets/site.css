@@ -115,6 +115,8 @@ h1,h2,h3,p{margin:0}
 .cinta i{color:var(--acc);font-style:normal}
 .cinta.clara{background:var(--acc);margin-top:0}.cinta.clara i{color:var(--ink)}
 @keyframes cinta{to{transform:translateX(-50%)}}
+.banda{position:relative}
+.banda:after{content:"";position:absolute;left:0;right:0;bottom:calc(-2.62vw - 2px);height:calc(5.24vw + 4px);background:var(--acc);z-index:2}
 
 /* ---------- lista de servicios ---------- */
 .seccion{padding-top:clamp(70px,9vw,130px)}
