@@ -243,9 +243,10 @@
   // ---------- presupuesto jugable (sin cifras)
   d.querySelectorAll('.tabla.juego').forEach(function (tb) {
     var filas = tb.querySelectorAll('.cap'), barra = tb.querySelector('.barra-total i'), cuenta = tb.querySelector('.cuenta'),
-        dice = tb.querySelector('.dice'), mat = tb.querySelector('.mat input'), TODO = 'Todo incluido. Abre un capítulo y elige: el total cambia y lo ves al momento.';
+        dice = tb.querySelector('.dice'), mat = tb.querySelector('.mat input'), TODO = 'Todo incluido. Quita lo que no quieras: el total cambia y lo ves al momento.';
     function factor(f, tope) {
       var k = 0, alts = f.querySelectorAll('.op[role=radio]');
+      if (!alts.length) return 1;
       alts.forEach(function (o) { var v = +o.dataset.f; if (tope ? v > k : o.getAttribute('aria-checked') === 'true') k = v; });
       f.querySelectorAll('.op.mas').forEach(function (o) { if (tope || o.getAttribute('aria-checked') === 'true') k += +o.dataset.f; });
       return k;
@@ -255,23 +256,19 @@
     function subt(i) { filas.forEach(function (f) { var sm = f.querySelector('small'); sm.textContent = sm.dataset.d.split('|')[i]; }); }
     function pon_fila(f, on, txt) {
       f.dataset.on = on ? 1 : 0;
-      var e = f.querySelector('.est'); e.setAttribute('aria-pressed', on); e.textContent = on ? 'incluida' : (txt || 'fuera');
+      var e = f.querySelector('.est'); f.querySelector('.abre').setAttribute('aria-pressed', on); e.textContent = on ? 'incluida' : (txt || 'fuera');
     }
     function pinta(msg) {
       var suma = 0, n = 0;
       filas.forEach(function (f) { if (f.dataset.on === '1') { suma += f.dataset.peso * factor(f); n++; } });
       barra.style.width = (suma / MAX * 100 * (mat.checked ? 0.62 : 1)) + '%';
       tb.classList.toggle('mio', mat.checked);
-      cuenta.textContent = n + ' de ' + filas.length + ' capítulos' + (mat.checked ? ' · material tuyo' : '');
+      cuenta.textContent = n + ' de ' + filas.length + ' partidas' + (mat.checked ? ' · material tuyo' : '');
       dice.textContent = msg || (n === filas.length ? TODO : '');
     }
     filas.forEach(function (f) {
       var nom = f.querySelector('.nom').firstChild.textContent, abre = f.querySelector('.abre'), ops = f.querySelector('.ops');
       abre.addEventListener('click', function () {
-        var ab = abre.getAttribute('aria-expanded') !== 'true';
-        abre.setAttribute('aria-expanded', ab); ops.hidden = !ab;
-      });
-      f.querySelector('.est').addEventListener('click', function () {
         var on = f.dataset.on !== '1';
         pon_fila(f, on);
         pinta(on ? '«' + nom + '» vuelve a entrar. El total sube, y lo ves.' : 'Has quitado «' + nom + '». Sin problema: el total baja y nos adaptamos a ti.');
