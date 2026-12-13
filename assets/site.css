@@ -138,21 +138,26 @@ h1,h2,h3,p{margin:0}
 .dos p{font-weight:300;font-size:19px;max-width:520px;margin-top:22px}
 .dos p b{font-weight:600}
 .tabla .tipos{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}
-.tabla .tipos button{border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:11px 18px;font:500 15px Sora,sans-serif;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
-.tabla .tipos button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tabla .tipos{gap:6px 26px}
+.tabla .tipos button{display:inline-flex;align-items:center;gap:10px;border:0;background:transparent;color:var(--ink);padding:9px 0;font:400 17px Sora,sans-serif;cursor:pointer}
+.tabla .tipos button i{width:24px;height:24px;border:1.5px solid var(--ink);border-radius:6px;display:grid;place-items:center;flex:none;transition:background .2s,border-color .2s}
+.tabla .tipos button i:after{content:"✓";color:#fff;font-size:15px;font-weight:700;font-style:normal;opacity:0}
+.tabla .tipos button[aria-pressed=true]{font-weight:600}
+.tabla .tipos button[aria-pressed=true] i{background:var(--acc);border-color:var(--acc)}
+.tabla .tipos button[aria-pressed=true] i:after{opacity:1}
 .tabla .pista{font-weight:300;font-size:15.5px;color:var(--mute);margin:12px 0 14px;max-width:none}
 .tabla .r{display:flex;align-items:stretch;border-top:1px solid var(--line);font:400 20px Sora,sans-serif;color:var(--ink)}
 .tabla .r.h{border-top:2px solid var(--ink);padding:10px 0;font-weight:300;font-size:11px;justify-content:space-between}
-.tabla .asi{max-width:none;margin:0 0 22px;font-size:17px;line-height:1.4}.tabla .asi b{display:block;font-weight:800;font-size:clamp(24px,2.4vw,34px);letter-spacing:-.03em;color:var(--acc);margin-bottom:6px}.tabla .asi span{font-weight:300;color:var(--mute)}
-.tabla .abre{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) 96px;align-items:baseline;border:0;background:transparent;padding:17px 0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.tabla .asi{max-width:none;margin:0 0 22px;font-size:17px;line-height:1.4}.tabla .asi{margin-bottom:10px}.tabla .asi b{display:block;font-weight:800;font-size:clamp(26px,2.6vw,38px);letter-spacing:-.03em;color:var(--acc)}.tabla .asi span{font-weight:300;color:var(--mute)}
+.tabla .r.cap{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) 96px;border-left:0;border-right:0;border-bottom:0;border-radius:0;align-items:baseline;border:0;background:transparent;padding:17px 0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .tabla .abre .fl{color:var(--acc);font-size:26px;line-height:.6;transition:transform .3s;justify-self:center}
 .tabla .abre[aria-expanded=true] .fl{transform:rotate(180deg)}
 .tabla .r .nom small{display:block;font-weight:300;font-size:13px;line-height:1.35;color:var(--mute);margin-top:4px;letter-spacing:0}
 .tabla .est{color:var(--acc);font:600 15px Sora,sans-serif;text-align:right}
-.tabla .cap[data-on="0"] .abre{color:#B9B9B9}
-.tabla .cap[data-on="0"] .nom{text-decoration:line-through;text-decoration-thickness:1px}
+.tabla .cap[aria-pressed=false]{color:#B9B9B9}
+.tabla .cap[aria-pressed=false] .nom{text-decoration:line-through;text-decoration-thickness:1px}
 .tabla .cap[data-on="0"] .nom small{color:#C9C9C9}
-.tabla .cap[data-on="0"] .est{color:#B9B9B9;font-weight:400}
+.tabla .cap[aria-pressed=false] .est{color:#B9B9B9;font-weight:400}
 .tabla .cap[data-on="0"] .ops{opacity:.4}
 .tabla .ops{padding:2px 0 20px 44px}
 .tabla .ops p{font-size:10.5px;margin:12px 0 8px;color:var(--mute);max-width:none}
@@ -324,7 +329,7 @@ form .fin{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:cente
   .fila .f{font-size:26px}
   .obra,.obra:nth-child(1),.obra:nth-child(2){grid-column:1/-1;margin-top:0}
   .obra:nth-child(2) .duo{aspect-ratio:4/3}
-  .tabla .r{font-size:16.5px}.tabla .abre{grid-template-columns:32px minmax(0,1fr) 84px}.tabla .ops{padding-left:0}.tabla .est{min-width:80px;font-size:14px}
+  .tabla .r{font-size:16.5px}.tabla .r.cap{grid-template-columns:32px minmax(0,1fr) 84px}.tabla .ops{padding-left:0}.tabla .est{min-width:80px;font-size:14px}
   .pase{height:74vh}
   .barra-movil{display:grid;grid-template-columns:1fr 1.15fr 1.7fr;gap:6px;position:fixed;left:10px;right:10px;bottom:10px;z-index:50;background:var(--ink);border-radius:999px;padding:6px}
   .barra-movil a{color:#fff;text-decoration:none;text-align:center;padding:15px 0;font-weight:600;font-size:15px;border-radius:999px;white-space:nowrap}
