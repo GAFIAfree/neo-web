@@ -163,6 +163,16 @@ h1,h2,h3,p{margin:0}
 .tabla .op em{font-style:normal;font-weight:600;font-size:11.5px;color:var(--acc)}
 .tabla .op[aria-checked=true]{border-color:var(--acc);background:#F1F3FF}
 .tabla .op[aria-checked=true] i{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 3px #fff}
+.tabla .elige .lema{max-width:none;font-weight:300;font-size:17px;line-height:1.45;margin:18px 0 4px}.tabla .elige .lema b{font-weight:700}.tabla .elige .lema b:last-child{color:var(--acc);display:block;margin-top:6px}
+.tabla .m{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:transparent;padding:14px 0;font:400 19px Sora,sans-serif;color:var(--ink);text-align:left;cursor:pointer}
+.tabla .m i{width:24px;height:24px;border-radius:50%;background:var(--acc);display:grid;place-items:center;transition:background .2s}
+.tabla .m i:after{content:"✓";color:#fff;font-size:14px;font-weight:700;font-style:normal}
+.tabla .m .nom small{display:block;font-weight:300;font-size:13px;line-height:1.35;color:var(--mute);margin-top:3px}
+.tabla .m .est{color:var(--acc);font-weight:600;font-size:13.5px;text-align:right;padding-left:10px}
+.tabla .m[aria-pressed=false]{color:#A9A9A9}.tabla .m[aria-pressed=false] i{background:#DADADA}.tabla .m[aria-pressed=false] i:after{content:""}
+.tabla .m[aria-pressed=false] .est{color:#A9A9A9;font-weight:400}.tabla .m[aria-pressed=false] small{color:#C9C9C9}
+.tabla.ayuda .partidas,.tabla.ayuda .mat{display:none}
+@media (max-width:760px){.tabla .m{font-size:16.5px;grid-template-columns:34px minmax(0,1fr) 86px}.tabla .m .est{font-size:12.5px}}
 .tabla .mat{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:16px 0;cursor:pointer;font-size:16px}
 .tabla .mat input{position:absolute;opacity:0}
 .tabla .mat .caja{width:46px;height:26px;border-radius:999px;background:#CFCFCF;position:relative;transition:background .3s;flex:none}

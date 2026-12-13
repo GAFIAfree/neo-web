@@ -258,7 +258,23 @@
       f.dataset.on = on ? 1 : 0;
       var e = f.querySelector('.est'); f.querySelector('.abre').setAttribute('aria-pressed', on); e.textContent = on ? 'incluida' : (txt || 'fuera');
     }
+    var elige = tb.querySelector('.elige'), ms = tb.querySelectorAll('.m');
+    function pinta_m(msg) {
+      var n = 0; ms.forEach(function (b) { if (b.getAttribute('aria-pressed') === 'true') n++; });
+      barra.style.width = (n / ms.length * 100) + '%';
+      cuenta.textContent = n + ' de ' + ms.length + ' los elegimos juntos';
+      dice.textContent = msg || '';
+    }
+    ms.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var on = b.getAttribute('aria-pressed') !== 'true', nm = b.querySelector('.nom').firstChild.textContent;
+        b.setAttribute('aria-pressed', on);
+        b.querySelector('.est').textContent = on ? 'juntos' : 'ya lo tengo';
+        pinta_m(on ? '«' + nm + '»: te enseñamos opciones y calidades que encajan en tu presupuesto.' : '«' + nm + '»: perfecto, lo traes tú elegido y nosotros lo colocamos.');
+      });
+    });
     function pinta(msg) {
+      if (tb.classList.contains('ayuda')) return pinta_m(msg);
       var suma = 0, n = 0;
       filas.forEach(function (f) { if (f.dataset.on === '1') { suma += f.dataset.peso * factor(f); n++; } });
       barra.style.width = (suma / MAX * 100 * (mat.checked ? 0.62 : 1)) + '%';
@@ -288,7 +304,7 @@
     var TXT = {
       llave: 'Llave en mano: nos ocupamos de todo, del diseño a la última llave. Un solo equipo y un solo presupuesto.',
       mano: 'Solo mano de obra: tú compras los materiales y nosotros los colocamos. Va todo separado.',
-      ayuda: 'Te acompañamos a elegir los materiales, con calidades que encajan en tu presupuesto. Los compras tú o nosotros, como prefieras.',
+      ayuda: 'Te acompañamos a elegirlos, con calidades que encajan en tu presupuesto. Los compras tú o nosotros, como prefieras.',
       fases: 'Por fases: empezamos por lo que más urge y el resto, cuando tú quieras. Las partidas apagadas quedan para después.'
     };
     tipos.forEach(function (b) {
@@ -298,6 +314,8 @@
         filas.forEach(function (f, n) { pon_fila(f, despues.indexOf(n) < 0, 'más adelante'); });
         subt(['llave', 'mano', 'ayuda', 'fases'].indexOf(t));
         mat.checked = t === 'mano';
+        tb.classList.toggle('ayuda', t === 'ayuda'); elige.hidden = t !== 'ayuda';
+        tb.querySelector('.t span').textContent = t === 'ayuda' ? 'MATERIALES' : 'TOTAL';
         pinta(TXT[t]);
       });
     });
