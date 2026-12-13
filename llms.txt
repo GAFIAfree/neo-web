@@ -1,0 +1,24 @@
+# NEO · Reformas y construcción
+
+> Empresa de reformas, obra nueva y diseño de interior y exterior. Trabaja en toda la Comunidad de Madrid y se desplaza a cualquier parte de España. Su pilar es el presupuesto abierto: desglosado por partidas, sin gastos ocultos.
+
+## Servicios
+- [Reformamos](reformas/): Reformas integrales y por estancias en la Comunidad de Madrid: cocinas, baños y viviendas completas. Presupuesto desglosado por partidas, sin gastos ocultos.
+- [Construimos](obra-nueva/): Construcción de viviendas unifamiliares, chalets y ampliaciones en la Comunidad de Madrid y toda España. Presupuesto abierto por partidas y acompañamiento en toda la obra.
+- [Diseñamos](diseno/): Diseño completo de interior y exterior para reformas y obra nueva en la Comunidad de Madrid. Lo diseñamos primero y lo construimos contigo.
+- [Exteriores](exteriores/): Obras de exterior en la Comunidad de Madrid: porches, pérgolas, fachadas, jardines, cerramientos y piscinas de obra. Presupuesto desglosado, sin sorpresas.
+- [Arreglamos](arreglos/): Pequeñas obras y arreglos en la Comunidad de Madrid: paredes, escaleras, pintura, humedades, alicatados y reparaciones. Te acompañamos igual que en una obra grande.
+- [Comunidades](comunidades/): Obras y mantenimiento para comunidades de propietarios, locales y negocios en la Comunidad de Madrid: portales, escaleras, fachadas y reformas de locales.
+- [Presupuesto abierto](presupuesto-abierto/): cómo funciona el presupuesto desglosado por partidas.
+
+## Formas de contratar
+- Diseño + obra, llave en mano: Lo diseñamos, lo construimos y te damos las llaves. Un solo equipo de principio a fin.
+- Solo obra: Ya tienes proyecto o arquitecto: nosotros lo construimos tal cual está pensado.
+- Solo diseño: Te entregamos el proyecto de interior o exterior y tú decides con quién hacerlo.
+- Tú pones el material: Lo compras tú y nosotros ponemos la mano de obra. Todo separado en el presupuesto.
+- Por fases: Hoy la cocina, el año que viene el baño. Repartimos la obra a tu ritmo.
+- Mantenimiento: Para casas, comunidades y negocios que quieren tenerlo todo al día.
+
+## Contacto
+- Teléfono: 692 718 600
+- Zona: Comunidad de Madrid y toda España
