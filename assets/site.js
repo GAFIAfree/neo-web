@@ -46,11 +46,27 @@
   // volver al punto exacto de la portada
   d.querySelectorAll('[data-volver]').forEach(function (a) {
     a.addEventListener('click', function (e) {
-      var hay = false;
-      try { hay = sessionStorage.getItem('neo-vuelta') != null; sessionStorage.setItem('neo-volviendo', '1'); } catch (x) {}
-      if (hay) { e.preventDefault(); location.href = a.href.split('#')[0]; }
+      var dentro = false;
+      try { dentro = d.referrer && new URL(d.referrer).origin === location.origin || sessionStorage.getItem('neo-nav') === '1'; } catch (x) {}
+      if (dentro && history.length > 1) { e.preventDefault(); history.back(); return; }
+      try { if (sessionStorage.getItem('neo-vuelta') != null) sessionStorage.setItem('neo-volviendo', '1'); } catch (x) {}
     });
   });
+  try { sessionStorage.setItem('neo-nav', '1'); } catch (x) {}
+  // al volver atrás, cada página se abre donde la dejaste
+  try {
+    var KY = 'neo-y:' + location.pathname;
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.addEventListener('pagehide', function () { sessionStorage.setItem(KY, window.scrollY); });
+    var nv = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    var yy = parseFloat(sessionStorage.getItem(KY));
+    if (nv && nv.type === 'back_forward' && !isNaN(yy)) {
+      d.documentElement.style.scrollBehavior = 'auto';
+      var ve = function () { window.scrollTo(0, yy); setTimeout(function () { d.documentElement.style.scrollBehavior = ''; }, 80); };
+      if (d.readyState === 'complete') ve(); else window.addEventListener('load', ve);
+    }
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { var v = parseFloat(sessionStorage.getItem(KY)); if (!isNaN(v)) window.scrollTo(0, v); } });
+  } catch (x) {}
   try {
     if (d.querySelector('.portada') && sessionStorage.getItem('neo-volviendo')) {
       var y = parseFloat(sessionStorage.getItem('neo-vuelta'));
