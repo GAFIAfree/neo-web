@@ -241,10 +241,40 @@
         pinta(on ? '«' + nom + '» vuelve a entrar. El total sube, y lo ves.' : 'Has quitado «' + nom + '». Sin problema: el total baja y nos adaptamos a ti.');
       });
     });
+    var tipos = tb.querySelectorAll('.tipos button');
+    var TXT = {
+      llave: 'Llave en mano: nos ocupamos de todo, del diseño a la última llave. Un solo equipo y un solo presupuesto.',
+      mano: 'Solo mano de obra: tú compras los materiales y nosotros los colocamos. Va todo separado.',
+      ayuda: 'Te acompañamos a elegir los materiales, con calidades que encajan en tu presupuesto. Los compras tú o nosotros, como prefieras.',
+      fases: 'Por fases: empezamos por lo que más urge y el resto, cuando tú quieras. Las partidas apagadas quedan para después.'
+    };
+    tipos.forEach(function (b) {
+      b.addEventListener('click', function () {
+        tipos.forEach(function (o) { o.setAttribute('aria-pressed', o === b); });
+        var t = b.dataset.tipo, despues = t === 'fases' ? [4, 6, 7] : [];
+        filas.forEach(function (f, n) {
+          var on = despues.indexOf(n) < 0;
+          f.setAttribute('aria-pressed', on);
+          f.querySelector('.est').textContent = on ? 'incluida' : (t === 'fases' ? 'más adelante' : 'fuera');
+        });
+        mat.checked = t === 'mano';
+        pinta(TXT[t]);
+      });
+    });
     mat.addEventListener('change', function () {
       pinta(mat.checked ? 'Tú compras el material y nosotros ponemos la mano de obra. Va todo separado.' : 'El material lo ponemos nosotros, cada cosa con su precio.');
     });
     pinta();
+  });
+
+  // ---------- pasos: «ya tengo el diseño»
+  d.querySelectorAll('.paso .salta').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', on);
+      b.closest('.paso').classList.toggle('fuera', on);
+      b.textContent = on ? 'Paso saltado · volver a incluir' : 'Ya tengo el diseño: saltar';
+    });
   });
 
   // ---------- aviso de versión de pruebas
