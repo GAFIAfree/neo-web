@@ -306,9 +306,51 @@
     clearTimeout(tt); tt = setTimeout(function () { tostada.classList.remove('on'); }, 3600);
   }
   d.querySelectorAll('form[data-contacto]').forEach(function (f) {
+    var fotos = [], inp = f.querySelector('[data-fotos]'), minis = f.querySelector('.minis'), MAXF = 8;
+    // cada foto se reduce en el propio móvil (lado mayor 1600 px) para que pese poco
+    function reduce(file) {
+      return new Promise(function (ok) {
+        var im = new Image(), u = URL.createObjectURL(file);
+        im.onload = function () {
+          var k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = d.createElement('canvas');
+          c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(u);
+          c.toBlob(function (b) { ok(b ? new File([b], 'foto-' + Date.now() + '-' + Math.round(Math.random() * 999) + '.jpg', { type: 'image/jpeg' }) : file); }, 'image/jpeg', 0.82);
+        };
+        im.onerror = function () { URL.revokeObjectURL(u); ok(file); };
+        im.src = u;
+      });
+    }
+    function pinta_fotos() {
+      minis.innerHTML = '';
+      fotos.forEach(function (ft, n) {
+        var m = d.createElement('div'), im = d.createElement('img'), x = d.createElement('button');
+        m.className = 'mini'; im.src = URL.createObjectURL(ft); im.alt = 'Foto ' + (n + 1);
+        x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Quitar foto ' + (n + 1));
+        x.addEventListener('click', function () { fotos.splice(n, 1); pinta_fotos(); });
+        m.appendChild(im); m.appendChild(x); minis.appendChild(m);
+      });
+    }
+    if (inp) inp.addEventListener('change', function () {
+      var nuevas = [].slice.call(inp.files).filter(function (x) { return /^image\//.test(x.type); }).slice(0, MAXF - fotos.length);
+      if (inp.files.length > nuevas.length) avisa('Máximo ' + MAXF + ' fotos.');
+      inp.value = '';
+      Promise.all(nuevas.map(reduce)).then(function (r) { fotos = fotos.concat(r); pinta_fotos(); });
+    });
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (EN_PRUEBAS) { avisa('Versión de pruebas: el formulario todavía no envía nada.'); return; }
+      var v = function (n) { return (f.elements[n] && f.elements[n].value || '').trim(); };
+      var txt = 'Hola, soy ' + v('nombre') + '.' + (v('donde') ? ' Estoy en ' + v('donde') + '.' : '') + (v('mensaje') ? ' Necesito: ' + v('mensaje').replace(/[.\s]+$/, '') + '.' : '') + ' Mi teléfono: ' + v('telefono') + '.';
+      var paq = { files: fotos, text: txt };
+      if (fotos.length && navigator.canShare && navigator.canShare(paq)) {
+        // con fotos: se abre «Compartir» del móvil y el cliente elige WhatsApp
+        navigator.share(paq).catch(function () {});
+        return;
+      }
+      if (EN_PRUEBAS) { avisa('Versión de pruebas: el envío directo se activará al publicar.'); return; }
+      if (fotos.length) txt += ' Te mando las fotos en este chat.';
+      window.open(f.dataset.waUrl.split('?')[0] + '?text=' + encodeURIComponent(txt), '_blank');
     });
   });
   d.querySelectorAll('a[href^="tel:"]').forEach(function (a) {
