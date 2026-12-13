@@ -31,7 +31,7 @@ h1,h2,h3,p{margin:0}
 .logo-caja{position:relative;container-type:inline-size}
 .logo{width:100%;display:block;overflow:visible}
 .logo .forma{fill:var(--ink)}
-.logo .pal text{font-family:Sora,sans-serif;font-weight:200;font-size:9.69px;fill:var(--ink);animation:negra 9s ease-in-out infinite;animation-delay:var(--t)}
+.logo .pal text{font-family:Sora,sans-serif;font-weight:200;font-size:9.69px;fill:var(--ink);animation:negra 7.5s ease-in-out infinite;animation-delay:var(--t)}
 .logo .pal{cursor:pointer;text-decoration:none}
 .logo .pal .zona{fill:transparent}
 .logo .pal:hover text,.logo .pal:focus-visible text{animation:none;font-weight:800;fill:var(--acc)}
@@ -196,6 +196,9 @@ h1,h2,h3,p{margin:0}
 .paso p b{color:var(--acc);font-weight:700}
 .pasos.grande .paso{padding:26px 22px 34px 0;transition:opacity .35s}
 .pasos.grande .paso .mono{font-weight:800;font-size:44px;letter-spacing:-.04em;line-height:1;display:block;text-transform:none}
+.pasos.grande .paso a.ir{color:var(--acc);text-decoration:none;display:inline-flex;align-items:center;gap:12px}
+.pasos.grande .paso a.ir b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--acc);color:#fff;font-weight:300;font-size:24px;letter-spacing:0;transition:transform .25s}
+.pasos.grande .paso a.ir:hover b{transform:translateX(5px)}
 .paso .salta{margin-top:14px;border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:9px 15px;font:500 13.5px Sora,sans-serif;color:var(--ink);cursor:pointer}
 .paso.fuera{opacity:.38}.paso.fuera h3{text-decoration:line-through;text-decoration-thickness:1px}
 .paso.fuera .salta{background:var(--ink);color:#fff;opacity:1}
