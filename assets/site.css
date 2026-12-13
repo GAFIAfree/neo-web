@@ -44,11 +44,14 @@ h1,h2,h3,p{margin:0}
 .moneda .dona{position:absolute;inset:0;transform-style:preserve-3d;animation:aro 5s linear infinite}
 .moneda .dona i{position:absolute;inset:0;border-radius:50%;background:#3b3b3b;transform:translateZ(calc(var(--k)*.24cqw));animation:delante 5s linear infinite;
   -webkit-mask:radial-gradient(closest-side,transparent 49.6%,#000 50.2%);mask:radial-gradient(closest-side,transparent 49.6%,#000 50.2%)}
-.moneda .dona.tras i{animation-name:detras}
+.moneda .dona:not(.tras) i{-webkit-mask:radial-gradient(closest-side,transparent 52.3%,#000 52.9%);mask:radial-gradient(closest-side,transparent 52.3%,#000 52.9%)}
+.moneda .dona:not(.tras) i:first-child,.moneda .dona:not(.tras) i:last-child{animation-name:delante2}
+.moneda .dona:not(.tras) i:not(:first-child):not(:last-child){-webkit-mask:radial-gradient(closest-side,transparent 54.5%,#000 55.1%);mask:radial-gradient(closest-side,transparent 54.5%,#000 55.1%)}
+.moneda .dona.tras i{animation:none}
 .moneda .dona i:first-child,.moneda .dona i:last-child{background:var(--ink)}
 @keyframes aro{from{transform:rotateY(0)}to{transform:rotateY(-360deg)}}
-@keyframes delante{0%,49.99%{clip-path:inset(-2% -2% -2% 50%)}50%,100%{clip-path:inset(-2% 50% -2% -2%)}}
-@keyframes detras{0%,49.99%{clip-path:inset(-2% 50% -2% -2%)}50%,100%{clip-path:inset(-2% -2% -2% 50%)}}
+@keyframes delante{0%,49.99%{clip-path:inset(-2% -2% -2% 50.8%)}50%,100%{clip-path:inset(-2% 50.8% -2% -2%)}}
+@keyframes delante2{0%,49.99%{clip-path:inset(-2% -2% -2% 49.2%)}50%,100%{clip-path:inset(-2% 49.2% -2% -2%)}}
 
 /* ---------- menú ---------- */
 .menu{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-block:1px solid var(--ink);display:grid;grid-template-columns:auto repeat(5,1fr) auto}
