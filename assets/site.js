@@ -171,10 +171,12 @@
   function monta_visor() {
     visor = d.createElement('div');
     visor.className = 'visor'; visor.setAttribute('role', 'dialog'); visor.setAttribute('aria-modal', 'true'); visor.setAttribute('aria-label', 'Fotos de antes y después');
-    visor.innerHTML = '<span class="num mono"></span><div class="duo"><img class="des" alt=""><img class="ant" alt="">' +
+    visor.innerHTML = '<div class="duo"><img class="des" alt=""><img class="ant" alt="">' +
       '<svg class="corte" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="68" y1="0" x2="32" y2="100"/></svg>' +
       '<span class="et a mono">Antes</span><span class="et b mono">Después</span></div>' +
-      '<button class="x" type="button" aria-label="Cerrar">✕</button><button class="pr" type="button" aria-label="Foto anterior">‹</button><button class="sg" type="button" aria-label="Foto siguiente">›</button>';
+      '<div class="nav"><button class="pr" type="button"><b>‹</b>Anterior</button><span class="num mono"></span><button class="sg" type="button">Siguiente<b>›</b></button></div>' +
+      '<p class="ayuda">Mueve el dedo sobre la foto para ver el antes y el después</p>' +
+      '<button class="x" type="button" aria-label="Cerrar">✕</button>';
     d.body.appendChild(visor);
     vduo = visor.querySelector('.duo'); vnum = visor.querySelector('.num');
     visor.querySelector('.x').addEventListener('click', cierra_visor);
@@ -187,15 +189,17 @@
       if (e.key === 'ArrowLeft') muestra(vi - 1);
       if (e.key === 'ArrowRight') muestra(vi + 1);
     });
-    // con el dedo: deslizar de lado pasa de foto
-    var sx = null;
-    vduo.addEventListener('pointerdown', function (e) { sx = e.clientX; });
-    vduo.addEventListener('pointerup', function (e) {
-      if (sx == null) return;
-      var dx = e.clientX - sx; sx = null;
-      if (dx > 45) muestra(vi - 1); else if (dx < -45) muestra(vi + 1);
+    // el dedo mueve la diagonal; las fotos se pasan solo con los botones
+    var baja = false;
+    function lleva(e) { var r = vduo.getBoundingClientRect(); pon(vduo, (e.clientX - r.left) / r.width * 136 - 18); }
+    vduo.addEventListener('pointerdown', function (e) {
+      baja = true; clearTimeout(vt); cancelAnimationFrame(vduo._raf);
+      try { vduo.setPointerCapture(e.pointerId); } catch (x) {}
+      lleva(e);
     });
-    vduo.addEventListener('pointercancel', function () { sx = null; });
+    vduo.addEventListener('pointermove', function (e) { if (baja) lleva(e); });
+    vduo.addEventListener('pointerup', function () { baja = false; });
+    vduo.addEventListener('pointercancel', function () { baja = false; });
   }
   function muestra(n) {
     vi = (n - 1 + NPARES) % NPARES + 1;
@@ -256,12 +260,17 @@
           var on = despues.indexOf(n) < 0;
           f.setAttribute('aria-pressed', on);
           f.querySelector('.est').textContent = on ? 'incluida' : (t === 'fases' ? 'más adelante' : 'fuera');
+          var sm = f.querySelector('small');
+          if (sm) sm.textContent = sm.dataset.d.split('|')[['llave', 'mano', 'ayuda', 'fases'].indexOf(t)];
         });
         mat.checked = t === 'mano';
         pinta(TXT[t]);
       });
     });
     mat.addEventListener('change', function () {
+      if (tb.querySelector('.tipos [aria-pressed=true]').dataset.tipo !== 'ayuda') filas.forEach(function (f) {
+        var sm = f.querySelector('small'); if (sm) sm.textContent = sm.dataset.d.split('|')[mat.checked ? 1 : 0];
+      });
       pinta(mat.checked ? 'Tú compras el material y nosotros ponemos la mano de obra. Va todo separado.' : 'El material lo ponemos nosotros, cada cosa con su precio.');
     });
     pinta();

@@ -100,12 +100,15 @@ h1,h2,h3,p{margin:0}
 
 /* visor a pantalla completa */
 .visor{position:fixed;inset:0;z-index:100;background:#050505;display:none;align-items:center;justify-content:center}
-.visor.on{display:flex}
-.visor .duo{width:min(100vw,160vh);aspect-ratio:16/10;max-height:100dvh;cursor:grab;background:#111}
+.visor.on{display:flex;flex-direction:column;gap:14px}
+.visor .duo{width:min(100vw,calc((100dvh - 110px)*1.6));aspect-ratio:16/10;cursor:ew-resize;background:#111;touch-action:none}
+.visor .nav{display:flex;align-items:center;gap:18px;color:#fff}
+.visor .nav button{position:static;width:auto;height:54px;padding:0 24px;border-radius:999px;background:var(--acc);font:600 16px Sora,sans-serif;gap:10px;display:flex;align-items:center}
+.visor .nav button b{font-weight:300;font-size:26px;line-height:1;padding-bottom:3px}
+.visor .ayuda{color:rgba(255,255,255,.6);font-size:12.5px;font-weight:300;margin:0}
 .visor button{position:absolute;z-index:3;border:0;background:rgba(255,255,255,.12);color:#fff;width:54px;height:54px;border-radius:50%;font:300 26px Sora,sans-serif;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(6px)}
 .visor button:hover{background:var(--acc)}
-.visor .x{top:16px;right:16px}.visor .pr{left:16px;top:50%;margin-top:-27px}.visor .sg{right:16px;top:50%;margin-top:-27px}
-.visor .num{position:absolute;left:20px;top:26px;color:#fff;z-index:3}
+.visor .x{top:16px;right:16px}
 
 /* ---------- cinta inclinada ---------- */
 .cinta{position:relative;z-index:3;margin:-42px -40px 0;transform:rotate(-3deg);background:var(--ink);color:#fff;padding:17px 0;overflow:hidden}
@@ -142,6 +145,8 @@ h1,h2,h3,p{margin:0}
 .tabla .r{display:grid;grid-template-columns:52px minmax(0,1fr) 60px 110px;width:100%;border:0;border-top:1px solid var(--line);background:transparent;padding:17px 0;font:400 20px Sora,sans-serif;color:var(--ink);align-items:baseline;text-align:left;cursor:pointer;transition:background .25s,padding .25s,color .35s}
 .tabla .r.h{border-top:2px solid var(--ink);padding:10px 0;cursor:default;font-weight:300;font-size:11px}
 .tabla .r span:last-child{text-align:right}
+.tabla .r .nom small{display:block;font-weight:300;font-size:13px;line-height:1.35;color:var(--mute);margin-top:4px;letter-spacing:0}
+.tabla button.r[aria-pressed=false] .nom small{color:#C9C9C9}
 .tabla .r .est{color:var(--acc);font-weight:600;font-size:15px}
 .tabla button.r:hover{background:var(--soft);padding-inline:10px}
 .tabla button.r[aria-pressed=false]{color:#B9B9B9}
@@ -284,7 +289,6 @@ form .fin{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:cente
   .obra:nth-child(2) .duo{aspect-ratio:4/3}
   .tabla .r{grid-template-columns:32px minmax(0,1fr) 34px 80px;font-size:16.5px}
   .pase{height:74vh}
-  .visor .pr,.visor .sg{top:auto;bottom:22px}
   .barra-movil{display:grid;grid-template-columns:1fr 1.15fr 1.7fr;gap:6px;position:fixed;left:10px;right:10px;bottom:10px;z-index:50;background:var(--ink);border-radius:999px;padding:6px}
   .barra-movil a{color:#fff;text-decoration:none;text-align:center;padding:15px 0;font-weight:600;font-size:15px;border-radius:999px;white-space:nowrap}
   .barra-movil a:last-child{background:var(--acc)}
