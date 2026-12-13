@@ -311,15 +311,24 @@
     pinta();
   });
 
-  // ---------- pasos: «ya tengo el diseño»
-  d.querySelectorAll('.paso .salta').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var on = b.getAttribute('aria-pressed') !== 'true';
-      b.setAttribute('aria-pressed', on);
-      b.closest('.paso').classList.toggle('fuera', on);
-      b.textContent = on ? 'Paso saltado · volver a incluir' : 'Ya tengo el diseño: saltar';
+  // ---------- «tengo ya el diseño»: se salta ese paso
+  var tengo = d.querySelector('[data-tengo]'), saltas = d.querySelectorAll('.paso .salta');
+  function diseno(si) {
+    try { sessionStorage.setItem('neo-diseno', si ? '1' : ''); } catch (x) {}
+    if (tengo) {
+      tengo.checked = si;
+      var l = tengo.parentNode.lastElementChild;
+      l.innerHTML = si ? 'Tengo ya el diseño <span class="nota">· perfecto: lo presupuestamos y lo construimos</span>' : 'Tengo ya el diseño';
+    }
+    saltas.forEach(function (b) {
+      b.setAttribute('aria-pressed', si);
+      b.closest('.paso').classList.toggle('fuera', si);
+      b.textContent = si ? 'Paso saltado · volver a incluir' : 'Ya tengo el diseño: saltar';
     });
-  });
+  }
+  if (tengo) tengo.addEventListener('change', function () { diseno(tengo.checked); });
+  saltas.forEach(function (b) { b.addEventListener('click', function () { diseno(b.getAttribute('aria-pressed') !== 'true'); }); });
+  try { if (sessionStorage.getItem('neo-diseno') === '1') diseno(true); } catch (x) {}
 
   // ---------- aviso de versión de pruebas
   var tostada = d.createElement('div');

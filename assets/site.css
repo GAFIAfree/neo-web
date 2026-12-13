@@ -199,6 +199,14 @@ h1,h2,h3,p{margin:0}
 .paso .salta{margin-top:14px;border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:9px 15px;font:500 13.5px Sora,sans-serif;color:var(--ink);cursor:pointer}
 .paso.fuera{opacity:.38}.paso.fuera h3{text-decoration:line-through;text-decoration-thickness:1px}
 .paso.fuera .salta{background:var(--ink);color:#fff;opacity:1}
+.tengo{display:inline-flex;align-items:center;gap:11px;margin-top:18px;cursor:pointer;font-weight:400;font-size:16px}
+.tengo input{position:absolute;opacity:0}
+.tengo .caja{width:24px;height:24px;border:1.5px solid var(--ink);border-radius:6px;display:grid;place-items:center;transition:background .2s,border-color .2s;flex:none}
+.tengo .caja:after{content:"✓";color:#fff;font-size:15px;font-weight:700;opacity:0}
+.tengo input:checked+.caja{background:var(--acc);border-color:var(--acc)}
+.tengo input:checked+.caja:after{opacity:1}
+.tengo input:focus-visible+.caja{outline:3px solid var(--acc);outline-offset:3px}
+.tengo .nota{font-weight:300;color:var(--mute);font-size:14px}
 .arranca{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(24px,3vw,40px)}
 
 /* ---------- obras ---------- */
