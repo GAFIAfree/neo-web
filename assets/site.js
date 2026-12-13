@@ -342,6 +342,11 @@
       if (EN_PRUEBAS) { avisa('Versión de pruebas: el formulario todavía no envía nada.'); return; }
     });
   });
+  d.querySelectorAll('a[href^="tel:"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (EN_PRUEBAS) { e.preventDefault(); avisa('Versión de pruebas: el teléfono se activará al publicar.'); }
+    });
+  });
   d.querySelectorAll('a[data-wa]').forEach(function (a) {
     a.addEventListener('click', function (e) {
       if (EN_PRUEBAS) { e.preventDefault(); avisa('Versión de pruebas: WhatsApp se activará al publicar.'); }
