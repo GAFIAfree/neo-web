@@ -4,7 +4,8 @@
   var EN_PRUEBAS = true;
   var NPARES = 8;
   var d = document;
-  var BASE = (d.currentScript && d.currentScript.src || '').replace(/site\.js.*$/, '');
+  var SRC = d.currentScript && d.currentScript.src || '';
+  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = (SRC.match(/\?v=\d+/) || [''])[0];
   var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- aparición al bajar
@@ -183,7 +184,7 @@
 
   // ---------- visor a pantalla completa
   var visor, vduo, vnum, vi = 1, vt;
-  function img(n, tipo) { return BASE + 'img/par-' + ('0' + n).slice(-2) + '-' + tipo + '.jpg'; }
+  function img(n, tipo) { return BASE + 'img/par-' + ('0' + n).slice(-2) + '-' + tipo + '.jpg' + VQ; }
   function monta_visor() {
     visor = d.createElement('div');
     visor.className = 'visor'; visor.setAttribute('role', 'dialog'); visor.setAttribute('aria-modal', 'true'); visor.setAttribute('aria-label', 'Fotos de antes y después');
