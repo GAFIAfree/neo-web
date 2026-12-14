@@ -327,29 +327,6 @@
   saltas.forEach(function (b) { b.addEventListener('click', function () { diseno(b.getAttribute('aria-pressed') !== 'true'); }); });
   try { if (sessionStorage.getItem('neo-diseno') === '1') diseno(true); } catch (x) {}
 
-  // ---------- moneda de la O: cada vez que pasa el aro, el «viento» la mueve de una forma distinta
-  var mundo = d.querySelector('.moneda .mundo');
-  if (mundo && mundo.animate && !quieto) {
-    var base = 0, anterior = -1;
-    var gira = function (a, ms) { return mundo.animate(a.map(function (g) { return { transform: 'rotateY(' + g + 'deg)' }; }), { duration: ms, easing: 'ease-in-out', fill: 'forwards' }); };
-    var sopla = function () {
-      if (d.hidden) return;
-      var k = Math.floor(Math.random() * 7), s = Math.random() < 0.5 ? 1 : -1, A = 18 + Math.random() * 34, an;
-      if (k === anterior) k = (k + 1) % 7;
-      anterior = k;
-      if (k === 0) return;                                                                  // no hace nada
-      if (k === 1) an = gira([base, base + s * A, base - s * A * 0.55, base + s * A * 0.25, base], 1900);   // péndulo
-      else if (k === 2) an = gira([base, base + s * A * 0.5, base], 1100);                   // vibra un poco
-      else if (k === 3) { an = gira([base, base + s * 180], 1300); base += s * 180; }        // media vuelta
-      else if (k === 4) { an = gira([base, base + s * 180], 2300); base += s * 180; }        // media vuelta lenta
-      else if (k === 5) { an = gira([base, base + s * 360], 1900); base += s * 360; }        // vuelta entera
-      else an = gira([base, base + s * (180 + A), base + s * 180 - s * A * 0.4, base + s * 180], 2200), base += s * 180;   // media vuelta que se pasa y vuelve
-      var fin = base;
-      an.onfinish = function () { mundo.style.transform = 'rotateY(' + fin + 'deg)'; an.cancel(); };
-    };
-    setTimeout(function () { sopla(); setInterval(sopla, 2500); }, 500);
-  }
-
   // ---------- aviso de privacidad y cookies (solo la primera vez; aquí no hay cookies que aceptar)
   try {
     if (!localStorage.getItem('neo-aviso')) {
