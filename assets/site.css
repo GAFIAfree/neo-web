@@ -284,7 +284,7 @@ h1,h2,h3,p{margin:0}
 .contacto>*{flex:1 1 400px;min-width:0}
 .contacto h2{font-size:clamp(58px,9.4vw,150px);margin-top:14px}
 .contacto .datos{margin-top:26px;font-size:18px;font-weight:300}
-.contacto .datos a{font-weight:600;text-decoration:none;border-bottom:2px solid var(--acc)}
+.contacto .datos a{font-weight:700;text-decoration:none;color:var(--acc)}
 form{display:flex;flex-direction:column;padding-top:34px}
 .fotos{padding:16px 0 4px}
 form .sube{display:inline-flex;flex-direction:row;align-items:center;gap:10px;border:1.5px dashed var(--ink);border-radius:999px;padding:12px 20px;cursor:pointer;font:500 15px Sora,sans-serif;letter-spacing:0;text-transform:none;box-shadow:none}
