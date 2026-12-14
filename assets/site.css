@@ -40,7 +40,9 @@ h1,h2,h3,p{margin:0}
 /* la O: un aro con grosor que gira de vez en cuando y, dentro, una esfera que rota muy despacio */
 .moneda{position:absolute;left:80.26%;top:41.94%;width:39.46%;aspect-ratio:1;transform:translate(-50%,-50%);display:block;border-radius:50%;perspective:1100px}
 .moneda .disco{position:absolute;left:24%;top:24%;width:52%;height:52%;border-radius:50%;overflow:hidden;background:var(--acc)}
-.moneda .disco:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 38% 32%,transparent 30%,rgba(0,0,45,.3) 68%,rgba(0,0,30,.78) 100%)}
+.moneda .disco .cine{position:absolute;top:0;left:0;height:100%;width:500%;background-size:50% 100%;background-repeat:repeat-x;animation:cine 46s linear infinite;will-change:transform}
+@keyframes cine{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.moneda .disco:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 42% 38%,transparent 42%,rgba(0,0,20,.28) 72%,rgba(0,0,15,.8) 100%)}
 .moneda .dona{position:absolute;inset:0;transform-style:preserve-3d;animation:aro 5s linear infinite}
 .moneda .dona i{position:absolute;inset:0;border-radius:50%;background:#3b3b3b;transform:translateZ(calc(var(--k)*.24cqw));animation:delante 5s linear infinite;
   -webkit-mask:radial-gradient(closest-side,transparent 49.6%,#000 50.2%);mask:radial-gradient(closest-side,transparent 49.6%,#000 50.2%)}
