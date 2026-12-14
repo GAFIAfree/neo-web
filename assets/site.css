@@ -335,16 +335,17 @@ form .fin{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:cente
 
 @media (max-width:860px){
   body{font-size:16px;padding-bottom:74px}
-  .menu{grid-template-columns:1fr auto auto}
-  .menu.int{grid-template-columns:auto 1fr auto auto}
+  .menu{grid-template-columns:auto 1fr auto}
+  .menu.int{grid-template-columns:auto auto 1fr auto}
   .menu .marca svg{height:20.9px}.menu .marca.con{padding:11px 8px 11px 12px;border-right:0}
-  .menu .tel{font-size:12.5px;padding:13px 9px;justify-content:center}
+  .menu .tel{font-size:14.5px;padding:13px 8px;justify-content:center;border-left:1px solid var(--line)}
+  .menu.int .tel{font-size:13px}
   .menu .atras{display:flex!important;border-right:0}
   .menu .atras span{display:none}
   .menu.abierto .atras{display:none!important}
   .menu a:not(.marca):not(.tel):not(.atras){display:none}
   .menu .tel{border-left:1px solid var(--line)}
-  .menu .abre{display:flex;align-items:center;gap:8px;border:0;border-left:1px solid var(--line);background:transparent;font:600 13.5px Sora,sans-serif;padding:0 11px;color:var(--ink);cursor:pointer}
+  .menu .abre{display:flex;align-items:center;gap:8px;border:0;border-left:1px solid var(--line);background:transparent;font:600 14.5px Sora,sans-serif;padding:0 16px;color:var(--ink);cursor:pointer}
   .menu.abierto{grid-template-columns:1fr auto;height:100dvh;align-content:start;overflow:auto}
   .menu.abierto a:not(.marca):not(.tel):not(.atras){display:flex;grid-column:1/-1;font-weight:800;font-size:34px;letter-spacing:-.04em;padding:16px;border-right:0;border-top:1px solid var(--line);order:3}
   .menu.abierto .tel{order:4;grid-column:1/-1;border-top:1px solid var(--ink);font-size:20px;padding:18px 16px}
