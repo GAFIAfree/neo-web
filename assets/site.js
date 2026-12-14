@@ -2,7 +2,7 @@
 (function () {
   // EN_PRUEBAS = true: ni el formulario ni WhatsApp envían nada (versión provisional).
   var EN_PRUEBAS = true;
-  var NPARES = 8;
+  var NPARES = 9;
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
   var BASE = SRC.replace(/site\.js.*$/, ''), VQ = (SRC.match(/\?v=\d+/) || [''])[0];
