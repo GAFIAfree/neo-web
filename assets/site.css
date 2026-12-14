@@ -31,7 +31,7 @@ h1,h2,h3,p{margin:0}
 .logo-caja{position:relative;container-type:inline-size}
 .logo{width:100%;display:block;overflow:visible}
 .logo .forma{fill:var(--ink)}
-.logo .pal text{font-family:Sora,sans-serif;font-weight:200;font-size:9.69px;fill:var(--ink);animation:negra 7.5s ease-in-out infinite;animation-delay:var(--t)}
+.logo .pal text{font-family:Sora,sans-serif;font-weight:200;font-size:9.69px;fill:var(--ink);animation:negra 3s ease-in-out infinite;animation-delay:var(--t)}
 .logo .pal{cursor:pointer;text-decoration:none}
 .logo .pal .zona{fill:transparent}
 .logo .pal:hover text,.logo .pal:focus-visible text{animation:none;font-weight:800;fill:var(--acc)}
