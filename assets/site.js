@@ -190,7 +190,7 @@
     visor.className = 'visor'; visor.setAttribute('role', 'dialog'); visor.setAttribute('aria-modal', 'true'); visor.setAttribute('aria-label', 'Fotos de antes y después');
     visor.innerHTML = '<div class="duo"><img class="des" alt=""><img class="ant" alt="">' +
       '<svg class="corte" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="68" y1="0" x2="32" y2="100"/></svg>' +
-      '<span class="et a mono">Antes</span><span class="et b mono">Después</span></div>' +
+      '</div>' +
       '<div class="nav"><button class="pr" type="button"><b>‹</b>Anterior</button><span class="num mono"></span><button class="sg" type="button">Siguiente<b>›</b></button></div>' +
       '<p class="ayuda">Mueve el dedo sobre la foto para ver el antes y el después</p>' +
       '<button class="x" type="button" aria-label="Cerrar">✕</button>';
