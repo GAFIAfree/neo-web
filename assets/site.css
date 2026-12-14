@@ -199,8 +199,8 @@ h1,h2,h3,p{margin:0}
 .tabla .t{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);padding-top:14px;font-weight:800;font-size:20px}
 .tabla .t .cuenta{font-weight:300;font-size:15px}
 .barra-total{height:22px;background:var(--soft);margin-top:10px;overflow:hidden}
-.barra-total i{display:block;height:100%;background:var(--ink);transition:width .6s cubic-bezier(.2,.8,.2,1),background .4s}
-.tabla.mio .barra-total i{background:repeating-linear-gradient(135deg,var(--ink) 0 8px,var(--acc) 8px 16px)}
+.barra-total i{display:block;height:100%;background:var(--acc);transition:width .6s cubic-bezier(.2,.8,.2,1),background .4s}
+.tabla.mio .barra-total i{background:repeating-linear-gradient(135deg,var(--acc) 0 8px,#7F92FF 8px 16px)}
 .tabla .dice{font-weight:300;font-size:15.5px;margin-top:12px;min-height:3em;max-width:none}
 .compromiso{background:var(--acc);color:#fff;padding:clamp(50px,7vw,96px) var(--pad);margin-top:calc(-1*clamp(30px,5vw,70px))}
 .compromiso p{font-size:clamp(30px,5.2vw,82px);line-height:1.02;letter-spacing:-.04em;max-width:1300px}
