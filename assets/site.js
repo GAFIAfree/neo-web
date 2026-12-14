@@ -138,7 +138,7 @@
     })(k);
     function desliza(k) {
       if (!k || !tira.animate) return;
-      tira.animate([{ transform: 'translateX(' + (k * 40) + 'px)' }, { transform: 'translateX(0)' }], { duration: 520, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      tira.animate([{ transform: 'translateX(' + (k * 40) + 'px)' }, { transform: 'translateX(0)' }], { duration: 1400, easing: 'cubic-bezier(.45,0,.2,1)' });
     }
     var rotulo = pase.querySelector('.rotulo'), MED = 50;
     function nombra() { if (rotulo) rotulo.textContent = figs[i].dataset.nombre || ''; }
@@ -155,7 +155,7 @@
       if (cambia) {
         desliza(paso === undefined ? 1 : paso);
         if (nuevo.animate && !quieto) {
-          var op = { duration: 620, easing: 'cubic-bezier(.3,.7,.2,1)' };
+          var op = { duration: 1400, easing: 'cubic-bezier(.45,0,.2,1)' };
           viejo.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(' + (-100 * dir) + '%)', opacity: 1 }], op);
           nuevo.animate([{ transform: 'translateX(' + (100 * dir) + '%)' }, { transform: 'translateX(0)' }], op);
         }
@@ -165,7 +165,7 @@
       // media foto en gris, barre a la izquierda, se ve reformada y pasa a la siguiente
       t = setTimeout(function () {
         mueve(duo, DES, 1100, function () { t = setTimeout(function () { if (!parado && visible) ir(i + 1); }, 1200); });
-      }, cambia ? 1250 : 700);
+      }, cambia ? 2000 : 700);
     }
     function sigue() { parado = false; ir(i); }
     // el dedo o el ratón mueven la diagonal y la foto se queda quieta; un punto la vuelve a poner en marcha
