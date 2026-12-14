@@ -390,3 +390,17 @@ form .fin{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:cente
 
 .pase.uno .puntos{display:none}.pase.uno .rotulo{bottom:70px}
 .visor.uno .nav{display:none}
+
+.legal{max-width:820px;padding:clamp(30px,4vw,60px) var(--pad) clamp(60px,8vw,110px)}
+.legal h2{font-weight:700;font-size:clamp(20px,2vw,26px);letter-spacing:-.02em;margin:34px 0 10px}
+.legal p,.legal li{font-size:16.5px;line-height:1.55;color:#222}
+.legal p{margin:0 0 12px;max-width:none}.legal ul{margin:0 0 12px;padding-left:20px}.legal li{margin-bottom:6px}
+.legal .pend{background:#FFE9A8;padding:1px 5px;border-radius:4px;font-size:.92em}
+.legal .fecha{margin-top:34px;color:var(--mute);font-size:14px}
+form .aviso a{color:var(--acc);font-weight:600}
+.pie a{white-space:nowrap}
+.galleta{position:fixed;left:12px;right:12px;bottom:12px;z-index:70;background:#fff;border:1.5px solid var(--ink);border-radius:18px;padding:16px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;box-shadow:0 10px 40px rgba(0,0,0,.18);max-width:760px;margin:0 auto}
+.galleta p{margin:0;flex:1 1 260px;font-size:14.5px;line-height:1.4;max-width:none}
+.galleta a{color:var(--acc);font-weight:600}
+.galleta button{border:0;background:var(--acc);color:#fff;border-radius:999px;padding:12px 22px;font:600 15px Sora,sans-serif;cursor:pointer}
+@media (max-width:760px){.galleta{bottom:82px}}

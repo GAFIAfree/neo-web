@@ -350,6 +350,17 @@
     setTimeout(function () { sopla(); setInterval(sopla, 2500); }, 500);
   }
 
+  // ---------- aviso de privacidad y cookies (solo la primera vez; aquí no hay cookies que aceptar)
+  try {
+    if (!localStorage.getItem('neo-aviso')) {
+      var g = d.createElement('div');
+      g.className = 'galleta'; g.setAttribute('role', 'region'); g.setAttribute('aria-label', 'Privacidad y cookies');
+      g.innerHTML = '<p>Esta web <b>no usa cookies de seguimiento</b>: solo guarda lo imprescindible para funcionar. <a href="' + BASE.replace(/assets\/$/, '') + 'cookies/">Más información</a> · <a href="' + BASE.replace(/assets\/$/, '') + 'privacidad/">Privacidad</a></p><button type="button">Entendido</button>';
+      d.body.appendChild(g);
+      g.querySelector('button').addEventListener('click', function () { try { localStorage.setItem('neo-aviso', '1'); } catch (x) {} g.remove(); });
+    }
+  } catch (x) {}
+
   // ---------- barra del móvil: sobre fondo negro se vuelve blanca
   var bm = d.querySelector('.barra-movil'), oscuros = d.querySelectorAll('.negro, .banda .cinta');
   if (bm && oscuros.length) {
