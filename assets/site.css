@@ -362,3 +362,6 @@ form .fin{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:cente
 
 .xl .fino{font-weight:200}
 .frase p+p b{font-weight:700}
+
+.tabla .r.etc{display:grid;grid-template-columns:44px minmax(0,1fr);padding:15px 0;color:var(--mute);font-weight:300}
+@media (max-width:760px){.tabla .r.etc{grid-template-columns:32px minmax(0,1fr)}}
