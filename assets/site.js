@@ -321,6 +321,20 @@
   saltas.forEach(function (b) { b.addEventListener('click', function () { diseno(b.getAttribute('aria-pressed') !== 'true'); }); });
   try { if (sessionStorage.getItem('neo-diseno') === '1') diseno(true); } catch (x) {}
 
+  // ---------- barra del móvil: sobre fondo negro se vuelve blanca
+  var bm = d.querySelector('.barra-movil'), oscuros = d.querySelectorAll('.negro, .banda .cinta');
+  if (bm && oscuros.length) {
+    var mira = function () {
+      var r = bm.getBoundingClientRect(), y = r.top + r.height / 2, sobre = false;
+      if (!r.height) return;
+      oscuros.forEach(function (o) { var q = o.getBoundingClientRect(); if (q.top <= y && q.bottom >= y) sobre = true; });
+      bm.classList.toggle('clara', sobre);
+    };
+    window.addEventListener('scroll', mira, { passive: true });
+    window.addEventListener('resize', mira);
+    mira();
+  }
+
   // ---------- aviso de versión de pruebas
   var tostada = d.createElement('div');
   tostada.className = 'tostada'; tostada.setAttribute('role', 'status');
