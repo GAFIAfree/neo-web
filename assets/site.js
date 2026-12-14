@@ -125,7 +125,7 @@
   var pase = d.querySelector('.pase');
   if (pase) {
     var figs = pase.querySelectorAll('figure'), puntos = pase.querySelector('.puntos'), i = 0, t, parado = false, visible = true;
-    figs.forEach(function (f) { pon(f.querySelector('.duo'), ANT); });
+    figs.forEach(function (f) { pon(f.querySelector('.duo'), 50); });
     // hilera sin fin de puntos: el del centro es la foto actual y los lados se van apagando
     var tira = d.createElement('div'), LADO = 4; tira.className = 'tira'; puntos.appendChild(tira);
     for (var k = -LADO; k <= LADO; k++) (function (k) {
@@ -140,24 +140,38 @@
       if (!k || !tira.animate) return;
       tira.animate([{ transform: 'translateX(' + (k * 40) + 'px)' }, { transform: 'translateX(0)' }], { duration: 520, easing: 'cubic-bezier(.2,.7,.2,1)' });
     }
+    var rotulo = pase.querySelector('.rotulo'), MED = 50;
+    function nombra() { if (rotulo) rotulo.textContent = figs[i].dataset.nombre || ''; }
     function ir(n, paso) {
       clearTimeout(t);
-      figs[i].classList.remove('on');
-      desliza(paso === undefined ? (n === i ? 0 : 1) : paso);
-      i = ((n % figs.length) + figs.length) % figs.length;
-      figs[i].classList.add('on');
-      var duo = figs[i].querySelector('.duo');
-      pon(duo, ANT);
+      var viejo = figs[i], dir = paso === undefined ? 1 : (paso < 0 ? -1 : 1), cambia;
+      var ni = ((n % figs.length) + figs.length) % figs.length;
+      cambia = ni !== i;
+      viejo.classList.remove('on');
+      i = ni;
+      var nuevo = figs[i], duo = nuevo.querySelector('.duo');
+      nuevo.classList.add('on');
+      pon(duo, MED);
+      if (cambia) {
+        desliza(paso === undefined ? 1 : paso);
+        if (nuevo.animate && !quieto) {
+          var op = { duration: 620, easing: 'cubic-bezier(.3,.7,.2,1)' };
+          viejo.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(' + (-100 * dir) + '%)', opacity: 1 }], op);
+          nuevo.animate([{ transform: 'translateX(' + (100 * dir) + '%)' }, { transform: 'translateX(0)' }], op);
+        }
+      }
+      nombra();
       if (parado || !visible) return;
+      // media foto en gris, barre a la izquierda, se ve reformada y pasa a la siguiente
       t = setTimeout(function () {
-        mueve(duo, DES, 1700, function () { t = setTimeout(function () { if (!parado && visible) ir(i + 1); }, 2400); });
-      }, 1500);
+        mueve(duo, DES, 1100, function () { t = setTimeout(function () { if (!parado && visible) ir(i + 1); }, 1200); });
+      }, cambia ? 1250 : 700);
     }
     function sigue() { parado = false; ir(i); }
-    // el dedo o el ratón mueven la diagonal; al soltar, sigue solo
+    // el dedo o el ratón mueven la diagonal y la foto se queda quieta; un punto la vuelve a poner en marcha
     var x0, y0, movido, tr;
     pase.addEventListener('pointerdown', function (e) {
-      if (e.target.closest('.puntos')) return;
+      if (e.target.closest('.puntos')) { parado = false; clearTimeout(tr); return; }
       x0 = e.clientX; y0 = e.clientY; movido = false; parado = true;
       try { pase.setPointerCapture(e.pointerId); } catch (x) {}
       clearTimeout(t); clearTimeout(tr);
@@ -174,8 +188,8 @@
       if (x0 == null) return;
       var toque = !movido && Math.abs(e.clientY - y0) < 8;
       x0 = null;
-      if (toque && e.type === 'pointerup') { abre_visor(+figs[i].querySelector('.duo').dataset.par); return; }
-      tr = setTimeout(sigue, movido ? 12000 : 2800);
+      if (toque && e.type === 'pointerup') { abre_visor(+figs[i].querySelector('.duo').dataset.par); tr = setTimeout(sigue, 4000); return; }
+      if (!movido) tr = setTimeout(sigue, 2500);
     }
     pase.addEventListener('pointerup', suelta);
     pase.addEventListener('pointercancel', suelta);

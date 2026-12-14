@@ -89,10 +89,12 @@ h1,h2,h3,p{margin:0}
 .duo.mini{aspect-ratio:4/3}
 .duo.mini .et{display:none}
 .pase{position:relative;height:clamp(380px,56vw,760px);overflow:hidden;background:var(--soft)}
-.pase figure{position:absolute;inset:0;margin:0;opacity:0;transition:opacity 1s ease;pointer-events:none}
+.pase figure{position:absolute;inset:0;margin:0;opacity:0;pointer-events:none}
 .pase figure.on{opacity:1;pointer-events:auto}
 .pase .duo{position:absolute;inset:0}
-.pase .puntos{position:absolute;left:50%;transform:translateX(-50%);bottom:52px;z-index:2;width:360px;max-width:100%;overflow:hidden;padding:8px 0;-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+.pase .puntos{position:absolute;left:50%;transform:translateX(-50%);bottom:84px;z-index:2;width:360px;max-width:100%;overflow:hidden;padding:8px 0;-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+.pase .rotulo{position:absolute;left:50%;transform:translateX(-50%);bottom:54px;z-index:2;margin:0;max-width:none;white-space:nowrap;background:rgba(10,10,10,.82);color:#fff;font-weight:600;font-size:13.5px;letter-spacing:.01em;padding:7px 16px;border-radius:999px}
+.pase .rotulo:empty{display:none}
 .pase .puntos .tira{display:flex;justify-content:center}
 .pase .puntos button{width:40px;height:44px;flex:none;border:0;background:transparent;padding:0;cursor:pointer;display:grid;place-items:center}
 .pase .puntos button:before{content:"";width:18px;height:18px;border-radius:50%;background:#D5D5D5;box-shadow:0 0 0 2px rgba(255,255,255,.85);transform:scale(calc(1 - var(--k)*.13));opacity:calc(1 - var(--k)*.18)}
