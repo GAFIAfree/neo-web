@@ -3,6 +3,8 @@
   // EN_PRUEBAS = true: ni el formulario ni WhatsApp envían nada (versión provisional).
   var EN_PRUEBAS = true;
   var NPARES = 10;
+  // mismos nombres que NOMBRES en build.py
+  var NOMBRES = { 1: 'Reforma de baño', 2: 'Reforma de cocina', 3: 'Salón comedor', 4: 'Baño con bañera exenta', 5: 'Portal de comunidad', 6: 'Fachada de adosado', 7: 'Porche y exterior', 8: 'Jardín con piscina', 9: 'Salón en madera', 10: 'Baño con ducha azul' };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
   var BASE = SRC.replace(/site\.js.*$/, ''), VQ = (SRC.match(/\?v=\d+/) || [''])[0];
@@ -214,7 +216,7 @@
       '<svg class="corte" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="68" y1="0" x2="32" y2="100"/></svg>' +
       '</div>' +
       '<div class="nav"><button class="pr" type="button"><b>‹</b>Anterior</button><span class="num mono"></span><button class="sg" type="button">Siguiente<b>›</b></button></div>' +
-      '<p class="ayuda">Mueve el dedo sobre la foto para ver el antes y el después</p>' +
+      '<p class="rotulo-v"></p>' +
       '<button class="x" type="button" aria-label="Cerrar">✕</button>';
     d.body.appendChild(visor);
     vduo = visor.querySelector('.duo'); vnum = visor.querySelector('.num');
@@ -245,6 +247,7 @@
     vduo.querySelector('.des').src = img(vi, 'despues');
     vduo.querySelector('.ant').src = img(vi, 'antes');
     vnum.textContent = vi + ' / ' + NPARES;
+    visor.querySelector('.rotulo-v').textContent = NOMBRES[vi] || '';
     clearTimeout(vt); cancelAnimationFrame(vduo._raf); pon(vduo, ANT);
     (function ciclo() {
       vt = setTimeout(function () { mueve(vduo, DES, 1700, function () {

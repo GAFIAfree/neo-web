@@ -108,7 +108,7 @@ h1,h2,h3,p{margin:0}
 .visor .nav{display:flex;align-items:center;gap:18px;color:#fff}
 .visor .nav button{position:static;width:auto;height:54px;padding:0 24px;border-radius:999px;background:var(--acc);font:600 16px Sora,sans-serif;gap:10px;display:flex;align-items:center}
 .visor .nav button b{font-weight:300;font-size:26px;line-height:1;padding-bottom:3px}
-.visor .ayuda{color:rgba(255,255,255,.6);font-size:12.5px;font-weight:300;margin:0}
+.visor .rotulo-v{color:#fff;font-size:17px;font-weight:600;margin:0;max-width:none;text-align:center}
 .visor button{position:absolute;z-index:3;border:0;background:rgba(255,255,255,.12);color:#fff;width:54px;height:54px;border-radius:50%;font:300 26px Sora,sans-serif;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(6px)}
 .visor button:hover{background:var(--acc)}
 .visor .x{top:16px;right:16px}
@@ -354,3 +354,4 @@ form .fin{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:cente
 
 .tabla .pista .rojo{color:var(--rojo);font-weight:700}
 .h2 .baja{display:block;margin-top:.55em}
+.visor .duo{order:1}.visor .rotulo-v{order:2}.visor .nav{order:3}
