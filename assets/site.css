@@ -61,14 +61,19 @@ h1,h2,h3,p{margin:0}
 @keyframes delante2{0%,49.99%{clip-path:inset(-2% -2% -2% 49.2%)}50%,100%{clip-path:inset(-2% 49.2% -2% -2%)}}
 
 /* ---------- menú ---------- */
-.menu{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-block:1px solid var(--ink);display:grid;grid-template-columns:auto repeat(5,1fr) auto}
+.menu{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-block:1px solid var(--ink);display:grid;grid-template-columns:auto auto repeat(5,1fr) auto}
 .menu a{padding:13px 16px;text-decoration:none;font-size:14.5px;border-right:1px solid var(--line);display:flex;align-items:center;white-space:nowrap;transition:background .2s,color .2s}
 .menu a:hover,.menu a[aria-current=page]{background:var(--ink);color:#fff}
 .menu a:hover svg path,.menu a[aria-current=page] svg path{fill:#fff}
-.menu .marca svg{width:62px;display:block}
+.menu .marca svg{height:24.5px;width:auto;display:block}
+.menu .marca{border-right:0;padding-right:5px}.menu .marca.con{padding-left:5px;border-right:1px solid var(--line)}
+.menu .marca .cora,.titulo-contigo .cora{fill:var(--acc)}
+.menu a.marca.con:hover .cora,.menu a.marca.con[aria-current=page] .cora{fill:var(--acc)}
+.titulo-contigo{margin:18px 0 0!important}.titulo-contigo svg{display:block;width:min(100%,1100px);height:auto}
+.incluye.sin-mas>div{padding-right:0}
 .menu .tel{font-weight:600;border-right:0}
 .menu .abre{display:none}
-.menu.int{grid-template-columns:auto auto repeat(5,1fr) auto}
+.menu.int{grid-template-columns:auto auto auto repeat(5,1fr) auto}
 .menu .atras{font-weight:700;gap:8px;background:var(--acc);color:#fff;font-size:15px}
 .menu .atras:hover{background:var(--ink)}
 .lamina{display:flex;justify-content:space-between;gap:16px;padding:10px var(--pad)}
@@ -333,15 +338,19 @@ form .fin{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:cente
 
 @media (max-width:860px){
   body{font-size:16px;padding-bottom:74px}
-  .menu{grid-template-columns:1fr auto auto}
-  .menu.int{grid-template-columns:auto 1fr auto auto}
+  .menu{grid-template-columns:auto 1fr auto auto}
+  .menu.int{grid-template-columns:auto auto 1fr auto}
+  .menu .marca svg{height:18px}.menu .marca{padding:13px 4px 13px 12px}.menu .marca.con{padding:13px 8px 13px 3px;border-right:0}
+  .menu .tel{font-size:12.5px;padding:13px 9px;justify-content:center}
+  .menu.int .tel{display:none}
   .menu .atras{display:flex!important;border-right:0}
   .menu .atras span{display:none}
   .menu.abierto .atras{display:none!important}
   .menu a:not(.marca):not(.tel):not(.atras){display:none}
   .menu .tel{border-left:1px solid var(--line)}
-  .menu .abre{display:flex;align-items:center;gap:8px;border:0;border-left:1px solid var(--line);background:transparent;font:600 14.5px Sora,sans-serif;padding:0 16px;color:var(--ink);cursor:pointer}
-  .menu.abierto{grid-template-columns:1fr 1fr;height:100dvh;align-content:start;overflow:auto}
+  .menu .abre{display:flex;align-items:center;gap:8px;border:0;border-left:1px solid var(--line);background:transparent;font:600 13.5px Sora,sans-serif;padding:0 11px;color:var(--ink);cursor:pointer}
+  .menu.abierto .marca.con{grid-column:auto}
+  .menu.abierto{grid-template-columns:auto 1fr auto auto;height:100dvh;align-content:start;overflow:auto}
   .menu.abierto a:not(.marca):not(.tel):not(.atras){display:flex;grid-column:1/-1;font-weight:800;font-size:34px;letter-spacing:-.04em;padding:16px;border-right:0;border-top:1px solid var(--line);order:3}
   .menu.abierto .tel{order:4;grid-column:1/-1;border-top:1px solid var(--ink);font-size:20px;padding:18px 16px}
   .lamina span:nth-child(2){display:none}
