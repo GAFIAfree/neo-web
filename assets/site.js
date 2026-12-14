@@ -127,7 +127,7 @@
     var figs = pase.querySelectorAll('figure'), puntos = pase.querySelector('.puntos'), i = 0, t, parado = false, visible = true;
     figs.forEach(function (f) { pon(f.querySelector('.duo'), ANT); });
     // hilera sin fin de puntos: el del centro es la foto actual y los lados se van apagando
-    var tira = d.createElement('div'), LADO = 5; tira.className = 'tira'; puntos.appendChild(tira);
+    var tira = d.createElement('div'), LADO = 4; tira.className = 'tira'; puntos.appendChild(tira);
     for (var k = -LADO; k <= LADO; k++) (function (k) {
       var b = d.createElement('button');
       b.type = 'button'; b.style.setProperty('--k', Math.abs(k));
@@ -138,7 +138,7 @@
     })(k);
     function desliza(k) {
       if (!k || !tira.animate) return;
-      tira.animate([{ transform: 'translateX(' + (k * 30) + 'px)' }, { transform: 'translateX(0)' }], { duration: 520, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      tira.animate([{ transform: 'translateX(' + (k * 40) + 'px)' }, { transform: 'translateX(0)' }], { duration: 520, easing: 'cubic-bezier(.2,.7,.2,1)' });
     }
     function ir(n, paso) {
       clearTimeout(t);
