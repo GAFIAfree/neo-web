@@ -372,6 +372,7 @@
     // cada foto se reduce en el propio móvil (lado mayor 1600 px) para que pese poco
     function reduce(file) {
       return new Promise(function (ok) {
+        if (!/^image\//.test(file.type)) return ok(file);   // los planos en PDF van tal cual
         var im = new Image(), u = URL.createObjectURL(file);
         im.onload = function () {
           var k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = d.createElement('canvas');
@@ -387,16 +388,17 @@
     function pinta_fotos() {
       minis.innerHTML = '';
       fotos.forEach(function (ft, n) {
-        var m = d.createElement('div'), im = d.createElement('img'), x = d.createElement('button');
-        m.className = 'mini'; im.src = URL.createObjectURL(ft); im.alt = 'Foto ' + (n + 1);
+        var m = d.createElement('div'), pdf = ft.type === 'application/pdf', im = d.createElement(pdf ? 'span' : 'img'), x = d.createElement('button');
+        m.className = 'mini' + (pdf ? ' pdf' : '');
+        if (pdf) im.textContent = 'PDF'; else { im.src = URL.createObjectURL(ft); im.alt = 'Foto ' + (n + 1); }
         x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Quitar foto ' + (n + 1));
         x.addEventListener('click', function () { fotos.splice(n, 1); pinta_fotos(); });
         m.appendChild(im); m.appendChild(x); minis.appendChild(m);
       });
     }
     if (inp) inp.addEventListener('change', function () {
-      var nuevas = [].slice.call(inp.files).filter(function (x) { return /^image\//.test(x.type); }).slice(0, MAXF - fotos.length);
-      if (inp.files.length > nuevas.length) avisa('Máximo ' + MAXF + ' fotos.');
+      var nuevas = [].slice.call(inp.files).filter(function (x) { return /^image\//.test(x.type) || x.type === 'application/pdf'; }).slice(0, MAXF - fotos.length);
+      if (inp.files.length > nuevas.length) avisa('Máximo ' + MAXF + ' archivos.');
       inp.value = '';
       Promise.all(nuevas.map(reduce)).then(function (r) { fotos = fotos.concat(r); pinta_fotos(); });
     });
@@ -411,7 +413,7 @@
         return;
       }
       if (EN_PRUEBAS) { avisa('Versión de pruebas: el envío directo se activará al publicar.'); return; }
-      if (fotos.length) txt += ' Te mando las fotos en este chat.';
+      if (fotos.length) txt += ' Te mando las fotos y los planos en este chat.';
       window.open(f.dataset.waUrl.split('?')[0] + '?text=' + encodeURIComponent(txt), '_blank');
     });
   });
