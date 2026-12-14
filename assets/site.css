@@ -387,3 +387,6 @@ form .fin{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:cente
 
 .fotos .mini.pdf{display:grid;place-items:center;background:var(--ink);color:#fff;font-weight:700;font-size:13px}
 @media (max-width:420px){form .sube{font-size:14px;padding:12px 12px}}
+
+.pase.uno .puntos{display:none}.pase.uno .rotulo{bottom:70px}
+.visor.uno .nav{display:none}

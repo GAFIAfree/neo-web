@@ -2,9 +2,9 @@
 (function () {
   // EN_PRUEBAS = true: ni el formulario ni WhatsApp envían nada (versión provisional).
   var EN_PRUEBAS = true;
-  var NPARES = 11;
+  var NPARES = 12;
   // mismos nombres que NOMBRES en build.py
-  var NOMBRES = { 1: 'Reforma de baño', 2: 'Reforma de cocina', 3: 'Salón comedor', 4: 'Baño con bañera exenta', 5: 'Portal de comunidad', 6: 'Fachada de adosado', 7: 'Porche y exterior', 8: 'Jardín con piscina', 9: 'Salón en madera', 10: 'Baño con ducha azul', 11: 'Salón con chimenea' };
+  var NOMBRES = { 1: 'Reforma de baño', 2: 'Reforma de cocina', 3: 'Salón comedor', 4: 'Baño con bañera exenta', 5: 'Portal de comunidad', 6: 'Fachada de adosado', 7: 'Porche y exterior', 8: 'Jardín con piscina', 9: 'Salón en madera', 10: 'Baño con ducha azul', 11: 'Salón con chimenea', 12: 'Escalera de comunidad' };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
   var BASE = SRC.replace(/site\.js.*$/, ''), VQ = (SRC.match(/\?v=\d+/) || [''])[0];
@@ -207,7 +207,7 @@
   }
 
   // ---------- visor a pantalla completa
-  var visor, vduo, vnum, vi = 1, vt;
+  var visor, vduo, vnum, vi = 1, vt, LISTA = null, vpos = 0;
   function img(n, tipo) { return BASE + 'img/par-' + ('0' + n).slice(-2) + '-' + tipo + '.jpg' + VQ; }
   function monta_visor() {
     visor = d.createElement('div');
@@ -221,14 +221,14 @@
     d.body.appendChild(visor);
     vduo = visor.querySelector('.duo'); vnum = visor.querySelector('.num');
     visor.querySelector('.x').addEventListener('click', cierra_visor);
-    visor.querySelector('.pr').addEventListener('click', function () { muestra(vi - 1); });
-    visor.querySelector('.sg').addEventListener('click', function () { muestra(vi + 1); });
+    visor.querySelector('.pr').addEventListener('click', function () { paso(-1); });
+    visor.querySelector('.sg').addEventListener('click', function () { paso(1); });
     visor.addEventListener('click', function (e) { if (e.target === visor) cierra_visor(); });
     d.addEventListener('keydown', function (e) {
       if (!visor.classList.contains('on')) return;
       if (e.key === 'Escape') cierra_visor();
-      if (e.key === 'ArrowLeft') muestra(vi - 1);
-      if (e.key === 'ArrowRight') muestra(vi + 1);
+      if (e.key === 'ArrowLeft') paso(-1);
+      if (e.key === 'ArrowRight') paso(1);
     });
     // el dedo mueve la diagonal; las fotos se pasan solo con los botones
     var baja = false;
@@ -242,11 +242,17 @@
     vduo.addEventListener('pointerup', function () { baja = false; });
     vduo.addEventListener('pointercancel', function () { baja = false; });
   }
+  function paso(k) { muestra(LISTA[((vpos + k) % LISTA.length + LISTA.length) % LISTA.length]); }
   function muestra(n) {
-    vi = (n - 1 + NPARES) % NPARES + 1;
+    // el visor recorre solo las fotos de esta página, en su orden
+    if (!LISTA) { LISTA = []; d.querySelectorAll('.duo[data-par]').forEach(function (x) { var q = +x.dataset.par; if (LISTA.indexOf(q) < 0) LISTA.push(q); }); }
+    var pos = LISTA.indexOf(n);
+    if (pos < 0) pos = ((vpos + (n > vi ? 1 : -1)) % LISTA.length + LISTA.length) % LISTA.length;
+    vpos = pos; vi = LISTA[pos];
+    visor.classList.toggle('uno', LISTA.length < 2);
     vduo.querySelector('.des').src = img(vi, 'despues');
     vduo.querySelector('.ant').src = img(vi, 'antes');
-    vnum.textContent = vi + ' / ' + NPARES;
+    vnum.textContent = (vpos + 1) + ' / ' + LISTA.length;
     visor.querySelector('.rotulo-v').textContent = NOMBRES[vi] || '';
     clearTimeout(vt); cancelAnimationFrame(vduo._raf); pon(vduo, ANT);
     (function ciclo() {
