@@ -92,10 +92,11 @@ h1,h2,h3,p{margin:0}
 .pase figure{position:absolute;inset:0;margin:0;opacity:0;transition:opacity 1s ease;pointer-events:none}
 .pase figure.on{opacity:1;pointer-events:auto}
 .pase .duo{position:absolute;inset:0}
-.pase .puntos{position:absolute;left:50%;transform:translateX(-50%);bottom:56px;display:flex;gap:10px;z-index:2}
-.pase .puntos button{width:40px;height:40px;border:0;background:transparent;padding:0;cursor:pointer;display:grid;place-items:center}
-.pase .puntos button:before{content:"";width:16px;height:16px;border-radius:50%;background:#C9C9C9;box-shadow:0 0 0 2px rgba(255,255,255,.85);transition:background .3s,transform .3s}
-.pase .puntos button[aria-current=true]:before{background:var(--acc);transform:scale(1.25)}
+.pase .puntos{position:absolute;left:50%;transform:translateX(-50%);bottom:56px;z-index:2;width:330px;max-width:100%;overflow:hidden;padding:8px 0;-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+.pase .puntos .tira{display:flex;justify-content:center}
+.pase .puntos button{width:30px;height:36px;flex:none;border:0;background:transparent;padding:0;cursor:pointer;display:grid;place-items:center}
+.pase .puntos button:before{content:"";width:13px;height:13px;border-radius:50%;background:#D5D5D5;box-shadow:0 0 0 2px rgba(255,255,255,.85);transform:scale(calc(1 - var(--k)*.11));opacity:calc(1 - var(--k)*.15)}
+.pase .puntos button[aria-current=true]:before{background:var(--acc);transform:scale(1.35)}
 
 /* visor a pantalla completa */
 .visor{position:fixed;inset:0;z-index:100;background:#050505;display:none;align-items:center;justify-content:center}

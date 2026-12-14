@@ -125,19 +125,27 @@
   var pase = d.querySelector('.pase');
   if (pase) {
     var figs = pase.querySelectorAll('figure'), puntos = pase.querySelector('.puntos'), i = 0, t, parado = false, visible = true;
-    figs.forEach(function (f, n) {
+    figs.forEach(function (f) { pon(f.querySelector('.duo'), ANT); });
+    // hilera sin fin de puntos: el del centro es la foto actual y los lados se van apagando
+    var tira = d.createElement('div'), LADO = 5; tira.className = 'tira'; puntos.appendChild(tira);
+    for (var k = -LADO; k <= LADO; k++) (function (k) {
       var b = d.createElement('button');
-      b.type = 'button'; b.setAttribute('aria-label', 'Foto ' + (n + 1));
-      b.addEventListener('click', function () { ir(n); });
-      puntos.appendChild(b);
-      pon(f.querySelector('.duo'), ANT);
-    });
-    var bs = puntos.querySelectorAll('button');
-    function ir(n) {
+      b.type = 'button'; b.style.setProperty('--k', Math.abs(k));
+      b.setAttribute('aria-label', k === 0 ? 'Foto actual' : (k < 0 ? 'Fotos anteriores' : 'Más fotos'));
+      if (k === 0) b.setAttribute('aria-current', 'true');
+      b.addEventListener('click', function () { if (k) ir(i + k, k); });
+      tira.appendChild(b);
+    })(k);
+    function desliza(k) {
+      if (!k || !tira.animate) return;
+      tira.animate([{ transform: 'translateX(' + (k * 30) + 'px)' }, { transform: 'translateX(0)' }], { duration: 520, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    }
+    function ir(n, paso) {
       clearTimeout(t);
-      figs[i].classList.remove('on'); bs[i].removeAttribute('aria-current');
-      i = (n + figs.length) % figs.length;
-      figs[i].classList.add('on'); bs[i].setAttribute('aria-current', 'true');
+      figs[i].classList.remove('on');
+      desliza(paso === undefined ? (n === i ? 0 : 1) : paso);
+      i = ((n % figs.length) + figs.length) % figs.length;
+      figs[i].classList.add('on');
       var duo = figs[i].querySelector('.duo');
       pon(duo, ANT);
       if (parado || !visible) return;
