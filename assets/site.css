@@ -119,7 +119,7 @@ h1,h2,h3,p{margin:0}
 
 /* ---------- cinta inclinada ---------- */
 .cinta{position:relative;z-index:3;margin:-42px -40px 0;transform:rotate(-3deg);background:var(--ink);color:#fff;padding:17px 0;overflow:hidden}
-.cinta div{display:flex;gap:42px;white-space:nowrap;width:max-content;font-weight:800;font-size:clamp(20px,2.3vw,32px);letter-spacing:-.02em;animation:cinta 38s linear infinite}
+.cinta div{display:flex;gap:42px;white-space:nowrap;width:max-content;font-weight:800;font-size:clamp(20px,2.3vw,32px);letter-spacing:-.02em;animation:cinta 25s linear infinite}
 .cinta i{color:var(--acc);font-style:normal}
 .cinta.clara{background:var(--acc);margin-top:0}.cinta.clara i{color:var(--ink)}
 @keyframes cinta{to{transform:translateX(-50%)}}
