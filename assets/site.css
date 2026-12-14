@@ -355,3 +355,6 @@ form .fin{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:cente
 .tabla .pista .rojo{color:var(--rojo);font-weight:700}
 .h2 .baja{display:block;margin-top:.55em}
 .visor .duo{order:1}.visor .rotulo-v{order:2}.visor .nav{order:3}
+
+.xl .fino{font-weight:200}
+.frase p+p b{font-weight:700}
