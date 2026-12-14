@@ -42,7 +42,7 @@ h1,h2,h3,p{margin:0}
 .moneda .disco{position:absolute;left:24%;top:24%;width:52%;height:52%;border-radius:50%;overflow:hidden;background:var(--acc)}
 .moneda .disco .cine{position:absolute;top:0;left:0;height:100%;width:500%;background-size:50% 100%;background-repeat:repeat-x;animation:cine 46s linear infinite;will-change:transform}
 @keyframes cine{from{transform:translateX(-50%)}to{transform:translateX(0)}}
-.moneda .disco:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 42% 38%,transparent 42%,rgba(0,0,20,.28) 72%,rgba(0,0,15,.8) 100%)}
+.moneda .disco:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 38% 32%,transparent 26%,rgba(0,0,20,.34) 58%,rgba(0,0,15,.72) 82%,rgba(0,0,10,.94) 100%);box-shadow:inset -6px -8px 14px rgba(0,0,0,.45)}
 .moneda .dona{position:absolute;inset:0;transform-style:preserve-3d;animation:aro 5s linear infinite}
 .moneda .dona i{position:absolute;inset:0;border-radius:50%;background:#3b3b3b;transform:translateZ(calc(var(--k)*.24cqw));animation:delante 5s linear infinite;
   -webkit-mask:radial-gradient(closest-side,transparent 49.6%,#000 50.2%);mask:radial-gradient(closest-side,transparent 49.6%,#000 50.2%)}
@@ -121,7 +121,7 @@ h1,h2,h3,p{margin:0}
 .cinta.clara{background:var(--acc);margin-top:0}.cinta.clara i{color:var(--ink)}
 @keyframes cinta{to{transform:translateX(-50%)}}
 .banda{position:relative}
-.banda:after{content:"";position:absolute;left:0;right:0;bottom:calc(-2.62vw - 2px);height:calc(5.24vw + 4px);background:var(--acc);z-index:2}
+.banda:after{content:"";position:absolute;left:0;right:0;bottom:calc(-2.62vw - 2px - clamp(16px,2.2vw,34px));height:calc(5.24vw + 4px + clamp(16px,2.2vw,34px));background:var(--acc);z-index:2}
 
 /* ---------- lista de servicios ---------- */
 .seccion{padding-top:clamp(70px,9vw,130px)}
