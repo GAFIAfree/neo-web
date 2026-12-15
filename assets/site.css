@@ -376,6 +376,16 @@ form .fin{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:cente
 .tabla .pista .rojo{color:var(--rojo);font-weight:700}
 .h2 .baja{display:block;margin-top:.55em}
 .visor .duo{order:1}.visor .rotulo-v{order:2}.visor .nav{order:3}
+.visor .desc-v{order:2;color:rgba(255,255,255,.78);font-size:16px;line-height:1.45;font-weight:300;margin:-6px 0 4px;max-width:34em;padding:0 22px;text-align:center;min-height:4.4em}
+.visor .x{font-size:34px;font-weight:200;line-height:1}
+.visor .duo{width:min(100vw,calc((100dvh - 290px)*1.6))}
+@media (max-width:860px){
+  .visor.on{justify-content:flex-start;padding:80px 0 calc(26px + env(safe-area-inset-bottom));gap:16px}
+  .visor .rotulo-v{font-size:21px;font-weight:700;letter-spacing:-.02em;margin-top:6px}
+  .visor .desc-v{text-align:left;align-self:stretch;max-width:none;font-size:16.5px;margin:-4px 0 0}
+  .visor .rotulo-v{text-align:left;align-self:stretch;padding:0 22px}
+  .visor .nav{margin-top:auto}
+}
 
 .xl .fino{font-weight:200}
 .frase p+p b{font-weight:700}

@@ -5,6 +5,24 @@
   var NPARES = 15;
   // mismos nombres que NOMBRES en build.py
   var NOMBRES = { 1: 'Reforma de baño', 2: 'Reforma de cocina', 3: 'Salón comedor', 4: 'Baño con bañera exenta', 5: 'Portal de comunidad', 6: 'Fachada de adosado', 7: 'Porche y exterior', 8: 'Jardín con piscina', 9: 'Salón en madera', 10: 'Baño con ducha azul', 11: 'Salón con chimenea', 12: 'Escalera de comunidad', 13: 'Solo los muebles de la cocina', 14: 'Habitación: pintura y papel', 15: 'Salón con pared azul' };
+  // qué pidió el cliente y qué hicimos, foto a foto (se lee en la foto ampliada)
+  var DESC = {
+    1: 'Querían quitar la bañera y ganar luz. Pusimos ducha a ras de suelo, sanitario suspendido y mueble nuevo, con toda la fontanería renovada.',
+    2: 'Una cocina estrecha y gastada. La hicimos entera: instalaciones, muebles hasta el techo, encimera nueva y una barra junto a la ventana.',
+    3: 'El salón estaba bien, pero frío. Querían calidez: suelo de madera, un mueble a medida de pared a pared y luz pensada para cada rincón.',
+    4: 'Pidieron un baño que mirase al jardín. Abrimos un ventanal, colocamos una bañera exenta y una ducha de obra, con el lavabo a medida.',
+    5: 'La comunidad quería un portal actual y accesible. Suelo y escalera nuevos, madera en la pared, buzones, iluminación y una rampa de entrada.',
+    6: 'La fachada tenía humedades y desconchones. La saneamos y aislamos, cambiamos ventanas y barandillas y rehicimos el cerramiento de la entrada.',
+    7: 'Querían usar el porche todo el año. Restauramos la madera y el ladrillo, cambiamos el suelo y rehicimos la barbacoa.',
+    8: 'Una piscina abandonada y un jardín sin uso. Rehicimos el vaso y la depuración, solamos alrededor y dejamos una zona para estar.',
+    9: 'Un piso antiguo que pedía una reforma integral. Recuperamos el suelo en espiga, panelamos la pared en madera y lo iluminamos de nuevo.',
+    10: 'El baño funcionaba, pero no decía nada. Querían carácter: ducha en azul, suelo de madera, lavabo nuevo y un hueco para las toallas.',
+    11: 'Mantener la chimenea, cambiar todo lo demás. La revestimos en piedra clara, con hogar nuevo, y abrimos el salón hacia la escalera.',
+    12: 'Solo la escalera: peldaños rotos y un pasamanos viejo. Peldaños y zócalo nuevos, pasamanos de madera, sin tocar el resto del portal.',
+    13: 'No querían obra. Dejamos el azulejo y el suelo, y cambiamos solo muebles, encimera, fregadero y grifo.',
+    14: 'Un arreglo de un fin de semana: reparar las paredes, pintar y empapelar el cabecero. Los muebles, los mismos.',
+    15: 'Un salón sin gracia y con un suelo antiguo. Cambiamos el suelo, pintamos una pared en azul y montamos la librería a medida.'
+  };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
   var BASE = SRC.replace(/site\.js.*$/, ''), VQ = (SRC.match(/\?v=\d+/) || [''])[0];
@@ -227,8 +245,8 @@
       '<svg class="corte" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="68" y1="0" x2="32" y2="100"/></svg>' +
       '</div>' +
       '<div class="nav"><button class="pr" type="button"><b>‹</b>Anterior</button><span class="num mono" hidden></span><button class="sg" type="button">Siguiente<b>›</b></button></div>' +
-      '<p class="rotulo-v"></p>' +
-      '<button class="x" type="button" aria-label="Cerrar">✕</button>';
+      '<p class="rotulo-v"></p><p class="desc-v"></p>' +
+      '<button class="x" type="button" aria-label="Cerrar">−</button>';
     d.body.appendChild(visor);
     vduo = visor.querySelector('.duo'); vnum = visor.querySelector('.num');
     visor.querySelector('.x').addEventListener('click', cierra_visor);
@@ -265,6 +283,7 @@
     vduo.querySelector('.ant').src = img(vi, 'antes');
     vnum.textContent = (vpos + 1) + ' / ' + LISTA.length;
     visor.querySelector('.rotulo-v').textContent = NOMBRES[vi] || '';
+    visor.querySelector('.desc-v').textContent = DESC[vi] || '';
     clearTimeout(vt); cancelAnimationFrame(vduo._raf); pon(vduo, ANT);
     (function ciclo() {
       vt = setTimeout(function () { mueve(vduo, DES, 1700, function () {
