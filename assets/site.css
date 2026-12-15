@@ -345,14 +345,15 @@ form .fin{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:cente
   .menu.int .tel{font-size:13px}
   .menu .atras{display:flex!important;border-right:0}
   .menu .atras span{display:none}
-  .menu.abierto .atras{display:none!important}
   .menu a:not(.marca):not(.tel):not(.atras){display:none}
   .menu .tel{border-left:1px solid var(--line)}
   .menu .abre{display:flex;align-items:center;gap:8px;border:0;border-left:1px solid var(--line);background:transparent;font:600 14.5px Sora,sans-serif;padding:0 16px;color:var(--ink);cursor:pointer}
-  .menu.abierto{grid-template-columns:1fr auto;height:100dvh;align-content:start;overflow:auto}
+  .menu.abierto{height:var(--alto,100dvh);align-content:start;overflow:auto}
   .menu.abierto a:not(.marca):not(.tel):not(.atras){display:flex;grid-column:1/-1;font-weight:800;font-size:34px;letter-spacing:-.04em;padding:16px;border-right:0;border-top:1px solid var(--line);order:3}
-  .menu.abierto .tel{display:none}
+  .menu.abierto .marca,.menu.abierto .tel,.menu.abierto .abre,.menu.abierto .atras{box-shadow:0 1px 0 var(--ink);position:relative;z-index:1}
+  .menu .abre{min-width:84px;justify-content:center}
   .menu.abierto{overscroll-behavior:contain}
+  .menu.abierto.fijo{position:fixed;top:0;left:0;right:0}
   .lamina span:nth-child(2){display:none}
   .cinta{margin-top:-26px}
   .fila{flex-wrap:wrap}

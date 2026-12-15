@@ -24,21 +24,20 @@
   if (abre) {
     abre.addEventListener('click', function () {
       var on = !menu.classList.contains('abierto'), raiz = d.documentElement;
-      if (on) {
-        // el menú se coloca arriba del todo antes de abrirse y la página de detrás se queda quieta
-        menu.dataset.y = window.scrollY;
-        var arriba = menu.getBoundingClientRect().top;
-        raiz.style.scrollBehavior = 'auto';
-        if (arriba > 0) window.scrollTo(0, window.scrollY + arriba);
-      }
-      var destino = window.scrollY;
+      // el menú se abre donde está, sin mover la página: ocupa desde su sitio hasta el final de la pantalla
       raiz.style.overflowAnchor = 'none';
+      if (on) menu.style.setProperty('--alto', (window.innerHeight - Math.max(0, menu.getBoundingClientRect().top)) + 'px');
+      var y = window.scrollY;
+      menu.classList.toggle('fijo', on && menu.getBoundingClientRect().top <= 1.5);
       menu.classList.toggle('abierto', on);
       abre.setAttribute('aria-expanded', on);
       abre.firstChild.textContent = on ? 'Cerrar' : 'Menú';
-      raiz.style.overflow = d.body.style.overflow = on ? 'hidden' : '';
-      if (on) window.scrollTo(0, destino);
-      else { window.scrollTo(0, +menu.dataset.y || 0); raiz.style.scrollBehavior = ''; raiz.style.overflowAnchor = ''; }
+      window.scrollTo(0, y);
+      if (!on) raiz.style.overflowAnchor = '';
+    });
+    // con el menú abierto la página de detrás no se mueve
+    ['touchmove', 'wheel'].forEach(function (ev) {
+      d.addEventListener(ev, function (e) { if (menu.classList.contains('abierto')) e.preventDefault(); }, { passive: false });
     });
     menu.addEventListener('click', function (e) {
       if (e.target.closest('a') && menu.classList.contains('abierto')) abre.click();
