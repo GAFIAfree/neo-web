@@ -2,9 +2,9 @@
 (function () {
   // EN_PRUEBAS = true: ni el formulario ni WhatsApp envían nada (versión provisional).
   var EN_PRUEBAS = true;
-  var NPARES = 16;
+  var NPARES = 19;
   // mismos nombres que NOMBRES en build.py
-  var NOMBRES = { 1: 'Reforma de baño', 2: 'Reforma de cocina', 3: 'Salón comedor', 4: 'Baño con bañera exenta', 5: 'Portal de comunidad', 6: 'Fachada de adosado', 7: 'Porche y exterior', 8: 'Jardín con piscina', 9: 'Salón en madera', 10: 'Baño con ducha azul', 11: 'Salón con chimenea', 12: 'Escalera de comunidad', 13: 'Solo los muebles de la cocina', 14: 'Habitación: pintura y papel', 15: 'Salón con pared azul', 16: 'Cocina abierta al comedor' };
+  var NOMBRES = { 1: 'Reforma de baño', 2: 'Reforma de cocina', 3: 'Salón comedor', 4: 'Baño con bañera exenta', 5: 'Portal de comunidad', 6: 'Fachada de adosado', 7: 'Porche y exterior', 8: 'Jardín con piscina', 9: 'Salón en madera', 10: 'Baño con ducha azul', 11: 'Salón con chimenea', 12: 'Escalera de comunidad', 13: 'Solo los muebles de la cocina', 14: 'Habitación: pintura y papel', 15: 'Salón con pared azul', 16: 'Cocina abierta al comedor', 17: 'Porche con cocina de exterior', 18: 'Salón abierto al jardín', 19: 'Salón de doble altura' };
   // qué pidió el cliente y qué hicimos, foto a foto (se lee en la foto ampliada)
   var DESC = {
     1: '<b>Carmen</b> <em>quería entrar y salir de la ducha sin miedo.</em> Lleva cuarenta años en esa casa y no pensaba irse. Fuera la bañera: ducha a ras de suelo y fontanería nueva.',
@@ -22,7 +22,10 @@
     13: '<b>Rosa</b> <em>no quería obra, ni polvo, ni quedarse sin cocina.</em> Cocina a diario para sus nietos. Dejamos azulejo y suelo; cambiamos muebles, encimera y grifo.',
     14: '<b>Nuria</b> <em>quería estrenar habitación sin cambiar de muebles.</em> La cama era la de sus padres. En un fin de semana: paredes reparadas, pintura y papel en el cabecero.',
     15: '<b>Javi y Ana</b> <em>se atrevieron con una pared azul.</em> Dudaron hasta el último día; ahora es su rincón favorito. Suelo, pintura y nuestro consejo para elegir los muebles.',
-    16: '<b>La cocina</b> <em>estaba cerrada, a oscuras y con la bombona a la vista.</em> Pidieron luz y sitio para desayunar. Abrimos el paso al comedor: barra de madera, muebles nuevos y placa.'
+    16: '<b>La cocina</b> <em>estaba cerrada, a oscuras y con la bombona a la vista.</em> Pidieron luz y sitio para desayunar. Abrimos el paso al comedor: barra de madera, muebles nuevos y placa.',
+    17: '<b>El porche</b> <em>era el trastero de la casa.</em> Querían cenar fuera sin sacar nada. Estructura nueva, tarima, cocina de exterior y un jardín que ya da gusto pisar.',
+    18: '<b>El salón</b> <em>estaba bien, pero miraba hacia dentro.</em> Pidieron verlo todo de un vistazo: cocina, sofá y jardín. Tiramos el tabique, suelo continuo y un mueble a medida.',
+    19: '<b>La casa</b> <em>tenía una altura preciosa y nadie la miraba.</em> Dejamos las vigas y la piedra; cambiamos todo lo demás. Escalera nueva, ventanales y la chimenea en negro.'
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
