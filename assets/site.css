@@ -29,7 +29,10 @@ h1,h2,h3,p{margin:0}
 /* ---------- logo de portada ---------- */
 .portada{padding:20px var(--pad) 10px;position:relative;overflow:hidden;isolation:isolate}
 .portada .collage{position:absolute;top:0;bottom:0;left:0;z-index:-2;display:flex;width:max-content;animation:collage 170s linear infinite;will-change:transform}
-.portada .collage img{height:100%;width:auto;max-width:none;display:block;flex:none}
+.portada .collage .tira{position:relative;flex:none;height:100%;aspect-ratio:20/3}
+.portada .collage i{position:absolute;display:block;background-image:url(img/collage.jpg);background-repeat:no-repeat;animation:ladrillo .34s cubic-bezier(.2,.9,.25,1.12) var(--d) backwards paused}
+.portada .collage.ya i{animation-play-state:running}
+@keyframes ladrillo{from{transform:translate(var(--dx),var(--dy)) scale(.5) rotate(8deg);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
 .portada:after{content:"";position:absolute;inset:0;z-index:-1;background:rgba(255,255,255,.56)}
 @keyframes collage{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .logo-caja{position:relative;container-type:inline-size}

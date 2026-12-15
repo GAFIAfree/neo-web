@@ -421,4 +421,13 @@
       if (EN_PRUEBAS) { e.preventDefault(); avisa('Versión de pruebas: WhatsApp se activará al publicar.'); }
     });
   });
+  /* ladrillos del collage: arrancan cuando la imagen ya está cargada */
+  var col = d.querySelector('.collage[data-src]');
+  if (col) {
+    var im = new Image(), ya = function () {
+      col.querySelectorAll('i').forEach(function (b) { b.style.backgroundImage = 'url(' + col.dataset.src + ')'; });
+      requestAnimationFrame(function () { col.classList.add('ya'); });
+    };
+    im.onload = im.onerror = ya; im.src = col.dataset.src;
+  }
 })();
