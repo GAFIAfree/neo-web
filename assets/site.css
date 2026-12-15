@@ -378,6 +378,7 @@ form .fin{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:cente
 .visor .duo{order:1}.visor .rotulo-v{order:2}.visor .nav{order:3}
 .visor .desc-v{order:2;color:rgba(255,255,255,.78);font-size:16px;line-height:1.45;font-weight:300;margin:-6px 0 4px;max-width:34em;padding:0 22px;text-align:center;min-height:4.4em}
 .visor .desc-v b{color:#6F86FF;font-weight:600}
+.visor .desc-v em{font-style:normal;color:#fff;font-weight:600}
 .visor .x{font-size:34px;font-weight:200;line-height:1}
 .visor .duo{width:min(100vw,calc((100dvh - 290px)*1.6))}
 @media (max-width:860px){

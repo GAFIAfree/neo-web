@@ -7,21 +7,21 @@
   var NOMBRES = { 1: 'Reforma de baño', 2: 'Reforma de cocina', 3: 'Salón comedor', 4: 'Baño con bañera exenta', 5: 'Portal de comunidad', 6: 'Fachada de adosado', 7: 'Porche y exterior', 8: 'Jardín con piscina', 9: 'Salón en madera', 10: 'Baño con ducha azul', 11: 'Salón con chimenea', 12: 'Escalera de comunidad', 13: 'Solo los muebles de la cocina', 14: 'Habitación: pintura y papel', 15: 'Salón con pared azul' };
   // qué pidió el cliente y qué hicimos, foto a foto (se lee en la foto ampliada)
   var DESC = {
-    1: 'Una bañera que ya nadie usaba y un baño sin luz. <b>Carmen quería entrar y salir de la ducha sin miedo.</b> Ducha a ras de suelo, sanitario suspendido y fontanería nueva.',
-    2: 'Una cocina estrecha y gastada. <b>Lucía y Dani querían desayunar mirando por la ventana.</b> La hicimos entera, con muebles hasta el techo y una barra justo ahí.',
-    3: 'El salón estaba bien, pero frío. <b>Marta quería llegar a casa y notarlo.</b> Suelo de madera, un mueble a medida de pared a pared y luz para cada rincón.',
-    4: 'Tenían jardín y un baño que le daba la espalda. <b>Querían bañarse viéndolo.</b> Abrimos un ventanal y colocamos una bañera exenta y una ducha de obra.',
-    5: 'Un portal de los de toda la vida, con escalón en la entrada. <b>Los vecinos votaron dos cosas: que fuera accesible y que diera gusto llegar.</b> Rampa, suelo, madera, buzones y luz.',
-    6: 'La fachada tenía humedades y desconchones. <b>José y Elisa habían heredado la casa y quisieron empezar por lo que se ve desde la calle.</b> Saneada, aislada y con ventanas nuevas.',
-    7: 'Un porche que solo se usaba en agosto. <b>Antonio quería comer fuera todo el año.</b> Restauramos la madera y el ladrillo, cambiamos el suelo y rehicimos la barbacoa.',
-    8: 'Una piscina abandonada y un jardín que nadie pisaba. <b>Los niños la pedían cada verano.</b> Rehicimos el vaso y la depuración, y solamos alrededor para poder estar.',
-    9: 'El piso de la abuela, cerrado durante años. <b>Pablo quería vivir en él sin borrarlo.</b> Recuperamos el suelo en espiga, panelamos la pared en madera y lo iluminamos de nuevo.',
-    10: 'El baño funcionaba, pero no decía nada. <b>Paqui quería carácter.</b> Ducha en azul, suelo de madera, lavabo nuevo y un hueco para las toallas.',
-    11: 'La chimenea no se tocaba: era lo único que les gustaba. <b>Todo lo demás, fuera.</b> La revestimos en piedra clara y abrimos el salón hacia la escalera.',
-    12: 'Peldaños rotos y un pasamanos que bailaba. <b>La comunidad solo quería arreglar la escalera, y solo hicimos eso.</b> Peldaños, zócalo y pasamanos de madera.',
-    13: '<b>Rosa no quería obra, ni polvo, ni quedarse sin cocina.</b> Dejamos el azulejo y el suelo, y cambiamos muebles, encimera, fregadero y grifo.',
-    14: 'Un arreglo de fin de semana. <b>Nuria quería estrenar habitación sin cambiar de muebles.</b> Reparamos las paredes, pintamos y empapelamos el cabecero.',
-    15: 'Un salón sin gracia y un suelo de otra época. <b>Javi y Ana se atrevieron con una pared azul.</b> Cambiamos el suelo y pintamos, y les asesoramos en el interiorismo para que los muebles acompañaran al nuevo carácter.'
+    1: '<b>Carmen</b> <em>quería entrar y salir de la ducha sin miedo.</em> Lleva cuarenta años en esa casa y no pensaba irse. Fuera la bañera: ducha a ras de suelo y fontanería nueva.',
+    2: '<b>Lucía y Dani</b> <em>querían desayunar mirando por la ventana.</em> La abuela de Dani vivió toda la vida en el piso de enfrente. Cocina entera, con una barra justo ahí.',
+    3: '<b>Marta</b> <em>quería llegar a casa y notarlo.</em> Trabaja de noche y el salón es su rato de calma. Suelo de madera, un mueble de pared a pared y luz para cada rincón.',
+    4: 'Tenían jardín y un baño que le daba la espalda. <em>Querían bañarse viéndolo.</em> Abrimos un ventanal y colocamos una bañera exenta y una ducha de obra.',
+    5: 'Un portal de toda la vida, con escalón en la entrada. <em>Los vecinos votaron que fuera accesible y que diera gusto llegar.</em> La primera en estrenar la rampa fue la vecina del segundo.',
+    6: '<b>José y Elisa</b> <em>habían heredado la casa y quisieron empezar por lo que se ve desde la calle.</em> Era la de los veranos de su infancia. Fachada saneada, aislada y con ventanas nuevas.',
+    7: '<b>Antonio</b> <em>quería comer fuera todo el año.</em> Los domingos se juntan doce a la mesa. Restauramos la madera y el ladrillo, cambiamos el suelo y rehicimos la barbacoa.',
+    8: 'Una piscina abandonada y un jardín que nadie pisaba. <em>Los niños la pedían cada verano.</em> Rehicimos el vaso y la depuración, y solamos alrededor para poder estar.',
+    9: '<b>Pablo</b> <em>quería vivir en el piso de su abuela sin borrarlo.</em> Nos pidió salvar el suelo en espiga, y lo salvamos. Pared panelada en madera y luz nueva.',
+    10: 'El baño funcionaba, pero no decía nada. <b>Paqui</b> <em>quería carácter.</em> Eligió el azul ella, a la primera. Ducha, suelo de madera y un hueco para las toallas.',
+    11: 'La chimenea no se tocaba: era lo único que les gustaba. <em>Todo lo demás, fuera.</em> La revestimos en piedra clara y abrimos el salón hacia la escalera.',
+    12: 'Peldaños rotos y un pasamanos que bailaba. <em>La comunidad solo quería arreglar la escalera, y solo hicimos eso.</em> Peldaños, zócalo y pasamanos de madera.',
+    13: '<b>Rosa</b> <em>no quería obra, ni polvo, ni quedarse sin cocina.</em> Cocina a diario para sus nietos. Dejamos azulejo y suelo; cambiamos muebles, encimera y grifo.',
+    14: '<b>Nuria</b> <em>quería estrenar habitación sin cambiar de muebles.</em> La cama era la de sus padres. En un fin de semana: paredes reparadas, pintura y papel en el cabecero.',
+    15: '<b>Javi y Ana</b> <em>se atrevieron con una pared azul.</em> Dudaron hasta el último día; ahora es su rincón favorito. Suelo, pintura y nuestro consejo para elegir los muebles.'
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
