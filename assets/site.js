@@ -14,7 +14,7 @@
     5: '<b>Los vecinos</b> <em>votaron que el portal fuera accesible y que diera gusto llegar.</em> La primera en estrenar la rampa fue la vecina del segundo, con su carro de la compra.',
     6: '<b>José y Elisa</b> <em>habían heredado la casa y quisieron empezar por lo que se ve desde la calle.</em> Era la de los veranos de su infancia. Fachada saneada, aislada y con ventanas nuevas.',
     7: '<b>Antonio</b> <em>quería comer fuera todo el año.</em> Los domingos se juntan doce a la mesa. Restauramos la madera y el ladrillo, cambiamos el suelo y rehicimos la barbacoa.',
-    8: '<b>Los niños</b> <em>la pedían cada verano.</em> Pero no había presupuesto. Cuando compararon con el nuestro, sí lo hubo 😉. Vaso y depuración nuevos, y suelo para estar alrededor.',
+    8: '<b>Los niños</b> <em>la pedían cada verano.</em> Pero no había presupuesto. Cuando compararon con el nuestro, sí lo hubo ;) Vaso y depuración nuevos, y suelo para estar alrededor.',
     9: '<b>Pablo</b> <em>quería vivir en el piso de su abuela sin borrarlo.</em> Nos pidió salvar el suelo en espiga, y lo salvamos. Pared panelada en madera y luz nueva.',
     10: 'El baño funcionaba, pero no decía nada. <b>Paqui</b> <em>quería carácter.</em> Eligió el azul ella, a la primera. Ducha, suelo de madera y un hueco para las toallas.',
     11: '<b>La chimenea</b> <em>no se tocaba: era lo único que les gustaba.</em> Todo lo demás, fuera. La revestimos en piedra clara y abrimos el salón. Ya la encienden en octubre.',
