@@ -30,9 +30,9 @@ h1,h2,h3,p{margin:0}
 .portada{padding:20px var(--pad) 10px;position:relative;overflow:hidden;isolation:isolate}
 .portada .collage{position:absolute;top:0;bottom:0;left:0;z-index:-2;display:flex;width:max-content;animation:collage 170s linear infinite;will-change:transform}
 .portada .collage .tira{position:relative;flex:none;height:100%;aspect-ratio:20/3}
-.portada .collage i{position:absolute;display:block;background-image:url(img/collage.jpg);background-repeat:no-repeat;animation:ladrillo .34s cubic-bezier(.2,.9,.25,1.12) var(--d) backwards paused}
+.portada .collage i{position:absolute;display:block;background-image:url(img/collage.jpg);background-repeat:no-repeat;animation:ladrillo .62s cubic-bezier(.2,.85,.3,1.08) var(--d) backwards paused}
 .portada .collage.ya i{animation-play-state:running}
-@keyframes ladrillo{from{transform:translate(var(--dx),var(--dy)) scale(.5) rotate(8deg);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
+@keyframes ladrillo{from{transform:translate(var(--dx),var(--dy)) scale(.7) rotate(8deg);opacity:0}25%{opacity:1}to{transform:none;opacity:1}}
 .portada:after{content:"";position:absolute;inset:0;z-index:-1;background:rgba(255,255,255,.56)}
 @keyframes collage{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .logo-caja{position:relative;container-type:inline-size}
@@ -351,7 +351,8 @@ form .fin{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:cente
   .menu .abre{display:flex;align-items:center;gap:8px;border:0;border-left:1px solid var(--line);background:transparent;font:600 14.5px Sora,sans-serif;padding:0 16px;color:var(--ink);cursor:pointer}
   .menu.abierto{grid-template-columns:1fr auto;height:100dvh;align-content:start;overflow:auto}
   .menu.abierto a:not(.marca):not(.tel):not(.atras){display:flex;grid-column:1/-1;font-weight:800;font-size:34px;letter-spacing:-.04em;padding:16px;border-right:0;border-top:1px solid var(--line);order:3}
-  .menu.abierto .tel{order:4;grid-column:1/-1;border-top:1px solid var(--ink);font-size:20px;padding:18px 16px}
+  .menu.abierto .tel{display:none}
+  .menu.abierto{overscroll-behavior:contain}
   .lamina span:nth-child(2){display:none}
   .cinta{margin-top:-26px}
   .fila{flex-wrap:wrap}

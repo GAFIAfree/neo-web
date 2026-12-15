@@ -23,10 +23,22 @@
   var menu = d.querySelector('.menu'), abre = d.querySelector('.menu .abre');
   if (abre) {
     abre.addEventListener('click', function () {
-      var on = menu.classList.toggle('abierto');
+      var on = !menu.classList.contains('abierto'), raiz = d.documentElement;
+      if (on) {
+        // el menú se coloca arriba del todo antes de abrirse y la página de detrás se queda quieta
+        menu.dataset.y = window.scrollY;
+        var arriba = menu.getBoundingClientRect().top;
+        raiz.style.scrollBehavior = 'auto';
+        if (arriba > 0) window.scrollTo(0, window.scrollY + arriba);
+      }
+      var destino = window.scrollY;
+      raiz.style.overflowAnchor = 'none';
+      menu.classList.toggle('abierto', on);
       abre.setAttribute('aria-expanded', on);
       abre.firstChild.textContent = on ? 'Cerrar' : 'Menú';
-      d.body.style.overflow = on ? 'hidden' : '';
+      raiz.style.overflow = d.body.style.overflow = on ? 'hidden' : '';
+      if (on) window.scrollTo(0, destino);
+      else { window.scrollTo(0, +menu.dataset.y || 0); raiz.style.scrollBehavior = ''; raiz.style.overflowAnchor = ''; }
     });
     menu.addEventListener('click', function (e) {
       if (e.target.closest('a') && menu.classList.contains('abierto')) abre.click();
