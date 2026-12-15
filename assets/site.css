@@ -153,13 +153,13 @@ h1,h2,h3,p{margin:0}
 .visor .x{top:16px;right:16px}
 
 /* ---------- cinta inclinada ---------- */
-.cinta{position:relative;z-index:3;margin:-42px -40px 0;transform:rotate(-3deg);background:var(--ink);color:#fff;padding:17px 0;overflow:hidden}
+.cinta{position:relative;z-index:3;margin:min(-42px,calc(-2.62vw - 14px)) -40px 0;transform:rotate(-3deg);background:var(--ink);color:#fff;padding:17px 0;overflow:hidden}
 .cinta div{display:flex;gap:42px;white-space:nowrap;width:max-content;font-weight:800;font-size:clamp(20px,2.3vw,32px);letter-spacing:-.02em;animation:cinta 27.8s linear infinite}
 .cinta i{color:var(--acc);font-style:normal}
 .cinta.clara{background:var(--acc);margin-top:0}.cinta.clara i{color:var(--ink)}
 @keyframes cinta{to{transform:translateX(-50%)}}
 .banda{position:relative}
-.banda:after{content:"";position:absolute;left:0;right:0;bottom:calc(-2.62vw - 2px - clamp(16px,2.2vw,34px));height:calc(5.24vw + 4px + clamp(16px,2.2vw,34px));background:var(--acc);z-index:2}
+.banda:after{content:"";position:absolute;left:0;right:0;bottom:calc(-2.62vw - 2px - clamp(16px,2.2vw,34px));height:calc(5.24vw + 4px + clamp(16px,2.2vw,34px));background:var(--acc);z-index:2;clip-path:polygon(0 calc(5.24vw - 8px),100% 0,100% 100%,0 100%)}
 
 /* ---------- lista de servicios ---------- */
 .seccion{padding-top:clamp(70px,9vw,130px)}
