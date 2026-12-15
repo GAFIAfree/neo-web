@@ -440,5 +440,20 @@
       requestAnimationFrame(function () { col.classList.add('ya'); });
     };
     im.onload = im.onerror = ya; im.src = col.dataset.src;
+    // focos: cada poco, un ladrillo al azar de los que se ven pierde el velo, y luego lo recupera
+    if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      var ult = null;
+      setTimeout(function foco() {
+        var W = window.innerWidth, vis = [].filter.call(col.querySelectorAll('i:not(.luz)'), function (b) {
+          var r = b.getBoundingClientRect(); return r.right > 20 && r.left < W - 20 && r.bottom > 0 && b !== ult;
+        });
+        if (vis.length && !d.hidden) {
+          var b = ult = vis[Math.floor(Math.random() * vis.length)];
+          b.classList.add('luz');
+          setTimeout(function () { b.classList.remove('luz'); }, 2600 + Math.random() * 1400);
+        }
+        setTimeout(foco, 500 + Math.random() * 700);
+      }, 2600);
+    }
   }
 })();
