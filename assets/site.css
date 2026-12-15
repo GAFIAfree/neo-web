@@ -410,3 +410,5 @@ form .aviso a{color:var(--acc);font-weight:600}
 .galleta a{color:var(--acc);font-weight:600}
 .galleta button{border:0;background:var(--acc);color:#fff;border-radius:999px;padding:12px 22px;font:600 15px Sora,sans-serif;cursor:pointer}
 @media (max-width:760px){.galleta{bottom:82px}}
+
+.visor .num[hidden]{display:none}
