@@ -485,8 +485,12 @@ form .aviso a{color:var(--acc);font-weight:600}
 @media (min-width:861px){.menu .eq{order:0}}
 @media (max-width:860px){
   .menu .tel{display:none}
-  .socios{grid-template-columns:1fr;gap:44px}
-  .socio .foto{aspect-ratio:1/1}
+  .socios{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--pad);scrollbar-width:none;padding-bottom:6px}
+  .socios::-webkit-scrollbar{display:none}
+  .socio{flex:0 0 76%;scroll-snap-align:start}
+  .socio:last-child{margin-right:var(--pad)}
+  .socio .foto{aspect-ratio:4/5}
+  .socios .rv{opacity:1;transform:none}
   .oficiales{grid-template-columns:repeat(3,1fr);row-gap:26px}
   .equipo-franja{grid-template-columns:1fr}
 }
