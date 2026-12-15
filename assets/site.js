@@ -21,7 +21,7 @@
     12: 'Peldaños rotos y un pasamanos que bailaba. <b>La comunidad solo quería arreglar la escalera, y solo hicimos eso.</b> Peldaños, zócalo y pasamanos de madera.',
     13: '<b>Rosa no quería obra, ni polvo, ni quedarse sin cocina.</b> Dejamos el azulejo y el suelo, y cambiamos muebles, encimera, fregadero y grifo.',
     14: 'Un arreglo de fin de semana. <b>Nuria quería estrenar habitación sin cambiar de muebles.</b> Reparamos las paredes, pintamos y empapelamos el cabecero.',
-    15: 'Un salón sin gracia y un suelo de otra época. <b>Javi y Ana se atrevieron con una pared azul.</b> Suelo nuevo, pintura y una librería a medida.'
+    15: 'Un salón sin gracia y un suelo de otra época. <b>Javi y Ana se atrevieron con una pared azul.</b> Cambiamos el suelo y pintamos, y les asesoramos en el interiorismo para que los muebles acompañaran al nuevo carácter.'
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
