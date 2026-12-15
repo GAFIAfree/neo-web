@@ -482,3 +482,32 @@
     }
   }
 })();
+
+/* tiras del equipo: se pasan con el dedo y las bolitas dicen por dónde vas */
+(function () {
+  var d = document;
+  [].forEach.call(d.querySelectorAll('[data-tira]'), function (caja) {
+    var tira = caja.firstElementChild, bolas = caja.querySelector('.bolas'), n = 0;
+    function monta() {
+      var total = tira.scrollWidth - tira.clientWidth;
+      var m = total > 8 ? Math.ceil(tira.scrollWidth / tira.clientWidth - .05) : 0;
+      if (m !== n) {
+        n = m; bolas.innerHTML = '';
+        for (var k = 0; k < n; k++) { var b = d.createElement('button'); b.type = 'button'; b.tabIndex = -1; b.dataset.k = k; bolas.appendChild(b); }
+      }
+      marca();
+    }
+    function marca() {
+      var total = tira.scrollWidth - tira.clientWidth, a = total > 0 ? Math.round(tira.scrollLeft / total * (n - 1)) : 0;
+      [].forEach.call(bolas.children, function (b, k) { b.setAttribute('aria-current', k === a ? 'true' : 'false'); });
+    }
+    bolas.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var total = tira.scrollWidth - tira.clientWidth;
+      tira.scrollTo({ left: n > 1 ? total * b.dataset.k / (n - 1) : 0, behavior: 'smooth' });
+    });
+    tira.addEventListener('scroll', marca, { passive: true });
+    window.addEventListener('resize', monta);
+    monta();
+  });
+})();
