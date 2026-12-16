@@ -4,7 +4,7 @@
   var EN_PRUEBAS = true;
   var NPARES = 25;
   // mismos nombres que NOMBRES en build.py
-  var NOMBRES = { 1: 'Reforma de baño', 2: 'Reforma de cocina', 3: 'Salón comedor', 4: 'Baño con bañera exenta', 5: 'Portal de comunidad', 6: 'Fachada de adosado', 7: 'Porche y exterior', 8: 'Jardín con piscina', 9: 'Salón en madera', 10: 'Baño con ducha azul', 11: 'Salón con chimenea', 12: 'Escalera de comunidad', 13: 'Solo los muebles de la cocina', 14: 'Habitación: pintura y papel', 15: 'Salón con pared azul', 16: 'Cocina abierta al comedor', 17: 'Porche con cocina de exterior', 18: 'Salón abierto al jardín', 19: 'Salón de doble altura', 20: 'Baño convertido en spa', 21: 'Salón con cocina y color', 22: 'Cocina con isla', 23: 'Gotera en el techo', 24: 'Azulejos del baño', 25: 'Imperial 295 · cocina y comedor' };
+  var NOMBRES = { 1: 'Reforma de baño', 2: 'Reforma de cocina', 3: 'Salón comedor', 4: 'Baño con bañera exenta', 5: 'Portal de comunidad', 6: 'Fachada de adosado', 7: 'Porche y exterior', 8: 'Jardín con piscina', 9: 'Salón en madera', 10: 'Baño con ducha azul', 11: 'Salón con chimenea', 12: 'Escalera de comunidad', 13: 'Solo los muebles de la cocina', 14: 'Habitación: pintura y papel', 15: 'Salón con pared azul', 16: 'Cocina abierta al comedor', 17: 'Porche con cocina de exterior', 18: 'Salón abierto al jardín', 19: 'Salón de doble altura', 20: 'Baño convertido en spa', 21: 'Salón con cocina y color', 22: 'Cocina con isla', 23: 'Gotera en el techo', 24: 'Azulejos del baño', 25: 'Imperial 295' };
   // qué pidió el cliente y qué hicimos, foto a foto (se lee en la foto ampliada)
   var DESC = {
     1: '<b>Carmen</b> <em>quería entrar y salir de la ducha sin miedo.</em> Lleva cuarenta años en esa casa y no pensaba irse. Fuera la bañera: ducha a ras de suelo y fontanería nueva.',
@@ -31,7 +31,7 @@
     22: '<b>La cocina</b> <em>era un pasillo con puertas, lejos de todo.</em> Pidieron cocinar viendo el salón. Fuera puertas y tabique: isla, madera oscura y un solo suelo hasta la terraza.',
     23: '<b>El techo</b> <em>tenía una gotera que volvía cada invierno.</em> Encontramos la entrada de agua, saneamos el yeso y pintamos. Un día de trabajo y el dormitorio, como si nada.',
     24: '<b>El baño</b> <em>tenía los azulejos sueltos y un hueco en la pared.</em> Saneamos el paño, alicatamos y cambiamos el mueble. Sin tocar el resto.',
-    25: '<b>Imperial 295.</b> <em>74 m² de los de antes: papel pintado, pasillo y cocina cerrada.</em> Reforma integral con proyecto propio: gran cocina con comedor, dos dormitorios y dos baños.'
+    25: '<em>74 m² de los de antes: papel pintado, pasillo y cocina cerrada.</em> Reforma integral con proyecto propio: gran cocina con comedor, dos dormitorios y dos baños.'
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
@@ -246,6 +246,11 @@
   }
 
   // ---------- visor a pantalla completa
+  // Parejas que son un proyecto entero: letrero de arriba y más fotos (archivos de assets/img) que se pasan con las bolitas.
+  // Mismos proyectos que PROYECTOS en build.py.
+  var PROY = {
+    25: { cat: 'Reforma integral', fotos: [] }
+  };
   var visor, vduo, vnum, vi = 1, vt, LISTA = null, vpos = 0;
   function img(n, tipo) { return BASE + 'img/par-' + ('0' + n).slice(-2) + '-' + tipo + '.jpg' + VQ; }
   function monta_visor() {
@@ -255,13 +260,14 @@
       '<svg class="corte" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="68" y1="0" x2="32" y2="100"/></svg>' +
       '</div>' +
       '<div class="nav"><button class="pr" type="button"><b>‹</b>Anterior</button><span class="num mono" hidden></span><button class="sg" type="button">Siguiente<b>›</b></button></div>' +
-      '<p class="rotulo-v"></p><p class="desc-v"></p>' +
+      '<div class="bolas-v"></div><p class="cat-v mono"></p><p class="rotulo-v"></p><p class="desc-v"></p>' +
       '<button class="x" type="button" aria-label="Cerrar">−</button>';
     d.body.appendChild(visor);
     vduo = visor.querySelector('.duo'); vnum = visor.querySelector('.num');
     visor.querySelector('.x').addEventListener('click', cierra_visor);
     visor.querySelector('.pr').addEventListener('click', function () { paso(-1); });
     visor.querySelector('.sg').addEventListener('click', function () { paso(1); });
+    visor.querySelector('.bolas-v').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) foto(+b.dataset.k); });
     visor.addEventListener('click', function (e) { if (e.target === visor) cierra_visor(); });
     d.addEventListener('keydown', function (e) {
       if (!visor.classList.contains('on')) return;
@@ -273,6 +279,7 @@
     var baja = false;
     function lleva(e) { var r = vduo.getBoundingClientRect(); pon(vduo, (e.clientX - r.left) / r.width * 136 - 18); }
     vduo.addEventListener('pointerdown', function (e) {
+      if (vduo.classList.contains('sola')) return;
       baja = true; clearTimeout(vt); cancelAnimationFrame(vduo._raf);
       try { vduo.setPointerCapture(e.pointerId); } catch (x) {}
       lleva(e);
@@ -289,12 +296,26 @@
     if (pos < 0) pos = ((vpos + (n > vi ? 1 : -1)) % LISTA.length + LISTA.length) % LISTA.length;
     vpos = pos; vi = LISTA[pos];
     visor.classList.toggle('uno', LISTA.length < 2);
-    vduo.querySelector('.des').src = img(vi, 'despues');
     vduo.querySelector('.ant').src = img(vi, 'antes');
     vnum.textContent = (vpos + 1) + ' / ' + LISTA.length;
+    var P = PROY[vi], bolas = visor.querySelector('.bolas-v'), n = P ? P.fotos.length + 1 : 1;
+    visor.classList.toggle('proy', !!P);
+    visor.querySelector('.cat-v').textContent = P ? P.cat : '';
     visor.querySelector('.rotulo-v').textContent = NOMBRES[vi] || '';
     visor.querySelector('.desc-v').innerHTML = DESC[vi] || '';
-    clearTimeout(vt); cancelAnimationFrame(vduo._raf); pon(vduo, ANT);
+    bolas.innerHTML = '';
+    for (var k = 0; n > 1 && k < n; k++) { var b = d.createElement('button'); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-label', 'Foto ' + (k + 1) + ' de ' + n); bolas.appendChild(b); }
+    foto(0);
+  }
+  // dentro de un proyecto: la 0 es el antes y después; las demás, fotos sueltas
+  function foto(k) {
+    var P = PROY[vi];
+    [].forEach.call(visor.querySelectorAll('.bolas-v button'), function (b, q) { b.setAttribute('aria-current', q === k ? 'true' : 'false'); });
+    clearTimeout(vt); cancelAnimationFrame(vduo._raf);
+    vduo.classList.toggle('sola', k > 0);
+    if (k > 0) { vduo.querySelector('.des').src = BASE + 'img/' + P.fotos[k - 1] + VQ; return; }
+    vduo.querySelector('.des').src = img(vi, 'despues');
+    pon(vduo, ANT);
     (function ciclo() {
       vt = setTimeout(function () { mueve(vduo, DES, 1700, function () {
         vt = setTimeout(function () { mueve(vduo, ANT, 1300, ciclo); }, 2800); }); }, 1300);

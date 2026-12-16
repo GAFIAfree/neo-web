@@ -531,3 +531,16 @@ form .aviso a{color:var(--acc);font-weight:600}
 }
 .lamina img.plano{object-fit:contain;padding:10px}
 .planos-cab h2{font-size:clamp(40px,6.2vw,104px)}
+
+/* ---------- visor: proyectos (letrero arriba, nombre en azul, bolitas con más fotos) ---------- */
+.visor .cat-v{position:absolute;top:16px;right:84px;height:54px;display:flex;align-items:center;margin:0;color:#fff;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+.visor .cat-v:empty{display:none}
+.visor.proy .rotulo-v{color:#6F86FF}
+.visor .bolas-v{order:1;display:flex;justify-content:center;gap:2px;margin:-4px 0}
+.visor .bolas-v:empty{display:none}
+.visor .bolas-v button{position:static;width:30px;height:30px;background:transparent;border-radius:0;display:grid;place-items:center}
+.visor .bolas-v button:before{content:"";width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.34)}
+.visor .bolas-v button[aria-current=true]:before{background:var(--acc);transform:scale(1.25)}
+.visor .bolas-v button:hover{background:transparent}
+.visor .duo.sola{cursor:default}
+.visor .duo.sola .ant,.visor .duo.sola .corte{display:none}
