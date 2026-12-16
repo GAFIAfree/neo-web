@@ -251,7 +251,7 @@
   // Parejas que son un proyecto entero: letrero de arriba y más fotos (archivos de assets/img) que se pasan con las bolitas.
   // Mismos proyectos que PROYECTOS en build.py.
   var PROY = {
-    25: { cat: 'Reforma integral', fotos: [] },
+    25: { cat: 'Reforma integral', fotos: ['proy-imperial-salon.jpg', 'proy-imperial-cocina-2.jpg', 'proy-imperial-comedor.jpg', 'proy-imperial-barra.jpg', 'proy-imperial-dormitorio-1.jpg', 'proy-imperial-bano.jpg', 'proy-imperial-dormitorio-2.jpg'] },
     26: { cat: 'Reforma integral', fotos: ['proy-ibiza-salon.jpg', 'proy-ibiza-cocina-barra.jpg', 'proy-ibiza-bano.jpg', 'proy-ibiza-dormitorio.jpg'] },
     27: { cat: 'Reforma integral', fotos: ['proy-plazamayor-salon-2.jpg', 'proy-plazamayor-salon-cama.jpg', 'proy-plazamayor-cocina.jpg', 'proy-plazamayor-cocina-pasillo.jpg', 'proy-plazamayor-comedor.jpg', 'proy-plazamayor-bano.jpg', 'proy-plazamayor-habitacion.jpg', 'proy-plazamayor-escalera.jpg', 'proy-plazamayor-vistas.jpg'] }
   };
