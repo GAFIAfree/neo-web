@@ -505,3 +505,27 @@ form .aviso a{color:var(--acc);font-weight:600}
   .equipo-franja{grid-template-columns:1fr}
 }
 @media (min-width:861px) and (max-width:1020px){nav.menu.int .tel{display:none}}
+
+/* ---------- planos (Diseñamos) ---------- */
+.planos-cab{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,4vw,70px);align-items:end;padding:clamp(20px,3vw,40px) var(--pad) clamp(30px,5vw,70px)}
+.planos-cab h2{font-size:clamp(44px,7.4vw,124px)}
+.planos-cab p{font-size:clamp(17px,1.5vw,22px);color:var(--mute);max-width:560px}.planos-cab p b{color:var(--ink)}
+.proyecto{border-top:2px solid var(--ink);margin:0 var(--pad) clamp(50px,7vw,90px);padding-top:18px}
+.proyecto header{display:grid;grid-template-columns:auto 1fr auto;gap:8px 28px;align-items:baseline;margin-bottom:20px}
+.proyecto h3{font-weight:800;font-size:clamp(26px,3.2vw,48px);letter-spacing:-.03em;line-height:1}
+.proyecto header p{color:var(--mute)}
+.laminas{--g:clamp(10px,1.4vw,20px);display:flex;gap:var(--g);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.laminas::-webkit-scrollbar{display:none}
+.lamina{flex:0 0 calc((100% - var(--g))/2.3);scroll-snap-align:start;margin:0;padding:0;display:block;min-width:0}
+.lamina .plano,.lamina img{display:block;width:100%;aspect-ratio:3/2;height:auto;object-fit:cover;background:#fff;border:1px solid var(--ink)}
+.lamina figcaption{padding-top:9px}
+.plano{fill:none;stroke:var(--ink);stroke-linecap:square}
+.plano .m{stroke-width:7}.plano .f{stroke-width:1.6}.plano .c{stroke-width:1;stroke:var(--acc)}
+.plano .t{fill:var(--ink);stroke:none}.plano .a{fill:var(--acc);fill-opacity:.14;stroke:var(--acc);stroke-width:1.6}
+.plano text{fill:var(--acc);stroke:none;font:500 11px var(--mono,monospace)}
+.plano.foto{stroke:none}.plano.foto rect{fill:var(--soft)}.plano.foto path,.plano.foto circle{fill:#DDD}.plano.foto text{fill:var(--mute);font-size:13px;letter-spacing:.14em}
+@media (max-width:860px){
+  .planos-cab{grid-template-columns:1fr}
+  .proyecto header{grid-template-columns:1fr}
+  .lamina{flex-basis:84%}
+}
