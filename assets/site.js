@@ -2,9 +2,9 @@
 (function () {
   // EN_PRUEBAS = true: ni el formulario ni WhatsApp envían nada (versión provisional).
   var EN_PRUEBAS = true;
-  var NPARES = 22;
+  var NPARES = 25;
   // mismos nombres que NOMBRES en build.py
-  var NOMBRES = { 1: 'Reforma de baño', 2: 'Reforma de cocina', 3: 'Salón comedor', 4: 'Baño con bañera exenta', 5: 'Portal de comunidad', 6: 'Fachada de adosado', 7: 'Porche y exterior', 8: 'Jardín con piscina', 9: 'Salón en madera', 10: 'Baño con ducha azul', 11: 'Salón con chimenea', 12: 'Escalera de comunidad', 13: 'Solo los muebles de la cocina', 14: 'Habitación: pintura y papel', 15: 'Salón con pared azul', 16: 'Cocina abierta al comedor', 17: 'Porche con cocina de exterior', 18: 'Salón abierto al jardín', 19: 'Salón de doble altura', 20: 'Baño convertido en spa', 21: 'Salón con cocina y color', 22: 'Cocina con isla' };
+  var NOMBRES = { 1: 'Reforma de baño', 2: 'Reforma de cocina', 3: 'Salón comedor', 4: 'Baño con bañera exenta', 5: 'Portal de comunidad', 6: 'Fachada de adosado', 7: 'Porche y exterior', 8: 'Jardín con piscina', 9: 'Salón en madera', 10: 'Baño con ducha azul', 11: 'Salón con chimenea', 12: 'Escalera de comunidad', 13: 'Solo los muebles de la cocina', 14: 'Habitación: pintura y papel', 15: 'Salón con pared azul', 16: 'Cocina abierta al comedor', 17: 'Porche con cocina de exterior', 18: 'Salón abierto al jardín', 19: 'Salón de doble altura', 20: 'Baño convertido en spa', 21: 'Salón con cocina y color', 22: 'Cocina con isla', 23: 'Gotera en el techo', 24: 'Azulejos del baño', 25: 'Imperial 295 · cocina y comedor' };
   // qué pidió el cliente y qué hicimos, foto a foto (se lee en la foto ampliada)
   var DESC = {
     1: '<b>Carmen</b> <em>quería entrar y salir de la ducha sin miedo.</em> Lleva cuarenta años en esa casa y no pensaba irse. Fuera la bañera: ducha a ras de suelo y fontanería nueva.',
@@ -28,7 +28,10 @@
     19: '<b>La casa</b> <em>tenía una altura preciosa y nadie la miraba.</em> Dejamos las vigas y la piedra; cambiamos todo lo demás. Escalera nueva, ventanales y la chimenea en negro.',
     20: '<b>El baño</b> <em>era enorme, oscuro y de otra época.</em> Querían un sitio para quedarse, no para pasar. Conservamos el mármol y el techo; lo demás es nuevo: pileta, ducha y luz.',
     21: '<b>El piso</b> <em>era correcto y sin alma.</em> Pidieron color y una cocina donde estar con gente. Abrimos la cocina con barra, madera y una pared entera de cuadros.',
-    22: '<b>La cocina</b> <em>era un pasillo con puertas, lejos de todo.</em> Pidieron cocinar viendo el salón. Fuera puertas y tabique: isla, madera oscura y un solo suelo hasta la terraza.'
+    22: '<b>La cocina</b> <em>era un pasillo con puertas, lejos de todo.</em> Pidieron cocinar viendo el salón. Fuera puertas y tabique: isla, madera oscura y un solo suelo hasta la terraza.',
+    23: '<b>El techo</b> <em>tenía una gotera que volvía cada invierno.</em> Encontramos la entrada de agua, saneamos el yeso y pintamos. Un día de trabajo y el dormitorio, como si nada.',
+    24: '<b>El baño</b> <em>tenía los azulejos sueltos y un hueco en la pared.</em> Saneamos el paño, alicatamos y cambiamos el mueble. Sin tocar el resto.',
+    25: '<b>Imperial 295.</b> <em>74 m² de los de antes: papel pintado, pasillo y cocina cerrada.</em> Reforma integral con proyecto propio: gran cocina con comedor, dos dormitorios y dos baños.'
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';

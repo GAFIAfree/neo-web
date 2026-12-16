@@ -529,3 +529,5 @@ form .aviso a{color:var(--acc);font-weight:600}
   .proyecto header{grid-template-columns:1fr}
   .lamina{flex-basis:84%}
 }
+.lamina img.plano{object-fit:contain;padding:10px}
+.planos-cab h2{font-size:clamp(40px,6.2vw,104px)}
