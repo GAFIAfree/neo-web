@@ -276,7 +276,7 @@
     visor.innerHTML = '<div class="duo"><img class="des" alt=""><img class="ant" alt="">' +
       '<svg class="corte" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="68" y1="0" x2="32" y2="100"/></svg>' +
       '</div>' +
-      '<div class="nav"><button class="pr" type="button"><b>‹</b>Anterior</button><span class="num mono" hidden></span><button class="sg" type="button">Siguiente<b>›</b></button></div>' +
+      '<div class="nav"><button class="pr" type="button" aria-label="Anterior"><b></b></button><span class="num mono" hidden></span><button class="sg" type="button" aria-label="Siguiente"><b></b></button></div>' +
       '<div class="bolas-v"></div><p class="cat-v mono"></p><p class="rotulo-v"></p><p class="desc-v"></p>' +
       '<button class="x" type="button" aria-label="Cerrar">−</button>';
     d.body.appendChild(visor);
