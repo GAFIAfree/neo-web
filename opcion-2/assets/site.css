@@ -613,7 +613,7 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 .menu{background:color-mix(in srgb,#EDE6DA 96%,transparent)}
 .donde{background:color-mix(in srgb,#EDE6DA 96%,transparent)}
 /* corazón del menú: naranja oscuro tirando a ocre */
-.menu .marca .cora,.titulo-contigo .cora,.menu a.marca.con:hover .cora,.menu a.marca.con[aria-current=page] .cora,.menu .largo>path:last-child{fill:#C9701F}
+.menu .marca .cora,.titulo-contigo .cora,.menu a.marca.con:hover .cora,.menu a.marca.con[aria-current=page] .cora,.menu .largo>path:last-child{fill:#DB6A1B}
 /* entrada: NEO en beige, CONTIGO en tabaco claro y el corazón en ocre amarillo, sobre el velo café */
 #intro .in-logo .n{fill:#EDE6DA}#intro .in-logo .c{fill:#B08D6C}#intro .in-logo svg>path:last-child{fill:#D29A2E}
 /* llamadas a la acción («Quiero empezar», «Presupuesto», enviar): ocre amarillo con letra café */

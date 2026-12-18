@@ -37,7 +37,7 @@
     28: '<b>Manolo</b> <em>tiene 82 años y la bañera ya era un peligro.</em> Su hija nos llamó un lunes. Plato de ducha a ras, mampara y un asidero. Mismos azulejos, dos días de obra.',
     29: '<b>Cristina</b> <em>tropezaba cada mañana con el parqué levantado del pasillo.</em> Tarima nueva, rodapié blanco y una mano de pintura. Las puertas, las mismas.',
     30: '<b>Julia</b> <em>ya no dormía tranquila: la puerta estaba descolgada y la cerradura no cerraba.</em> Puerta de seguridad nueva y la tapa del contador en su sitio. Una mañana.',
-    31: '<b>Hugo y Bea</b> <em>tenían un chalet cómodo y como todos.</em> Él colecciona libros; ella quería espacio y carácter. Abrimos la doble altura: altillo con biblioteca, escalera de hierro y madera, hormigón visto y cocina negra al fondo.',
+    31: '<b>Hugo y Bea</b> <em>tenían un chalet cómodo, simplón… como todos.</em> Él colecciona libros; ella quería espacio y carácter. Abrimos la doble altura: altillo con biblioteca, escalera de hierro y madera, hormigón visto y cocina negra al fondo.',
     32: '<b>Mercedes</b> <em>tenía unas vigas preciosas escondidas bajo tanto estampado.</em> No quería otra casa, solo ver mejor la suya. Paredes claras, tarima, chimenea nueva en negro y cortinas ligeras.',
     33: '<b>Raúl y Noelia</b> <em>compraron una parcela con una encina en medio y no quisieron cortarla.</em> Hicimos la casa alrededor del árbol: dos plantas, madera y blanco, y el jardín ya plantado.',
     34: '<b>Amparo</b> <em>pasaba frío: la ventana no cerraba, la persiana estaba rota y entraba agua.</em> Ventana nueva que cierra y aísla, y la pared saneada y pintada. Un día.',
