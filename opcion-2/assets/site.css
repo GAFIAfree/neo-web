@@ -608,4 +608,5 @@ html[data-tema=oscuro] .menu .marca .cora,html[data-tema=oscuro] .titulo-contigo
 .btn:not(.line):hover,.menu a.cta:hover{background:#2B211B;color:#EDE6DA}
 .llamada .btn{background:#EDE6DA;color:#2B211B}
 @media (max-width:860px){.menu{grid-template-columns:auto 1fr auto}.menu.int{grid-template-columns:auto auto 1fr auto}}
-html{color-scheme:only light}
+:root{color-scheme:only light}
+@media (prefers-color-scheme:dark){:root{color-scheme:only light;--rojo:#7A5638;--ink:#2B211B;--paper:#EDE6DA;--acc:#8C6444;--line:#D2C5B2;--mute:#7A6A5C;--soft:#E2D8C8;--pad:clamp(16px,2.4vw,40px)}html,body{background-color:#EDE6DA;color:#2B211B}}
