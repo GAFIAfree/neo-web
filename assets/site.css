@@ -563,11 +563,10 @@ html[data-tema=oscuro] .lamina img.plano{background:#fff}
 #intro{display:none}
 html.intro{overflow:hidden}
 html.intro #intro,#intro.fuera{display:block;position:fixed;inset:0;z-index:999;background:#0A0A0A;overflow:hidden;cursor:pointer}
-#intro.fondo{background:transparent;transition:background .45s}
-#intro.fuera{opacity:0;transition:opacity .45s}
-#intro .in-col{position:absolute;inset:0;animation:in-deriva 6.5s linear both}
-@keyframes in-deriva{from{transform:scale(1)}to{transform:scale(1.07)}}
-#intro.fondo .in-col{animation:none}
+html.intro #intro.fondo,#intro.fuera.fondo{background:transparent;transition:background 1.05s ease-in-out,opacity .9s ease-in-out}
+#intro.fuera{opacity:0;transition:opacity .9s ease-in-out}
+#intro .in-col{position:absolute;inset:0}
+.portada .collage.quieta i{animation:none}
 #intro i{position:absolute;display:block;background-repeat:no-repeat;opacity:0;will-change:transform,opacity;box-shadow:0 0 0 1.5px #0A0A0A}
 #intro i b{position:absolute;inset:0;background:#fff;opacity:0}
 #intro .in-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff 0,#fff 16%,rgba(31,59,255,.92) 42%,rgba(31,59,255,0) 78%);opacity:0;pointer-events:none}

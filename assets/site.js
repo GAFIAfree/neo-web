@@ -566,13 +566,14 @@
   var TOP = el.dataset.top.split(',').map(Number), PEQ = el.dataset.peq.split(',').map(Number);
   var W = window.innerWidth, H = window.innerHeight, cols = W < 700 ? 6 : (W < 1200 ? 9 : 12), GR = W < 700 ? 4 : 3;   // GR: lado de la foto más grande, en casillas
   var u = W / cols, v = u * .625, rows = Math.ceil(H / v) + 1, oy = (H - rows * v) / 2;
-  var caja = el.querySelector('.in-col'), tiles = [], fin = false, relojes = [];
+  var caja = el.querySelector('.in-col'), tiles = [], fin = false, relojes = [], deriva;
+  var banda = d.querySelector('.portada .collage'); if (banda) banda.classList.add('quieta');   // los ladrillos de la cabecera esperan ya colocados
   function luego(f, ms) { relojes.push(setTimeout(f, ms)); }
   function baraja(a) { for (var i = a.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[k]; a[k] = t; } return a; }
   function acaba() {
     if (fin) return; fin = true; relojes.forEach(clearTimeout);
     h.classList.remove('intro'); el.classList.add('fuera');
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 600);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1200);
   }
   el.addEventListener('click', acaba);
   var img = new Image(), lista = false;
@@ -607,10 +608,11 @@
       if (p.s === 2) ir++;
       var t = d.createElement('i'), w = p.s * u, hh = p.s * v, x = p.c * u, y = p.r * v + oy;
       t.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + (w + .5) + 'px;height:' + (hh + .5) + 'px;background-image:url(' + src + ');background-size:' + (C * 100) + '% ' + (R * 100) + '%;background-position:' +
-        ((n % C) / (C - 1) * 100) + '% ' + (R > 1 ? Math.floor(n / C) / (R - 1) * 100 : 0) + '%';
+        ((n % C) / (C - 1) * 100) + '% ' + (R > 1 ? Math.floor(n / C) / (R - 1) * 100 : 0) + '%;clip-path:inset(0px 0px)';
       var luz = d.createElement('b'); t.appendChild(luz); caja.appendChild(t);
-      tiles.push({ el: t, luz: luz, x: x + w / 2, y: y + hh / 2, w: w, k: k });
+      tiles.push({ el: t, luz: luz, x: x + w / 2, y: y + hh / 2, w: w, h: hh, k: k, n: n });
     });
+    deriva = caja.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.07)' }], { duration: 6500, fill: 'forwards' });
     // el bombardeo: cada foto sale del centro del fondo y se clava en su sitio
     var total = tiles.length, T = 1750, orden = baraja(tiles.slice()), paso = T / total;
     orden.forEach(function (o, q) {
@@ -638,14 +640,20 @@
     luego(recoge, 2650);
   }
   function recoge() {
-    // todas las fotos se recogen en la banda de arriba de la página (donde está el NEO grande) y el telón se desvanece
-    var banda = d.querySelector('header.portada'), bh = banda ? Math.max(60, Math.min(banda.getBoundingClientRect().height, H * .5)) : H * .2;
-    var filas = bh > 130 ? 3 : 2, h2 = bh / filas, w2 = h2 * 1.6, c2 = Math.ceil(W / w2);
-    tiles.forEach(function (o) {
-      var tx = (o.k % c2 + .5) * w2 - o.x, ty = (Math.floor(o.k / c2) % filas + .5) * h2 - o.y;
-      o.el.animate([{ transform: 'translate(' + tx + 'px,' + ty + 'px) scale(' + (w2 / o.w) + ')', opacity: 1 }], { duration: 520, delay: Math.random() * 110, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' });
+    // cada foto vuela a SU ladrillo de la banda de arriba (misma foto, mismo sitio y mismo recorte): al quitar el telón, la banda ya está formada y sigue moviéndose
+    var vis = [].filter.call(d.querySelectorAll('.portada .collage .tira i'), function (b) { var r = b.getBoundingClientRect(); b._r = r; return r.width > 0 && r.right > 0 && r.left < W; });
+    var esc = getComputedStyle(caja).transform; if (deriva) deriva.cancel();
+    caja.animate([{ transform: esc }, { transform: 'none' }], { duration: 1050, easing: 'cubic-bezier(.55,0,.15,1)', fill: 'forwards' });
+    var porFoto = {}; vis.forEach(function (b) { (porFoto[b.dataset.n] = porFoto[b.dataset.n] || []).push(b); });
+    tiles.forEach(function (o, i) {
+      var suyos = porFoto[o.n], b = suyos ? suyos[i % suyos.length] : vis[i % (vis.length || 1)];
+      if (!b) { o.el.animate([{ opacity: 0 }], { duration: 400, fill: 'forwards' }); return; }
+      var r = b._r, s = Math.max(r.width / o.w, r.height / o.h), ix = Math.max(0, (o.w * s - r.width) / 2 / s), iy = Math.max(0, (o.h * s - r.height) / 2 / s);
+      if (suyos) o.el.style.zIndex = 2;
+      o.el.animate([{ transform: 'translate(' + (r.left + r.width / 2 - o.x) + 'px,' + (r.top + r.height / 2 - o.y) + 'px) scale(' + s + ')', clipPath: 'inset(' + iy + 'px ' + ix + 'px)', opacity: suyos ? 1 : 0 }],
+        { duration: 1050, delay: Math.random() * 160, easing: 'cubic-bezier(.55,0,.15,1)', fill: 'forwards' });
     });
     el.classList.add('sube'); el.classList.add('fondo');
-    luego(acaba, 700);
+    luego(acaba, 1300);
   }
 })();
