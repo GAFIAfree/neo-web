@@ -594,22 +594,16 @@ html.in-fin header.portada .collage{opacity:1}
 .banda-neo .pista{display:flex;width:max-content;animation:cinta 46s linear infinite;will-change:transform}
 .banda-neo a{display:block;color:#EDE6DA;text-decoration:none;font-weight:600;font-size:clamp(15px,1.45vw,21px);letter-spacing:.16em;padding:0 clamp(17px,2.2vw,34px);white-space:nowrap;transform-origin:50% 55%;will-change:transform,color}
 
-/* ===== OPCIÓN 1C · tierras: fondo tabaco, acento beige, oscuros en café; sin rojo, sin naranja chillón y sin negro ===== */
-/* 18/12: Gustavo invierte fondo y acento (el tabaco pasa a fondo y el beige a acento), corazón naranja ocre, y «Quiero empezar» / «Presupuesto» en ocre amarillo */
-html:not([data-tema=oscuro]){--rojo:#EDE6DA;--paper:#8C6444;--acc:#EDE6DA;--ink:#241A14;--line:#6F4E36;--mute:#35271D;--soft:#9A7252}
+/* ===== PRUEBA · beige y taupe hacia tierras: fondo beige, letra café, acento tabaco; sin rojo, sin naranja chillón y sin negro ===== */
+/* 18/12: se probó fondo tabaco con acento beige y Gustavo lo descartó (se veía rojo). NO repetir. */
 .banda-neo{background:#4A3B30}
-::selection{background:#EDE6DA;color:#241A14}
+::selection{background:#8C6444;color:#EDE6DA}
 /* corazón: naranja oscuro tirando a ocre (también el de la entrada) */
-.menu .marca .cora,.titulo-contigo .cora,.menu a.marca.con:hover .cora,.menu a.marca.con[aria-current=page] .cora,.menu .largo path:last-child,#intro .in-logo path:last-child{fill:#DD8424}
-#intro .in-logo .c{fill:#D8C6AC}
-/* lo que va sobre el acento beige lleva letra café */
-.menu .atras,.compromiso,.chips span:hover,.volver b,.llamada,.galleta button,.visor .nav button,.visor button:hover,.tabla .tipos button i:after,.tabla .m i:after,.tengo .caja:after{color:#241A14}
-.tabla .op[aria-checked=true] i{box-shadow:inset 0 0 0 3px #8C6444}
-.menu .atras:hover,.volver:hover b{color:#EDE6DA}
-/* llamadas a la acción («Quiero empezar», «Presupuesto», enviar): ocre amarillo, lo más visible de la página */
-.btn:not(.line),.menu a.cta,.barra-movil a:last-child,.barra-movil.clara a:last-child,html[data-tema=oscuro] .btn:not(.line):not(.blanco){background:#C8892B;color:#241A14}
-.btn:not(.line):hover,.menu a.cta:hover{background:#241A14;color:#EDE6DA}
-.llamada .btn{background:#C8892B;color:#241A14}
-/* bloques de fondo café: letra beige y acento ocre */
-html:not([data-tema=oscuro]) :is(.negro,.cinta:not(.clara),.tostada,.barra-movil,.paso.fuera .salta,.fotos .mini.pdf,.btn.line:hover,.menu a:hover,.menu a[aria-current=page],.llamada .btn:hover){--paper:#EDE6DA}
-html:not([data-tema=oscuro]) .negro{--acc:#D9A441}
+.menu .marca .cora,.titulo-contigo .cora,.menu a.marca.con:hover .cora,.menu a.marca.con[aria-current=page] .cora,.menu .largo path:last-child,#intro .in-logo path:last-child{fill:#C9701F}
+html[data-tema=oscuro] .menu .marca .cora,html[data-tema=oscuro] .titulo-contigo .cora,html[data-tema=oscuro] .menu .largo path:last-child,#intro .in-logo path:last-child{fill:#DD8424}
+/* entrada: NEO en beige y CONTIGO en ocre sobre el velo café */
+#intro .in-logo .n{fill:#EDE6DA}#intro .in-logo .c{fill:#C8892B}
+/* llamadas a la acción («Quiero empezar», «Presupuesto», enviar): ocre amarillo con letra café */
+.btn:not(.line),.menu a.cta,.barra-movil a:last-child,.barra-movil.clara a:last-child,html[data-tema=oscuro] .btn:not(.line):not(.blanco){background:#C8892B;color:#2B211B}
+.btn:not(.line):hover,.menu a.cta:hover{background:#2B211B;color:#EDE6DA}
+.llamada .btn{background:#EDE6DA;color:#2B211B}
