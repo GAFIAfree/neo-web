@@ -261,7 +261,7 @@
     26: { cat: 'Reforma integral', fotos: ['proy-ibiza-salon.jpg', 'proy-ibiza-cocina-barra.jpg', 'proy-ibiza-bano.jpg', 'proy-ibiza-dormitorio.jpg'] },
     27: { cat: 'Reforma integral', fotos: ['proy-plazamayor-salon-2.jpg', 'proy-plazamayor-salon-cama.jpg', 'proy-plazamayor-cocina.jpg', 'proy-plazamayor-cocina-pasillo.jpg', 'proy-plazamayor-comedor.jpg', 'proy-plazamayor-bano.jpg', 'proy-plazamayor-habitacion.jpg', 'proy-plazamayor-escalera.jpg', 'proy-plazamayor-vistas.jpg'] }
   };
-  var visor, vduo, vnum, vi = 1, vt, LISTA = null, vpos = 0;
+  var visor, vduo, vnum, vi = 1, vt, LISTA = null, vpos = 0, vk = 0;
   function img(n, tipo) { return BASE + 'img/par-' + ('0' + n).slice(-2) + '-' + tipo + '.jpg' + VQ; }
   function monta_visor() {
     visor = d.createElement('div');
@@ -285,18 +285,26 @@
       if (e.key === 'ArrowLeft') paso(-1);
       if (e.key === 'ArrowRight') paso(1);
     });
-    // el dedo mueve la diagonal; las fotos se pasan solo con los botones
+    // el dedo mueve la diagonal en el antes y después; en las fotos sueltas de un proyecto, pasa de foto
     var baja = false;
     function lleva(e) { var r = vduo.getBoundingClientRect(); pon(vduo, (e.clientX - r.left) / r.width * 136 - 18); }
+    var x0 = null, y0 = 0;
     vduo.addEventListener('pointerdown', function (e) {
-      if (vduo.classList.contains('sola')) return;
+      // en las fotos sueltas de un proyecto, el dedo pasa de foto
+      if (vduo.classList.contains('sola')) { x0 = e.clientX; y0 = e.clientY; try { vduo.setPointerCapture(e.pointerId); } catch (x) {} return; }
       baja = true; clearTimeout(vt); cancelAnimationFrame(vduo._raf);
       try { vduo.setPointerCapture(e.pointerId); } catch (x) {}
       lleva(e);
     });
     vduo.addEventListener('pointermove', function (e) { if (baja) lleva(e); });
-    vduo.addEventListener('pointerup', function () { baja = false; });
-    vduo.addEventListener('pointercancel', function () { baja = false; });
+    vduo.addEventListener('pointerup', function (e) {
+      baja = false;
+      if (x0 === null) return;
+      var dx = e.clientX - x0, dy = e.clientY - y0, P = PROY[vi]; x0 = null;
+      if (!P || Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      var n = P.fotos.length + 1; foto(((vk + (dx < 0 ? 1 : -1)) % n + n) % n);
+    });
+    vduo.addEventListener('pointercancel', function () { baja = false; x0 = null; });
   }
   function paso(k) { muestra(LISTA[((vpos + k) % LISTA.length + LISTA.length) % LISTA.length]); }
   function muestra(n) {
@@ -319,7 +327,7 @@
   }
   // dentro de un proyecto: la 0 es el antes y después; las demás, fotos sueltas
   function foto(k) {
-    var P = PROY[vi];
+    var P = PROY[vi]; vk = k;
     [].forEach.call(visor.querySelectorAll('.bolas-v button'), function (b, q) { b.setAttribute('aria-current', q === k ? 'true' : 'false'); });
     clearTimeout(vt); cancelAnimationFrame(vduo._raf);
     vduo.classList.toggle('sola', k > 0);
