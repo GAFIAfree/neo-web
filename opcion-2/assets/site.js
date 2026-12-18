@@ -45,7 +45,7 @@
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
-  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797607428';
+  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797607554';
   var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- aparición al bajar
@@ -266,7 +266,7 @@
   var PROY = {
     25: { cat: 'Reforma integral', fotos: ['proy-imperial-salon.jpg', 'proy-imperial-cocina-2.jpg', 'proy-imperial-comedor.jpg', 'proy-imperial-barra.jpg', 'proy-imperial-dormitorio-1.jpg', 'proy-imperial-bano.jpg', 'proy-imperial-dormitorio-2.jpg'] },
     26: { cat: 'Reforma integral', fotos: ['proy-ibiza-salon.jpg', 'proy-ibiza-cocina-barra.jpg', 'proy-ibiza-bano.jpg', 'proy-ibiza-dormitorio.jpg'] },
-    27: { cat: 'Reforma integral', fotos: ['proy-plazamayor-salon-2.jpg', 'proy-plazamayor-salon-cama.jpg', 'proy-plazamayor-cocina.jpg', 'proy-plazamayor-cocina-pasillo.jpg', 'proy-plazamayor-comedor.jpg', 'proy-plazamayor-bano.jpg', 'proy-plazamayor-habitacion.jpg', 'proy-plazamayor-escalera.jpg', 'proy-plazamayor-vistas.jpg'] }
+    27: { cat: 'Reforma integral', fotos: ['proy-plazamayor-salon-2.jpg', 'proy-plazamayor-salon-cama.jpg', 'proy-plazamayor-cocina.jpg', 'proy-plazamayor-cocina-pasillo.jpg', 'proy-plazamayor-comedor.jpg', 'proy-plazamayor-bano.jpg', 'proy-plazamayor-habitacion.jpg'] }
   };
   var visor, vduo, vnum, vi = 1, vt, LISTA = null, vpos = 0, vk = 0;
   function img(n, tipo) { return BASE + '../../assets/img/par-' + ('0' + n).slice(-2) + '-' + tipo + '.jpg' + VQ; }
@@ -284,7 +284,7 @@
     visor.querySelector('.x').addEventListener('click', cierra_visor);
     visor.querySelector('.pr').addEventListener('click', function () { paso(-1); });
     visor.querySelector('.sg').addEventListener('click', function () { paso(1); });
-    visor.querySelector('.bolas-v').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) foto(+b.dataset.k); });
+    visor.querySelector('.bolas-v').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) foto(+b.dataset.k, +b.dataset.k > vk ? 1 : -1); });
     visor.addEventListener('click', function (e) { if (e.target === visor) cierra_visor(); });
     d.addEventListener('keydown', function (e) {
       if (!visor.classList.contains('on')) return;
@@ -309,7 +309,7 @@
       if (x0 === null) return;
       var dx = e.clientX - x0, dy = e.clientY - y0, P = PROY[vi]; x0 = null;
       if (!P || Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-      var n = P.fotos.length + 1; foto(((vk + (dx < 0 ? 1 : -1)) % n + n) % n);
+      var n = P.fotos.length + 1; foto(((vk + (dx < 0 ? 1 : -1)) % n + n) % n, dx < 0 ? 1 : -1);
     });
     vduo.addEventListener('pointercancel', function () { baja = false; x0 = null; });
   }
@@ -333,8 +333,16 @@
     foto(0);
   }
   // dentro de un proyecto: la 0 es el antes y después; las demás, fotos sueltas
-  function foto(k) {
-    var P = PROY[vi]; vk = k;
+  function foto(k, dir) {
+    var P = PROY[vi], antes = vk; vk = k;
+    // al pasar de foto dentro de un proyecto, la que se va se desliza despacio hacia un lado y la nueva entra por el otro
+    var des0 = vduo.querySelector('.des');
+    if (dir && k !== antes && des0.animate && !(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches)) {
+      var vieja = des0.cloneNode(false), opc = { duration: 720, easing: 'cubic-bezier(.45,.05,.2,1)' };
+      vieja.removeAttribute('class'); vieja.className = 'des sale'; vduo.appendChild(vieja);
+      vieja.animate([{ transform: 'none' }, { transform: 'translateX(' + (-dir * 100) + '%)' }], opc).onfinish = function () { vieja.remove(); };
+      des0.animate([{ transform: 'translateX(' + (dir * 100) + '%)' }, { transform: 'none' }], opc);
+    }
     [].forEach.call(visor.querySelectorAll('.bolas-v button'), function (b, q) { b.setAttribute('aria-current', q === k ? 'true' : 'false'); });
     clearTimeout(vt); cancelAnimationFrame(vduo._raf);
     vduo.classList.toggle('sola', k > 0);
