@@ -15,7 +15,7 @@
     6: '<b>José y Elisa</b> <em>habían heredado la casa y quisieron empezar por lo que se ve desde la calle.</em> Era la de los veranos de su infancia. Fachada saneada, aislada y con ventanas nuevas.',
     7: '<b>Antonio</b> <em>quería comer fuera todo el año.</em> Los domingos se juntan doce a la mesa. Restauramos la madera y el ladrillo, cambiamos el suelo y rehicimos la barbacoa.',
     8: '<b>Los niños</b> <em>la pedían cada verano.</em> Pero no había presupuesto. Cuando compararon con el nuestro, sí lo hubo ;) Vaso y depuración nuevos, y suelo para estar alrededor.',
-    9: '<b>Pablo</b> <em>quería vivir en el piso de su abuela sin borrarlo.</em> Nos pidió salvar el suelo en espiga, y lo salvamos. Pared panelada en madera y luz nueva.',
+    9: '<b>Pablo</b> <em>quería vivir en el piso de su abuela.</em> Nos pidió salvar el suelo en espiga, y lo salvamos. Pared panelada en madera y luz nueva. También le asesoramos con los muebles: de eso no entendía, nos dijo. Es escritor.',
     10: 'El baño funcionaba, pero no decía nada. <b>Paqui</b> <em>quería carácter.</em> Eligió el azul ella, a la primera. Ducha, suelo de madera y un hueco para las toallas.',
     11: '<b>La chimenea</b> <em>no se tocaba: era lo único que les gustaba.</em> Todo lo demás, fuera. La revestimos en piedra clara y abrimos el salón. Ya la encienden en octubre.',
     12: '<b>La comunidad</b> <em>solo quería arreglar la escalera, y solo hicimos eso.</em> Peldaños, zócalo y pasamanos de madera. Sin derramas de susto.',
@@ -27,7 +27,7 @@
     18: '<b>Elena y Rubén</b> <em>tenían un salón que miraba hacia dentro.</em> Querían ver a los niños en el jardín desde la cocina. Tiramos el tabique, suelo continuo y un mueble a medida.',
     19: '<b>Teresa</b> <em>heredó una casa con una altura preciosa que nadie miraba.</em> Era la de sus abuelos, en el pueblo. Dejamos las vigas y la piedra; escalera nueva, ventanales y la chimenea en negro.',
     20: '<b>Alberto</b> <em>tenía un baño enorme, oscuro y de otra época.</em> Quería un sitio para quedarse, no para pasar. Conservamos el mármol y el techo; lo demás es nuevo: pileta, ducha y luz.',
-    21: '<b>Irene</b> <em>decía que su piso era correcto y sin alma.</em> Le gusta cocinar con gente alrededor. Abrimos la cocina con barra, madera y una pared entera para sus cuadros.',
+    21: '<b>Irene</b> <em>decía que su piso era correcto, pero sin alma.</em> Le gusta cocinar con gente alrededor. Abrimos la cocina con barra, madera y una pared entera para sus cuadros.',
     22: '<b>Miguel y Laura</b> <em>cocinaban en un pasillo con puertas, lejos de todo.</em> Querían cocinar viendo el salón y a los invitados. Fuera puertas y tabique: isla, madera oscura y un solo suelo hasta la terraza.',
     23: '<b>Pilar</b> <em>tenía una gotera que volvía cada invierno, justo encima de la cama.</em> Encontramos por dónde entraba el agua, saneamos el yeso y pintamos. Un día, y el dormitorio como si nada.',
     24: '<b>A Fernando</b> <em>se le caían los azulejos del baño y le había quedado un hueco en la pared.</em> Saneamos el paño, alicatamos y cambiamos el mueble. Sin tocar el resto.',
@@ -45,7 +45,7 @@
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
-  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797598396';
+  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797598514';
   var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- aparición al bajar
