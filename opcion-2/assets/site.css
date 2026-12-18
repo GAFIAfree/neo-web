@@ -598,6 +598,10 @@ html.in-fin header.portada .collage{opacity:1}
 /* 18/12: se probó fondo tabaco con acento beige y Gustavo lo descartó (se veía rojo). NO repetir. */
 .banda-neo{background:#4A3B30}
 ::selection{background:#8C6444;color:#EDE6DA}
+/* fondo general un punto más oscuro y grisáceo que la franja del menú (que se queda en el beige claro), con un grano fino */
+:root{--paper:#E3DBCE;--soft:#D8CEBF;--line:#CBBEAA}
+body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .13 0 0 0 0 .1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='.09'/%3E%3C/svg%3E")}
+.menu{background:color-mix(in srgb,#EDE6DA 96%,transparent)}
 /* corazón: naranja oscuro tirando a ocre (también el de la entrada) */
 .menu .marca .cora,.titulo-contigo .cora,.menu a.marca.con:hover .cora,.menu a.marca.con[aria-current=page] .cora,.menu .largo path:last-child,#intro .in-logo path:last-child{fill:#C9701F}
 html[data-tema=oscuro] .menu .marca .cora,html[data-tema=oscuro] .titulo-contigo .cora,html[data-tema=oscuro] .menu .largo path:last-child,#intro .in-logo path:last-child{fill:#DD8424}
@@ -609,4 +613,4 @@ html[data-tema=oscuro] .menu .marca .cora,html[data-tema=oscuro] .titulo-contigo
 .llamada .btn{background:#EDE6DA;color:#2B211B}
 @media (max-width:860px){.menu{grid-template-columns:auto 1fr auto}.menu.int{grid-template-columns:auto auto 1fr auto}}
 :root{color-scheme:only light}
-@media (prefers-color-scheme:dark){:root{color-scheme:only light;--rojo:#7A5638;--ink:#2B211B;--paper:#EDE6DA;--acc:#8C6444;--line:#D2C5B2;--mute:#7A6A5C;--soft:#E2D8C8;--pad:clamp(16px,2.4vw,40px)}html,body{background-color:#EDE6DA;color:#2B211B}}
+@media (prefers-color-scheme:dark){:root{color-scheme:only light;--neo-esquema:propio}html,body{background-color:#E3DBCE;color:#2B211B}}
