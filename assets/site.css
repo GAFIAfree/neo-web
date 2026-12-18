@@ -578,3 +578,4 @@ html.intro #intro.fondo,#intro.fuera.fondo{background:transparent;transition:bac
 #intro.neo .in-logo svg{opacity:1;transform:none;-webkit-mask-position:0 0;mask-position:0 0;transition:opacity .5s,transform 1.6s cubic-bezier(.2,.7,.2,1),-webkit-mask-position 1.3s cubic-bezier(.4,0,.2,1),mask-position 1.3s cubic-bezier(.4,0,.2,1)}
 #intro.sube .in-velo{opacity:0;transition:opacity .35s}
 #intro.sube .in-logo svg{opacity:0;transform:translateY(-10vh) scale(.7);transition:opacity .35s,transform .45s cubic-bezier(.6,0,.3,1)}
+html[data-tema=oscuro] .portada{--ink:#0A0A0A;--paper:#fff;--acc:#1F3BFF}
