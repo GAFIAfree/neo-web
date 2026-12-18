@@ -625,3 +625,26 @@ form label:focus-within{background:color-mix(in srgb,var(--acc) 9%,transparent);
   .proyecto:last-of-type{margin-bottom:6px}
   .titular{padding-bottom:30px}
 }
+
+/* ---------- área de clientes ---------- */
+.btn.cli{background:var(--ink);color:var(--paper)}
+.btn.cli:hover{background:var(--acc);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.cli-puerta{padding:clamp(34px,5vw,70px) var(--pad) clamp(50px,7vw,90px);scroll-margin-top:60px}
+.cli-puerta h2{font-size:clamp(34px,5.4vw,84px);max-width:1100px}
+.cli-nota{margin-top:16px;color:var(--mute);max-width:640px}.cli-nota b{color:var(--ink)}
+.cli-ej{display:inline-block;background:var(--ink);color:var(--paper);padding:6px 12px;border-radius:999px;margin-bottom:18px}
+.cli-puerta .cab{padding:44px 0 12px;border-bottom:2px solid var(--ink);margin-bottom:16px}
+.cli-fases{list-style:none;margin:14px 0 0;padding:0}
+.cli-fases li{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);font-size:18px}
+.cli-fases li span{flex:1}
+.cli-fases i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);flex:none}
+.cli-fases .hecha i{background:var(--ink)}
+.cli-fases .curso i{background:var(--acc);border-color:var(--acc)}
+.cli-fases .curso span{font-weight:700}.cli-fases .curso b{color:var(--acc)}
+.cli-fases li:not(.hecha):not(.curso){color:var(--mute)}
+.cli-fotos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.cli-fotos figure{margin:0}.cli-fotos img{width:100%;aspect-ratio:16/10;object-fit:cover}
+.cli-fotos figcaption{margin-top:8px}
+.cli-notas div{padding:16px 0;border-bottom:1px solid var(--line)}
+.cli-notas p{margin-top:6px;font-size:18px;max-width:760px}

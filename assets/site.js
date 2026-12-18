@@ -98,13 +98,18 @@
   // volver al punto exacto de la portada
   d.querySelectorAll('[data-volver]').forEach(function (a) {
     a.addEventListener('click', function (e) {
-      var dentro = false;
-      try { dentro = d.referrer && new URL(d.referrer).origin === location.origin || sessionStorage.getItem('neo-nav') === '1'; } catch (x) {}
-      if (dentro && history.length > 1) { e.preventDefault(); history.back(); return; }
+      // «Volver» lleva SIEMPRE a la portada, al punto donde estabas (antes hacía «atrás» y se quedaba pillado en la misma página)
       try { if (sessionStorage.getItem('neo-vuelta') != null) sessionStorage.setItem('neo-volviendo', '1'); } catch (x) {}
     });
   });
   try { sessionStorage.setItem('neo-nav', '1'); } catch (x) {}
+  // en las páginas interiores, los saltos dentro de la página no cuentan como «páginas»: el «atrás» del móvil sale a la portada a la primera
+  if (d.querySelector('.menu.int')) d.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || a.getAttribute('href').length < 2) return;
+    var t = d.getElementById(a.getAttribute('href').slice(1)); if (!t) return;
+    e.preventDefault(); t.scrollIntoView();
+    try { history.replaceState(null, '', a.getAttribute('href')); } catch (x) {}
+  });
   // al volver atrás, cada página se abre donde la dejaste
   try {
     var KY = 'neo-y:' + location.pathname;
@@ -715,4 +720,14 @@
     }
     requestAnimationFrame(mira);
   })();
+})();
+
+/* área de clientes: de la pregunta a la entrada y al ejemplo */
+(function () {
+  var c = document.querySelector('[data-cli]'); if (!c) return;
+  c.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cli-ir]'); if (!b) return;
+    [].forEach.call(c.querySelectorAll('[data-cli-paso]'), function (p) { p.hidden = p.getAttribute('data-cli-paso') !== b.getAttribute('data-cli-ir'); });
+    c.scrollIntoView();
+  });
 })();
