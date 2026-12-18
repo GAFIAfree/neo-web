@@ -69,7 +69,7 @@
       menu.classList.toggle('fijo', on && menu.getBoundingClientRect().top <= 1.5);
       menu.classList.toggle('abierto', on);
       abre.setAttribute('aria-expanded', on);
-      abre.firstChild.textContent = on ? 'Cerrar' : 'Menú';
+      // el botón dice siempre «Menú»; el + pasa a ser un − que parpadea para que se vea por dónde se sale
       window.scrollTo(0, y);
       if (!on) raiz.style.overflowAnchor = '';
     });

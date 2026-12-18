@@ -652,7 +652,7 @@ form label:focus-within{background:color-mix(in srgb,var(--acc) 9%,transparent);
 /* área de clientes: fotos por días (se pasan con el dedo o con las bolitas), campanita y barra sin «Presupuesto» */
 .cora-t{color:var(--acc)}
 .cli-tira{margin-top:4px}
-.cli-dias{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.cli-dias{display:flex;gap:0;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .cli-dias::-webkit-scrollbar{display:none}
 .cli-dia{flex:0 0 100%;scroll-snap-align:start;min-width:0}
 .cli-dia header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 14px;margin-bottom:14px}
@@ -674,3 +674,19 @@ p,li,figcaption,h2,h3{text-wrap:pretty}
 }
 .cabeza:has(+ .banda),.cabeza:has(+ .cinta){padding-bottom:clamp(64px,8vw,110px)}
 .titulo-contigo svg path:not(.cora){fill:var(--ink)}
+
+/* ---------- botón del menú: «Menú +»; abierto, el + es un − de color que parpadea ---------- */
+.menu .abre .mas{position:relative;display:block;width:20px;height:20px;flex:none}
+.menu .abre .mas:before,.menu .abre .mas:after{content:"";position:absolute;left:0;top:50%;width:100%;height:5px;margin-top:-2.5px;background:var(--acc);transition:transform .3s}
+.menu .abre .mas:after{transform:rotate(90deg)}
+.menu .abre[aria-expanded=true] .mas:after{transform:rotate(90deg) scaleX(0)}
+.menu .abre[aria-expanded=true] .mas:before{background:var(--guia,var(--acc));animation:titila 1.1s ease-in-out infinite}
+@keyframes titila{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.menu .abre[aria-expanded=true] .mas:before{animation:none}}
+@media (max-width:860px){.menu .abre{gap:10px;justify-content:center}}
+.guino{font-weight:800;white-space:nowrap}
+/* área de clientes: cada día ocupa la pantalla entera y sus fotos van una debajo de otra, sin montarse con las del día siguiente */
+.cli-dia{box-sizing:border-box;padding-right:22px;overflow:hidden}
+.cli-dia .cli-fotos{grid-template-columns:1fr;gap:18px}
+.cli-dia figure{min-width:0}.cli-dia img{display:block;width:100%;height:auto}
+@media (min-width:861px){.cli-dia .cli-fotos{grid-template-columns:1fr 1fr}}
