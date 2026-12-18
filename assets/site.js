@@ -33,7 +33,7 @@
     24: '<b>El baño</b> <em>tenía los azulejos sueltos y un hueco en la pared.</em> Saneamos el paño, alicatamos y cambiamos el mueble. Sin tocar el resto.',
     25: '<em>74 m² de los de antes: papel pintado, pasillo y cocina cerrada.</em> Reforma integral con proyecto propio: gran cocina con comedor, dos dormitorios y dos baños.',
     26: '<em>118 m² en una séptima planta, compartimentados y a oscuras.</em> Reforma integral con proyecto propio: salón, comedor y cocina en un solo espacio, tres dormitorios y dos baños.',
-    27: '<em>57 m² en un quinto junto a la Plaza Mayor, con goteras y la madera tapada.</em> Reforma integral con proyecto propio: vigas y ladrillo a la vista, y un dormitorio que se esconde tras una cortina.',
+    27: '<em>57 m² en un quinto de la calle Toledo, junto a la Plaza Mayor, con goteras y la madera tapada.</em> Reforma integral con proyecto propio: vigas y ladrillo a la vista, y un dormitorio que se esconde tras una cortina.',
     28: '<b>La bañera</b> <em>ya era un peligro para entrar y salir.</em> La quitamos y pusimos un plato de ducha a ras, con su mampara y un asidero. Mismos azulejos, dos días de obra.',
     29: '<b>El parqué</b> <em>del pasillo estaba levantado y las paredes, rozadas.</em> Tarima nueva, rodapié blanco y una mano de pintura. Las puertas, las mismas.',
     30: '<b>La puerta</b> <em>estaba descolgada y la cerradura ya no cerraba bien.</em> Puerta de seguridad nueva y la tapa del contador en su sitio. Una mañana.',
@@ -662,16 +662,25 @@
   }
 })();
 
-/* cinta negra de la portada: la palabra que pasa por el centro de la pantalla se pone azul */
+/* cinta negra de la portada: la palabra se va tiñendo de azul al acercarse al centro de la pantalla y se destiñe al salir (fundido, sin salto) */
 (function () {
   var b = document.querySelector('.banda-neo'); if (!b) return;
-  var as = [].slice.call(b.querySelectorAll('a')), cual = null;
+  var as = [].slice.call(b.querySelectorAll('a')), vivos = [];
   (function mira() {
     var r0 = b.getBoundingClientRect();
     if (r0.bottom > 0 && r0.top < window.innerHeight) {
-      var c = window.innerWidth / 2, ahora = null;
-      for (var i = 0; i < as.length; i++) { var r = as[i].getBoundingClientRect(); if (r.left <= c && r.right > c) { ahora = as[i]; break; } }
-      if (ahora !== cual) { if (cual) cual.classList.remove('on'); if (ahora) ahora.classList.add('on'); cual = ahora; }
+      var c = window.innerWidth / 2, ahora = [];
+      for (var i = 0; i < as.length; i++) {
+        var r = as[i].getBoundingClientRect(); if (r.right < 0) continue; if (r.left > window.innerWidth) break;
+        var d = Math.abs((r.left + r.right) / 2 - c) / r.width, t = 1 - (d - .18) / .5;
+        t = t < 0 ? 0 : t > 1 ? 1 : t; t = t * t * (3 - 2 * t);
+        if (t > 0) {
+          as[i].style.color = 'rgb(' + Math.round(255 - 176 * t) + ',' + Math.round(255 - 151 * t) + ',255)';
+          as[i].style.transform = 'scale(' + (1 + .2 * t).toFixed(3) + ')'; as[i].classList.toggle('on', t > .5); ahora.push(as[i]);
+        }
+      }
+      for (var k = 0; k < vivos.length; k++) if (ahora.indexOf(vivos[k]) < 0) { vivos[k].style.color = ''; vivos[k].style.transform = ''; vivos[k].classList.remove('on'); }
+      vivos = ahora;
     }
     requestAnimationFrame(mira);
   })();

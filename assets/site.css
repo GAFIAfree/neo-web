@@ -27,7 +27,7 @@ h1,h2,h3,p{margin:0}
 .rv.izq.in,.rv.der.in{transform:none}
 
 /* ---------- logo de portada ---------- */
-.portada{padding:20px var(--pad) 10px;position:relative;overflow:hidden;isolation:isolate}
+.portada{padding:20px var(--pad) 20px;position:relative;overflow:hidden;isolation:isolate}
 .portada .collage{position:absolute;top:0;bottom:0;left:0;z-index:-2;display:flex;width:max-content;animation:collage 136s linear infinite;will-change:transform}
 .portada .collage .tira{position:relative;flex:none;height:100%;aspect-ratio:16/3}
 .portada .collage i{position:absolute;display:block;background-image:url(img/collage.jpg);background-repeat:no-repeat;animation:ladrillo .9s cubic-bezier(.22,.8,.3,1) var(--d) backwards paused}
@@ -41,7 +41,7 @@ h1,h2,h3,p{margin:0}
 /* en ordenador el logo no ocupa toda la pantalla: queda como cabecera y deja ver el titular debajo */
 .menu .marca .largo,.menu .cta{display:none}
 @media (min-width:861px){
-  .portada{padding-top:28px;padding-bottom:16px}
+  .portada{padding-top:28px;padding-bottom:28px}
   .portada .logo-caja{width:min(100%,74vh,720px)}
   nav.menu,nav.menu.int{display:flex}
   nav.menu .marca.con{margin-right:auto;padding:0 26px 0 var(--pad)}
@@ -592,5 +592,4 @@ html.in-fin header.portada .collage{opacity:1}
 /* ---------- cinta negra bajo el NEO: diseñamos · reformamos · construimos; la que cruza el centro se enciende en azul ---------- */
 .banda-neo{background:#0A0A0A;overflow:hidden;padding:clamp(12px,1.3vw,17px) 0;position:relative;z-index:1}
 .banda-neo .pista{display:flex;width:max-content;animation:cinta 46s linear infinite;will-change:transform}
-.banda-neo a{display:block;color:#fff;text-decoration:none;font-weight:600;font-size:clamp(15px,1.45vw,21px);letter-spacing:.16em;padding:0 clamp(17px,2.2vw,34px);white-space:nowrap;transform-origin:50% 55%;transition:color .16s,transform .3s cubic-bezier(.2,1.9,.4,1)}
-.banda-neo a.on{color:#4F68FF;transform:scale(1.2)}
+.banda-neo a{display:block;color:#fff;text-decoration:none;font-weight:600;font-size:clamp(15px,1.45vw,21px);letter-spacing:.16em;padding:0 clamp(17px,2.2vw,34px);white-space:nowrap;transform-origin:50% 55%;will-change:transform,color}
