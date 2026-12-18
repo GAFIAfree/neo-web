@@ -559,6 +559,7 @@ html[data-tema=oscuro] .modo p{color:#6A5749}html[data-tema=oscuro] .modo{border
 html[data-tema=oscuro] .tabla .op[aria-checked=true]{background:#3A2A1F}
 html[data-tema=oscuro] .lamina img.plano{background:#EDE6DA}
 .menu .marca.con svg:not(.largo),.menu .marca.con svg:not(.largo) path:not(.cora){fill:var(--ink)}
+.menu a.marca.con[aria-current=page] svg:not(.largo),.menu a.marca.con[aria-current=page] svg:not(.largo) path:not(.cora),.menu a.marca.con:hover svg:not(.largo) path:not(.cora){fill:var(--paper)}
 .menu .marca .largo [stroke="#EDE6DA"]{stroke:var(--paper)}
 @media (max-width:380px){.menu .eq,.menu .abre{font-size:12.5px;letter-spacing:.02em}.menu .tema,.menu .abre{padding:0 8px}.menu .tema i{width:18px;height:18px}}
 
@@ -597,23 +598,28 @@ html.in-fin header.portada .collage{opacity:1}
 .banda-neo .pista{display:flex;width:max-content;animation:cinta 46s linear infinite;will-change:transform}
 .banda-neo a{display:block;color:#EDE6DA;text-decoration:none;font-weight:600;font-size:clamp(15px,1.45vw,21px);letter-spacing:.16em;padding:0 clamp(17px,2.2vw,34px);white-space:nowrap;transform-origin:50% 55%;will-change:transform,color}
 
+/* ---------- nombre de la página fijo bajo el menú (páginas interiores) ---------- */
+.donde{position:fixed;left:0;right:0;top:50px;z-index:38;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--ink);padding:9px var(--pad) 10px;font-weight:800;font-size:clamp(20px,2.2vw,28px);letter-spacing:-.04em;line-height:1;color:var(--ink);transform:translateY(-105%);opacity:0;transition:transform .3s cubic-bezier(.2,.7,.2,1),opacity .2s;pointer-events:none}
+.donde.on{transform:none;opacity:1}
+.donde i{font-style:normal;color:var(--acc)}
+
 /* ===== OPCIÓN 2 · beige y taupe hacia tierras: fondo beige, letra café, acento tabaco; sin rojo, sin naranja chillón y sin negro ===== */
 /* 18/12: se probó fondo tabaco con acento beige y Gustavo lo descartó (se veía rojo). NO repetir. */
 .banda-neo{background:#4A3B30}
 ::selection{background:#8C6444;color:#EDE6DA}
 /* fondo general un punto más oscuro y grisáceo que la franja del menú (que se queda en el beige claro), con un grano fino */
-:root{--paper:#E3DBCE;--soft:#D8CEBF;--line:#CBBEAA}
+:root{--paper:#DCD1C1;--soft:#D1C5B4;--line:#C5B7A2}
 body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .13 0 0 0 0 .1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='.09'/%3E%3C/svg%3E")}
 .menu{background:color-mix(in srgb,#EDE6DA 96%,transparent)}
-/* corazón: naranja oscuro tirando a ocre (también el de la entrada) */
-.menu .marca .cora,.titulo-contigo .cora,.menu a.marca.con:hover .cora,.menu a.marca.con[aria-current=page] .cora,.menu .largo path:last-child,#intro .in-logo path:last-child{fill:#C9701F}
-html[data-tema=oscuro] .menu .marca .cora,html[data-tema=oscuro] .titulo-contigo .cora,html[data-tema=oscuro] .menu .largo path:last-child,#intro .in-logo path:last-child{fill:#DD8424}
-/* entrada: NEO en beige y CONTIGO en ocre sobre el velo café */
-#intro .in-logo .n{fill:#EDE6DA}#intro .in-logo .c{fill:#C8892B}
+.donde{background:color-mix(in srgb,#EDE6DA 96%,transparent)}
+/* corazón del menú: naranja oscuro tirando a ocre */
+.menu .marca .cora,.titulo-contigo .cora,.menu a.marca.con:hover .cora,.menu a.marca.con[aria-current=page] .cora,.menu .largo>path:last-child{fill:#C9701F}
+/* entrada: NEO en beige, CONTIGO en tabaco claro y el corazón en ocre amarillo, sobre el velo café */
+#intro .in-logo .n{fill:#EDE6DA}#intro .in-logo .c{fill:#B08D6C}#intro .in-logo svg>path:last-child{fill:#D29A2E}
 /* llamadas a la acción («Quiero empezar», «Presupuesto», enviar): ocre amarillo con letra café */
 .btn:not(.line),.menu a.cta,.barra-movil a:last-child,.barra-movil.clara a:last-child,html[data-tema=oscuro] .btn:not(.line):not(.blanco){background:#C8892B;color:#2B211B}
 .btn:not(.line):hover,.menu a.cta:hover{background:#2B211B;color:#EDE6DA}
 .llamada .btn{background:#EDE6DA;color:#2B211B}
 @media (max-width:860px){.menu{grid-template-columns:auto 1fr auto}.menu.int{grid-template-columns:auto auto 1fr auto}}
 :root{color-scheme:only light}
-@media (prefers-color-scheme:dark){:root{color-scheme:only light;--neo-esquema:propio}html,body{background-color:#E3DBCE;color:#2B211B}}
+@media (prefers-color-scheme:dark){:root{color-scheme:only light;--neo-esquema:propio}html,body{background-color:#DCD1C1;color:#2B211B}}

@@ -672,6 +672,26 @@
   }
 })();
 
+/* páginas interiores: al bajar, el nombre de la página (Reformamos, Diseñamos…) se queda fijo bajo el menú para saber siempre dónde estás */
+(function () {
+  var d = document, menu = d.querySelector('.menu.int'), h1 = d.querySelector('main h1, h1');
+  if (!menu || !h1) return;
+  var svg = h1.querySelector('svg[aria-label]'), txt = (svg ? svg.getAttribute('aria-label') : h1.textContent).replace(/\.\s*$/, '').trim();
+  if (!txt) return;
+  var el = d.createElement('div'); el.className = 'donde'; el.setAttribute('aria-hidden', 'true');
+  el.appendChild(d.createTextNode(txt)); var p = d.createElement('i'); p.textContent = '.'; el.appendChild(p);
+  menu.parentNode.insertBefore(el, menu.nextSibling);
+  var visto = null;
+  function mira() {
+    var m = menu.getBoundingClientRect(), on = h1.getBoundingClientRect().bottom < m.bottom + 4 && !menu.classList.contains('abierto');
+    el.style.top = Math.max(0, m.bottom - 1) + 'px';
+    if (on !== visto) { el.classList.toggle('on', on); visto = on; }
+  }
+  window.addEventListener('scroll', mira, { passive: true }); window.addEventListener('resize', mira);
+  menu.addEventListener('click', function () { setTimeout(mira, 30); });
+  mira();
+})();
+
 /* cinta negra de la portada: la palabra se va tiñendo de azul al acercarse al centro de la pantalla y se destiñe al salir (fundido, sin salto) */
 (function () {
   var b = document.querySelector('.banda-neo'); if (!b) return;

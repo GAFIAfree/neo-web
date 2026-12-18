@@ -559,6 +559,7 @@ html[data-tema=oscuro] .modo p{color:#4F4F4F}html[data-tema=oscuro] .modo{border
 html[data-tema=oscuro] .tabla .op[aria-checked=true]{background:#161B3A}
 html[data-tema=oscuro] .lamina img.plano{background:#fff}
 .menu .marca.con svg:not(.largo),.menu .marca.con svg:not(.largo) path:not(.cora){fill:var(--ink)}
+.menu a.marca.con[aria-current=page] svg:not(.largo),.menu a.marca.con[aria-current=page] svg:not(.largo) path:not(.cora),.menu a.marca.con:hover svg:not(.largo) path:not(.cora){fill:var(--paper)}
 .menu .marca .largo [stroke="#fff"]{stroke:var(--paper)}
 @media (max-width:380px){.menu .eq,.menu .abre{font-size:12.5px;letter-spacing:.02em}.menu .tema,.menu .abre{padding:0 8px}.menu .tema i{width:18px;height:18px}}
 
@@ -596,3 +597,8 @@ html.in-fin header.portada .collage{opacity:1}
 .banda-neo{background:#0A0A0A;overflow:hidden;padding:clamp(12px,1.3vw,17px) 0;position:relative;z-index:1}
 .banda-neo .pista{display:flex;width:max-content;animation:cinta 46s linear infinite;will-change:transform}
 .banda-neo a{display:block;color:#fff;text-decoration:none;font-weight:600;font-size:clamp(15px,1.45vw,21px);letter-spacing:.16em;padding:0 clamp(17px,2.2vw,34px);white-space:nowrap;transform-origin:50% 55%;will-change:transform,color}
+
+/* ---------- nombre de la página fijo bajo el menú (páginas interiores) ---------- */
+.donde{position:fixed;left:0;right:0;top:50px;z-index:38;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--ink);padding:9px var(--pad) 10px;font-weight:800;font-size:clamp(20px,2.2vw,28px);letter-spacing:-.04em;line-height:1;color:var(--ink);transform:translateY(-105%);opacity:0;transition:transform .3s cubic-bezier(.2,.7,.2,1),opacity .2s;pointer-events:none}
+.donde.on{transform:none;opacity:1}
+.donde i{font-style:normal;color:var(--acc)}
