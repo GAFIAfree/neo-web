@@ -73,9 +73,9 @@
       window.scrollTo(0, y);
       if (!on) raiz.style.overflowAnchor = '';
     });
-    // con el menú abierto la página de detrás no se mueve
+    // con el menú abierto la página de detrás no se mueve; el menú sí se desliza por dentro
     ['touchmove', 'wheel'].forEach(function (ev) {
-      d.addEventListener(ev, function (e) { if (menu.classList.contains('abierto')) e.preventDefault(); }, { passive: false });
+      d.addEventListener(ev, function (e) { if (menu.classList.contains('abierto') && !menu.contains(e.target)) e.preventDefault(); }, { passive: false });
     });
     menu.addEventListener('click', function (e) {
       if (e.target.closest('a') && menu.classList.contains('abierto')) abre.click();

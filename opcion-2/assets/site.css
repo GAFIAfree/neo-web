@@ -383,6 +383,9 @@ form .fin{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:cente
   .menu.abierto .marca,.menu.abierto .eq,.menu.abierto .abre,.menu.abierto .atras{box-shadow:0 1px 0 var(--ink);position:relative;z-index:1}
   .menu .abre{min-width:84px;justify-content:center}
   .menu.abierto{overscroll-behavior:contain}
+  /* hueco al final para que la última entrada suba por encima de la barra de Llamar / WhatsApp / Presupuesto */
+  .menu.abierto:after{content:"";grid-column:1/-1;height:104px;order:9}
+  .menu.abierto{-webkit-overflow-scrolling:touch;touch-action:pan-y}
   .menu.abierto.fijo{position:fixed;top:0;left:0;right:0}
   .lamina span:nth-child(2){display:none}
   .cinta{margin-top:-26px}
