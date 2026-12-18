@@ -662,3 +662,15 @@ form label:focus-within{background:color-mix(in srgb,var(--acc) 9%,transparent);
 @keyframes campana{0%,60%,100%{transform:rotate(0)}66%{transform:rotate(16deg)}72%{transform:rotate(-14deg)}78%{transform:rotate(10deg)}84%{transform:rotate(-6deg)}90%{transform:rotate(3deg)}}
 @media (prefers-reduced-motion:reduce){.campana{animation:none}}
 @media (max-width:860px){.barra-movil.par{grid-template-columns:1fr 1fr}.barra-movil.par a:last-child{background:var(--acc);color:#fff}}
+
+/* ---------- cabecera de las páginas interiores: título más arriba, frase sin palabra suelta y aire antes de las fotos ---------- */
+.cabeza{padding-bottom:clamp(26px,3.6vw,52px)}
+.cabeza .sub{text-wrap:balance}
+p,li,figcaption,h2,h3{text-wrap:pretty}
+@media (max-width:860px){
+  .cabeza{padding-top:20px}
+  .cabeza h1{margin-top:4px}
+  .cabeza .sub{font-size:22px;margin-top:18px}
+}
+.cabeza:has(+ .banda),.cabeza:has(+ .cinta){padding-bottom:clamp(64px,8vw,110px)}
+.titulo-contigo svg path:not(.cora){fill:var(--ink)}

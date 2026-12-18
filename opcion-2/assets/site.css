@@ -663,10 +663,24 @@ form label:focus-within{background:color-mix(in srgb,var(--acc) 9%,transparent);
 @media (prefers-reduced-motion:reduce){.campana{animation:none}}
 @media (max-width:860px){.barra-movil.par{grid-template-columns:1fr 1fr}.barra-movil.par a:last-child{background:var(--acc);color:#EDE6DA}}
 
+/* ---------- cabecera de las páginas interiores: título más arriba, frase sin palabra suelta y aire antes de las fotos ---------- */
+.cabeza{padding-bottom:clamp(26px,3.6vw,52px)}
+.cabeza .sub{text-wrap:balance}
+p,li,figcaption,h2,h3{text-wrap:pretty}
+@media (max-width:860px){
+  .cabeza{padding-top:20px}
+  .cabeza h1{margin-top:4px}
+  .cabeza .sub{font-size:22px;margin-top:18px}
+}
+.cabeza:has(+ .banda),.cabeza:has(+ .cinta){padding-bottom:clamp(64px,8vw,110px)}
+.titulo-contigo svg path:not(.cora){fill:var(--ink)}
+
 /* ===== OPCIÓN 2 · beige y taupe hacia tierras: fondo beige, letra café, acento tabaco; sin rojo, sin naranja chillón y sin negro ===== */
 /* 18/12: se probó fondo tabaco con acento beige y Gustavo lo descartó (se veía rojo). NO repetir. */
 .banda-neo{background:#4A3B30}
 ::selection{background:#8C6444;color:#EDE6DA}
+/* «Es un ejemplo, no tu presupuesto» y demás avisos: en el naranja del corazón */
+:root{--rojo:#B4511B}
 /* fondo general un punto más oscuro y grisáceo que la franja del menú (que se queda en el beige claro), con un grano fino */
 :root{--paper:#DCD1C1;--soft:#D1C5B4;--line:#C5B7A2}
 body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .13 0 0 0 0 .1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='.09'/%3E%3C/svg%3E")}
