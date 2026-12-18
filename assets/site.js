@@ -661,3 +661,18 @@
     luego(acaba, 1350);
   }
 })();
+
+/* cinta negra de la portada: la palabra que pasa por el centro de la pantalla se pone azul */
+(function () {
+  var b = document.querySelector('.banda-neo'); if (!b) return;
+  var as = [].slice.call(b.querySelectorAll('a')), cual = null;
+  (function mira() {
+    var r0 = b.getBoundingClientRect();
+    if (r0.bottom > 0 && r0.top < window.innerHeight) {
+      var c = window.innerWidth / 2, ahora = null;
+      for (var i = 0; i < as.length; i++) { var r = as[i].getBoundingClientRect(); if (r.left <= c && r.right > c) { ahora = as[i]; break; } }
+      if (ahora !== cual) { if (cual) cual.classList.remove('on'); if (ahora) ahora.classList.add('on'); cual = ahora; }
+    }
+    requestAnimationFrame(mira);
+  })();
+})();

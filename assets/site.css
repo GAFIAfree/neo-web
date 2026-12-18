@@ -74,7 +74,7 @@ h1,h2,h3,p{margin:0}
 @keyframes negra{0%,34%,100%{font-weight:400;fill:var(--ink)}13%,21%{font-weight:800;fill:var(--acc)}}
 
 /* la O: un aro con grosor que gira de vez en cuando y, dentro, una esfera que rota muy despacio */
-.moneda{position:absolute;left:80.26%;top:41.94%;width:39.46%;aspect-ratio:1;transform:translate(-50%,-50%);display:block;border-radius:50%;perspective:1100px}
+.moneda{position:absolute;left:80.26%;top:50%;width:39.46%;aspect-ratio:1;transform:translate(-50%,-50%);display:block;border-radius:50%;perspective:1100px}
 @keyframes vaiven{0%,8%{transform:rotateY(0)}42%,58%{transform:rotateY(180deg)}92%,100%{transform:rotateY(360deg)}}
 .moneda .dona{position:absolute;inset:0;transform-style:preserve-3d;animation:aro 5s linear infinite}
 .moneda .dona i{position:absolute;inset:0;border-radius:50%;background:#3d3d3d;transform:translateZ(calc(var(--k)*.288cqw));animation:delante 5s linear infinite;
@@ -588,3 +588,9 @@ html.in-pausa header.portada .collage{opacity:0}
 html.in-pausa header.portada > :not(.collage){opacity:0}
 html.in-llega header.portada > :not(.collage){opacity:1;transition:opacity .7s ease-in-out .4s}
 html.in-fin header.portada .collage{opacity:1}
+
+/* ---------- cinta negra bajo el NEO: diseñamos · reformamos · construimos; la que cruza el centro se enciende en azul ---------- */
+.banda-neo{background:#0A0A0A;overflow:hidden;padding:clamp(12px,1.3vw,17px) 0;position:relative;z-index:1}
+.banda-neo .pista{display:flex;width:max-content;animation:cinta 46s linear infinite;will-change:transform}
+.banda-neo a{display:block;color:#fff;text-decoration:none;font-weight:600;font-size:clamp(15px,1.45vw,21px);letter-spacing:.16em;padding:0 clamp(17px,2.2vw,34px);white-space:nowrap;transform-origin:50% 55%;transition:color .16s,transform .3s cubic-bezier(.2,1.9,.4,1)}
+.banda-neo a.on{color:#4F68FF;transform:scale(1.2)}
