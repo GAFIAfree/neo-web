@@ -612,10 +612,10 @@ html.in-fin header.portada .collage{opacity:1}
 body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .13 0 0 0 0 .1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='.09'/%3E%3C/svg%3E")}
 .menu{background:color-mix(in srgb,#EDE6DA 96%,transparent)}
 .donde{background:color-mix(in srgb,#EDE6DA 96%,transparent)}
-/* corazón del menú: naranja oscuro tirando a ocre */
-.menu .marca .cora,.titulo-contigo .cora,.menu a.marca.con:hover .cora,.menu a.marca.con[aria-current=page] .cora,.menu .largo>path:last-child{fill:#DB6A1B}
-/* entrada: NEO en beige, CONTIGO en tabaco claro y el corazón en ocre amarillo, sobre el velo café */
-#intro .in-logo .n{fill:#EDE6DA}#intro .in-logo .c{fill:#B08D6C}#intro .in-logo svg>path:last-child{fill:#D29A2E}
+/* TODOS los corazones (menú, título de Contigo y entrada): naranja oscuro tirando a ocre, #C4701C */
+.menu .marca .cora,.titulo-contigo .cora,.menu a.marca.con:hover .cora,.menu a.marca.con[aria-current=page] .cora,.menu .largo>path:last-child,.cora{fill:#C4701C}
+/* entrada: NEO en beige, CONTIGO en tabaco claro y el corazón como todos, sobre el velo café */
+#intro .in-logo .n{fill:#EDE6DA}#intro .in-logo .c{fill:#B08D6C}#intro .in-logo svg>path:last-child{fill:#C4701C}
 /* llamadas a la acción («Quiero empezar», «Presupuesto», enviar): ocre amarillo con letra café */
 .btn:not(.line),.menu a.cta,.barra-movil a:last-child,.barra-movil.clara a:last-child,html[data-tema=oscuro] .btn:not(.line):not(.blanco){background:#C8892B;color:#2B211B}
 .btn:not(.line):hover,.menu a.cta:hover{background:#2B211B;color:#EDE6DA}
