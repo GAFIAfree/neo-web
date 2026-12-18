@@ -707,3 +707,11 @@ p,li,figcaption,h2,h3{text-wrap:pretty}
   .negro .modo:first-child{padding-top:14px}
   .negro .modo:last-child{border-bottom:0;padding-bottom:14px}
 }
+/* área de clientes: incidencias, cada una con su foto */
+.cli-inci{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px 24px;align-items:start;padding:6px 0 18px;border-bottom:1px solid var(--line)}
+.cli-inci img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.cli-inci .mono b{font-weight:600;color:var(--acc)}
+.cli-inci h3{font-weight:800;font-size:clamp(20px,2.2vw,28px);letter-spacing:-.03em;line-height:1.1;margin:8px 0 6px}
+.cli-inci p{font-size:17px;max-width:620px}
+.cli-inci .cli-ok{margin-top:10px;font-weight:700}
+@media (max-width:700px){.cli-inci{grid-template-columns:1fr}}
