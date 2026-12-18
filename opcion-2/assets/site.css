@@ -661,7 +661,9 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 /* TODOS los corazones (menú, título de Contigo y entrada): naranja oscuro tirando a ocre, #B4511B */
 .menu .marca .cora,.titulo-contigo .cora,.menu a.marca.con:hover .cora,.menu a.marca.con[aria-current=page] .cora,.menu .largo>path:last-child,.menu a.nc svg>path:last-child,.cora{fill:#B4511B}
 /* entrada: NEO en beige, CONTIGO en tabaco claro y el corazón como todos, sobre el velo café */
-#intro .in-logo .n{fill:#EDE6DA}#intro .in-logo .c{fill:#B08D6C}#intro .in-logo svg>path:last-child{fill:#B4511B}
+#intro .in-logo .n{fill:#EDE6DA}#intro .in-logo .c{fill:#B08D6C}
+/* el logo NEO CONTIGO del menú desplegado, igual que el de la entrada pero con NEO en café */
+.menu.abierto a.nc .c{fill:#B08D6C}.menu.abierto a.nc svg>path:last-child{fill:#B4511B}#intro .in-logo svg>path:last-child{fill:#B4511B}
 /* llamadas a la acción («Quiero empezar», «Presupuesto», enviar): ocre amarillo con letra café */
 .btn:not(.line),.menu a.cta,.barra-movil a:last-child,.barra-movil.clara a:last-child,html[data-tema=oscuro] .btn:not(.line):not(.blanco){background:#C8892B;color:#2B211B}
 .btn:not(.line):hover,.menu a.cta:hover{background:#2B211B;color:#EDE6DA}
