@@ -45,7 +45,7 @@
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
-  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797602782';
+  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797602955';
   var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- aparición al bajar
@@ -729,5 +729,17 @@
     var b = e.target.closest('[data-cli-ir]'); if (!b) return;
     [].forEach.call(c.querySelectorAll('[data-cli-paso]'), function (p) { p.hidden = p.getAttribute('data-cli-paso') !== b.getAttribute('data-cli-ir'); });
     c.scrollIntoView();
+    if (b.getAttribute('data-cli-ir') === '2') {
+      // las tiras calculan sus bolitas ahora que se ven, y suena la campanita de «fotos nuevas»
+      window.dispatchEvent(new Event('resize'));
+      try {
+        var A = new (window.AudioContext || window.webkitAudioContext)(), t = A.currentTime;
+        [[1318.5, 0], [1760, .16]].forEach(function (n) {
+          var o = A.createOscillator(), g = A.createGain(); o.type = 'sine'; o.frequency.value = n[0];
+          g.gain.setValueAtTime(0, t + n[1]); g.gain.linearRampToValueAtTime(.16, t + n[1] + .02); g.gain.exponentialRampToValueAtTime(.0001, t + n[1] + .9);
+          o.connect(g); g.connect(A.destination); o.start(t + n[1]); o.stop(t + n[1] + 1);
+        });
+      } catch (x) {}
+    }
   });
 })();

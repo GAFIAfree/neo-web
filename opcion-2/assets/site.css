@@ -635,19 +635,33 @@ form label:focus-within{background:color-mix(in srgb,var(--acc) 9%,transparent);
 .cli-nota{margin-top:16px;color:var(--mute);max-width:640px}.cli-nota b{color:var(--ink)}
 .cli-ej{display:inline-block;background:var(--ink);color:var(--paper);padding:6px 12px;border-radius:999px;margin-bottom:18px}
 .cli-puerta .cab{padding:44px 0 12px;border-bottom:2px solid var(--ink);margin-bottom:16px}
-.cli-fases{list-style:none;margin:14px 0 0;padding:0}
-.cli-fases li{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);font-size:18px}
-.cli-fases li span{flex:1}
-.cli-fases i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);flex:none}
-.cli-fases .hecha i{background:var(--ink)}
-.cli-fases .curso i{background:var(--acc);border-color:var(--acc)}
+.cli-fases{list-style:none;margin:6px 0 0;padding:0}
+.cli-fases li{padding:14px 0 16px;border-bottom:1px solid var(--line)}
+.cli-fases li>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:14px;font-size:18px;margin-bottom:9px}
+.cli-fases li b{font-weight:800;font-size:18px;white-space:nowrap}
+.cli-fases .barra-total{margin:0;height:10px}
 .cli-fases .curso span{font-weight:700}.cli-fases .curso b{color:var(--acc)}
 .cli-fases li:not(.hecha):not(.curso){color:var(--mute)}
+.cli-fases .hecha .barra-total i{background:var(--ink)}
 .cli-fotos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
 .cli-fotos figure{margin:0}.cli-fotos img{width:100%;aspect-ratio:16/10;object-fit:cover}
 .cli-fotos figcaption{margin-top:8px}
 .cli-notas div{padding:16px 0;border-bottom:1px solid var(--line)}
 .cli-notas p{margin-top:6px;font-size:18px;max-width:760px}
+
+/* área de clientes: fotos por días (se pasan con el dedo o con las bolitas), campanita y barra sin «Presupuesto» */
+.cora-t{color:var(--acc)}
+.cli-tira{margin-top:4px}
+.cli-dias{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.cli-dias::-webkit-scrollbar{display:none}
+.cli-dia{flex:0 0 100%;scroll-snap-align:start;min-width:0}
+.cli-dia header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 14px;margin-bottom:14px}
+.cli-dia header b{font-weight:800;font-size:clamp(20px,2.2vw,28px);letter-spacing:-.03em}
+.cli-dia .nuevo{display:inline-flex;align-items:center;gap:7px;color:var(--acc);font-weight:600}
+.campana{width:18px;height:18px;fill:currentColor;transform-origin:50% 10%;animation:campana 2.6s ease-in-out infinite}
+@keyframes campana{0%,60%,100%{transform:rotate(0)}66%{transform:rotate(16deg)}72%{transform:rotate(-14deg)}78%{transform:rotate(10deg)}84%{transform:rotate(-6deg)}90%{transform:rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.campana{animation:none}}
+@media (max-width:860px){.barra-movil.par{grid-template-columns:1fr 1fr}.barra-movil.par a:last-child{background:var(--acc);color:#EDE6DA}}
 
 /* ===== OPCIÓN 2 · beige y taupe hacia tierras: fondo beige, letra café, acento tabaco; sin rojo, sin naranja chillón y sin negro ===== */
 /* 18/12: se probó fondo tabaco con acento beige y Gustavo lo descartó (se veía rojo). NO repetir. */
@@ -668,6 +682,9 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 .btn:not(.line),.menu a.cta,.barra-movil a:last-child,.barra-movil.clara a:last-child,html[data-tema=oscuro] .btn:not(.line):not(.blanco){background:#C8892B;color:#2B211B}
 .btn:not(.line):hover,.menu a.cta:hover{background:#2B211B;color:#EDE6DA}
 .llamada .btn{background:#EDE6DA;color:#2B211B}
+/* «clientes» del título, la campanita y «Área clientes»: en el color del corazón */
+.cora-t,.cli-dia .nuevo{color:#B4511B}
+.barra-movil.par a:last-child{background:#C8892B;color:#2B211B}
 /* «Área clientes»: en el color del corazón */
 .btn.cli,.btn.cli:not(.line){background:#B4511B;color:#EDE6DA}
 .btn.cli:hover{background:#2B211B;color:#EDE6DA}
