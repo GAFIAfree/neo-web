@@ -594,7 +594,7 @@ html.in-fin header.portada .collage{opacity:1}
 .banda-neo .pista{display:flex;width:max-content;animation:cinta 46s linear infinite;will-change:transform}
 .banda-neo a{display:block;color:#EDE6DA;text-decoration:none;font-weight:600;font-size:clamp(15px,1.45vw,21px);letter-spacing:.16em;padding:0 clamp(17px,2.2vw,34px);white-space:nowrap;transform-origin:50% 55%;will-change:transform,color}
 
-/* ===== PRUEBA · beige y taupe hacia tierras: fondo beige, letra café, acento tabaco; sin rojo, sin naranja chillón y sin negro ===== */
+/* ===== OPCIÓN 2 · beige y taupe hacia tierras: fondo beige, letra café, acento tabaco; sin rojo, sin naranja chillón y sin negro ===== */
 /* 18/12: se probó fondo tabaco con acento beige y Gustavo lo descartó (se veía rojo). NO repetir. */
 .banda-neo{background:#4A3B30}
 ::selection{background:#8C6444;color:#EDE6DA}
@@ -607,3 +607,5 @@ html[data-tema=oscuro] .menu .marca .cora,html[data-tema=oscuro] .titulo-contigo
 .btn:not(.line),.menu a.cta,.barra-movil a:last-child,.barra-movil.clara a:last-child,html[data-tema=oscuro] .btn:not(.line):not(.blanco){background:#C8892B;color:#2B211B}
 .btn:not(.line):hover,.menu a.cta:hover{background:#2B211B;color:#EDE6DA}
 .llamada .btn{background:#EDE6DA;color:#2B211B}
+@media (max-width:860px){.menu{grid-template-columns:auto 1fr auto}.menu.int{grid-template-columns:auto auto 1fr auto}}
+html{color-scheme:only light}
