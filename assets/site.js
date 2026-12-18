@@ -33,7 +33,7 @@
     24: '<b>El baño</b> <em>tenía los azulejos sueltos y un hueco en la pared.</em> Saneamos el paño, alicatamos y cambiamos el mueble. Sin tocar el resto.',
     25: '<em>74 m² de los de antes: papel pintado, pasillo y cocina cerrada.</em> Reforma integral con proyecto propio: gran cocina con comedor, dos dormitorios y dos baños.',
     26: '<em>118 m² en una séptima planta, compartimentados y a oscuras.</em> Reforma integral con proyecto propio: salón, comedor y cocina en un solo espacio, tres dormitorios y dos baños.',
-    27: '<em>Un quinto junto a la Plaza Mayor, con goteras y la madera tapada.</em> Reforma integral con proyecto propio: vigas y ladrillo a la vista, y un dormitorio que se esconde tras una cortina.',
+    27: '<em>57 m² en un quinto junto a la Plaza Mayor, con goteras y la madera tapada.</em> Reforma integral con proyecto propio: vigas y ladrillo a la vista, y un dormitorio que se esconde tras una cortina.',
     28: '<b>La bañera</b> <em>ya era un peligro para entrar y salir.</em> La quitamos y pusimos un plato de ducha a ras, con su mampara y un asidero. Mismos azulejos, dos días de obra.',
     29: '<b>El parqué</b> <em>del pasillo estaba levantado y las paredes, rozadas.</em> Tarima nueva, rodapié blanco y una mano de pintura. Las puertas, las mismas.',
     30: '<b>La puerta</b> <em>estaba descolgada y la cerradura ya no cerraba bien.</em> Puerta de seguridad nueva y la tapa del contador en su sitio. Una mañana.',
