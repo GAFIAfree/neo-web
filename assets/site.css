@@ -574,14 +574,16 @@ html.intro #intro.fondo,#intro.fuera.fondo{background:transparent;transition:bac
 #intro i{position:absolute;display:block;background-repeat:no-repeat;opacity:0;will-change:transform,opacity;box-shadow:0 0 0 1.5px #0A0A0A}
 #intro i b{position:absolute;inset:0;background:#fff;opacity:0}
 #intro .in-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff 0,#fff 16%,rgba(31,59,255,.92) 42%,rgba(31,59,255,0) 78%);opacity:0;pointer-events:none}
-#intro .in-velo{position:absolute;inset:0;background:radial-gradient(ellipse 70% 42% at 50% 50%,rgba(10,10,10,.96) 0,rgba(10,10,10,.86) 38%,rgba(10,10,10,0) 100%);opacity:0;pointer-events:none;transition:opacity .9s}
+#intro .in-velo{position:absolute;inset:0;background:radial-gradient(ellipse 70% 42% at 50% 50%,rgba(10,10,10,.96) 0,rgba(10,10,10,.86) 38%,rgba(10,10,10,0) 100%);opacity:0;pointer-events:none;transition:opacity 1.5s}
 #intro .in-logo{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 #intro .in-logo svg{width:min(70vw,600px);height:auto;opacity:0;transform:scale(.94);-webkit-mask-image:linear-gradient(100deg,#000 0,#000 40%,transparent 60%);mask-image:linear-gradient(100deg,#000 0,#000 40%,transparent 60%);-webkit-mask-size:280% 100%;mask-size:280% 100%;-webkit-mask-position:100% 0;mask-position:100% 0}
 #intro .in-logo .n{fill:#fff}#intro .in-logo .c{fill:#3D58FF}#intro .in-logo [stroke]{stroke:#0A0A0A}
 #intro.neo .in-velo{opacity:1}
-#intro.neo .in-logo svg{opacity:1;transform:none;-webkit-mask-position:0 0;mask-position:0 0;transition:opacity .5s,transform 1.6s cubic-bezier(.2,.7,.2,1),-webkit-mask-position 1.3s cubic-bezier(.4,0,.2,1),mask-position 1.3s cubic-bezier(.4,0,.2,1)}
+/* el logo no llega de sopetón: se va formando, de desenfocado a nítido, en unos dos segundos */
+#intro .in-logo svg{filter:blur(16px)}
+#intro.neo .in-logo svg{opacity:1;transform:none;filter:blur(0);-webkit-mask-position:0 0;mask-position:0 0;transition:opacity 1.9s ease .25s,filter 2.1s ease .25s,transform 2.8s cubic-bezier(.2,.7,.2,1) .25s,-webkit-mask-position 2.3s cubic-bezier(.4,0,.2,1) .25s,mask-position 2.3s cubic-bezier(.4,0,.2,1) .25s}
 #intro.sube .in-velo{opacity:0;transition:opacity .35s}
-#intro.sube .in-logo svg{opacity:0;transform:translateY(-10vh) scale(.7);transition:opacity .35s,transform .45s cubic-bezier(.6,0,.3,1)}
+#intro.sube .in-logo svg{opacity:0;filter:blur(0);transform:translateY(-10vh) scale(.7);transition:opacity .35s,transform .45s cubic-bezier(.6,0,.3,1)}
 html[data-tema=oscuro] .portada{--ink:#0A0A0A;--paper:#fff;--acc:#1F3BFF}
 /* mientras dura la entrada, la cabecera espera quieta (ni la banda se mueve ni la O gira) y se pone POR ENCIMA del telón:
    su banda real está oculta, así las fotos que llegan se ven por debajo del NEO; al final la banda real aparece en su lugar */

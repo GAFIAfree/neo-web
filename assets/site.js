@@ -655,7 +655,7 @@
         { duration: 560, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'forwards' });
     });
     luego(function () { el.classList.add('neo'); }, 180);
-    luego(recoge, 2650);
+    luego(recoge, 3900);   // el logo se forma despacio (unos 2 s) y se queda un momento antes de recogerse
   }
   function recoge() {
     // cada foto vuela a SU ladrillo de la banda de arriba (misma foto, mismo sitio y mismo recorte): al quitar el telón, la banda ya está formada y sigue moviéndose
