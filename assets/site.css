@@ -559,18 +559,23 @@ html[data-tema=oscuro] .lamina img.plano{background:#fff}
 .menu .marca .largo [stroke="#fff"]{stroke:var(--paper)}
 @media (max-width:380px){.menu .eq,.menu .abre{font-size:12.5px;letter-spacing:.02em}.menu .tema,.menu .abre{padding:0 8px}.menu .tema i{width:18px;height:18px}}
 
-/* ---------- entrada de la portada: las fotos llegan disparadas desde el fondo, estalla y aparece NEO ---------- */
+/* ---------- entrada de la portada: mosaico de fotos de muchos tamaños que llegan disparadas, estalla, NEO CONTIGO, y se recogen en la banda de arriba ---------- */
 #intro{display:none}
 html.intro{overflow:hidden}
-html.intro #intro,#intro.fuera{display:block;position:fixed;inset:0;z-index:999;background:#0A0A0A;overflow:hidden;transition:transform .55s cubic-bezier(.7,0,.2,1);cursor:pointer}
-#intro.fuera{transform:translateY(-101%)}
-#intro .in-col{position:absolute;inset:0;animation:in-deriva 4.6s linear both}
-@keyframes in-deriva{from{transform:scale(1)}to{transform:scale(1.09)}}
-#intro i{position:absolute;display:block;background-repeat:no-repeat;opacity:0;will-change:transform,opacity;box-shadow:0 0 0 1px #0A0A0A}
+html.intro #intro,#intro.fuera{display:block;position:fixed;inset:0;z-index:999;background:#0A0A0A;overflow:hidden;cursor:pointer}
+#intro.fondo{background:transparent;transition:background .45s}
+#intro.fuera{opacity:0;transition:opacity .45s}
+#intro .in-col{position:absolute;inset:0;animation:in-deriva 6.5s linear both}
+@keyframes in-deriva{from{transform:scale(1)}to{transform:scale(1.07)}}
+#intro.fondo .in-col{animation:none}
+#intro i{position:absolute;display:block;background-repeat:no-repeat;opacity:0;will-change:transform,opacity;box-shadow:0 0 0 1.5px #0A0A0A}
 #intro i b{position:absolute;inset:0;background:#fff;opacity:0}
 #intro .in-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff 0,#fff 16%,rgba(31,59,255,.92) 42%,rgba(31,59,255,0) 78%);opacity:0;pointer-events:none}
-#intro .in-logo{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:scale(2.8);pointer-events:none}
-#intro .in-logo svg{width:min(92vw,860px);height:auto;filter:drop-shadow(0 0 34px rgba(0,0,0,.95)) drop-shadow(0 0 8px rgba(0,0,0,.8))}
+#intro .in-velo{position:absolute;inset:0;background:radial-gradient(ellipse 70% 42% at 50% 50%,rgba(10,10,10,.96) 0,rgba(10,10,10,.86) 38%,rgba(10,10,10,0) 100%);opacity:0;pointer-events:none;transition:opacity .9s}
+#intro .in-logo{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+#intro .in-logo svg{width:min(70vw,600px);height:auto;opacity:0;transform:scale(.94);-webkit-mask-image:linear-gradient(100deg,#000 0,#000 40%,transparent 60%);mask-image:linear-gradient(100deg,#000 0,#000 40%,transparent 60%);-webkit-mask-size:280% 100%;mask-size:280% 100%;-webkit-mask-position:100% 0;mask-position:100% 0}
 #intro .in-logo .n{fill:#fff}#intro .in-logo .c{fill:#3D58FF}#intro .in-logo [stroke]{stroke:#0A0A0A}
-#intro.neo .in-logo{opacity:1;transform:none;transition:opacity .16s,transform .5s cubic-bezier(.2,1.55,.4,1)}
-#intro.sube .in-logo{opacity:0;transform:translateY(-12vh) scale(.6);transition:opacity .4s,transform .45s cubic-bezier(.6,0,.3,1)}
+#intro.neo .in-velo{opacity:1}
+#intro.neo .in-logo svg{opacity:1;transform:none;-webkit-mask-position:0 0;mask-position:0 0;transition:opacity .5s,transform 1.6s cubic-bezier(.2,.7,.2,1),-webkit-mask-position 1.3s cubic-bezier(.4,0,.2,1),mask-position 1.3s cubic-bezier(.4,0,.2,1)}
+#intro.sube .in-velo{opacity:0;transition:opacity .35s}
+#intro.sube .in-logo svg{opacity:0;transform:translateY(-10vh) scale(.7);transition:opacity .35s,transform .45s cubic-bezier(.6,0,.3,1)}

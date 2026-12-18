@@ -563,15 +563,16 @@
   if (!el) return;
   if (!h.classList.contains('intro')) { el.parentNode.removeChild(el); return; }
   var N = +el.dataset.n, C = +el.dataset.c, R = +el.dataset.r, src = el.dataset.src;
-  var W = window.innerWidth, H = window.innerHeight, cols = W < 700 ? 4 : (W < 1200 ? 6 : 8);
-  var tw = W / cols, th = tw * .625, rows = Math.ceil(H / th) + 1, total = cols * rows, oy = (H - rows * th) / 2;
+  var TOP = el.dataset.top.split(',').map(Number), PEQ = el.dataset.peq.split(',').map(Number);
+  var W = window.innerWidth, H = window.innerHeight, cols = W < 700 ? 6 : (W < 1200 ? 9 : 12), GR = W < 700 ? 4 : 3;   // GR: lado de la foto más grande, en casillas
+  var u = W / cols, v = u * .625, rows = Math.ceil(H / v) + 1, oy = (H - rows * v) / 2;
   var caja = el.querySelector('.in-col'), tiles = [], fin = false, relojes = [];
   function luego(f, ms) { relojes.push(setTimeout(f, ms)); }
   function baraja(a) { for (var i = a.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[k]; a[k] = t; } return a; }
   function acaba() {
     if (fin) return; fin = true; relojes.forEach(clearTimeout);
     h.classList.remove('intro'); el.classList.add('fuera');
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 700);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 600);
   }
   el.addEventListener('click', acaba);
   var img = new Image(), lista = false;
@@ -579,50 +580,72 @@
   img.onload = function () { lista = true; arranca(); };
   img.onerror = acaba; img.src = src;
 
+  // mosaico: casillas iguales que se agrupan en fotos de 1, 2, 3 (y 4 en móvil) casillas de lado
+  function mosaico() {
+    var libre = [], piezas = [], r, c, s, a, b, cabe;
+    for (r = 0; r < rows; r++) { libre.push([]); for (c = 0; c < cols; c++) libre[r].push(true); }
+    for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) {
+      if (!libre[r][c]) continue;
+      var q = Math.random(); s = q < .2 ? GR : (q < .38 ? GR - 1 : (q < .64 ? 2 : 1));
+      for (; s > 1; s--) {
+        cabe = c + s <= cols && r + s <= rows;
+        for (a = 0; cabe && a < s; a++) for (b = 0; b < s; b++) if (!libre[r + a][c + b]) cabe = false;
+        if (cabe) break;
+      }
+      for (a = 0; a < s; a++) for (b = 0; b < s; b++) libre[r + a][c + b] = false;
+      piezas.push({ c: c, r: r, s: s });
+    }
+    return piezas;
+  }
   function arranca() {
-    var fotos = []; for (var q = 0; q < total; q++) fotos.push(q % N); baraja(fotos);
-    for (var k = 0; k < total; k++) {
-      var t = d.createElement('i'), n = fotos[k], x = (k % cols) * tw, y = Math.floor(k / cols) * th + oy;
-      t.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + (tw + .5) + 'px;height:' + (th + .5) + 'px;background-image:url(' + src + ');background-size:' + (C * 100) + '% ' + (R * 100) + '%;background-position:' +
+    var piezas = mosaico(), top = baraja(TOP.slice()), resto = [], todas = [], it = 0, ir = 0, ia = 0, n;
+    for (n = 0; n < N; n++) { todas.push(n); if (TOP.indexOf(n) < 0 && PEQ.indexOf(n) < 0) resto.push(n); }
+    baraja(resto); baraja(todas);
+    piezas.forEach(function (p, k) {
+      // las grandes, solo de las más vistosas; las medianas, de cualquiera menos arreglos; las pequeñas, de todas
+      var n = p.s >= 3 ? top[it++ % top.length] : (p.s === 2 ? (ir % 3 === 0 ? top[it++ % top.length] : resto[ir % resto.length]) : todas[ia++ % todas.length]);
+      if (p.s === 2) ir++;
+      var t = d.createElement('i'), w = p.s * u, hh = p.s * v, x = p.c * u, y = p.r * v + oy;
+      t.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + (w + .5) + 'px;height:' + (hh + .5) + 'px;background-image:url(' + src + ');background-size:' + (C * 100) + '% ' + (R * 100) + '%;background-position:' +
         ((n % C) / (C - 1) * 100) + '% ' + (R > 1 ? Math.floor(n / C) / (R - 1) * 100 : 0) + '%';
       var luz = d.createElement('b'); t.appendChild(luz); caja.appendChild(t);
-      tiles.push({ el: t, luz: luz, x: x + tw / 2, y: y + th / 2, k: k });
-    }
+      tiles.push({ el: t, luz: luz, x: x + w / 2, y: y + hh / 2, w: w, k: k });
+    });
     // el bombardeo: cada foto sale del centro del fondo y se clava en su sitio
-    var T = 1650, orden = baraja(tiles.slice()), paso = T / total;
+    var total = tiles.length, T = 1750, orden = baraja(tiles.slice()), paso = T / total;
     orden.forEach(function (o, q) {
       var dx = W / 2 - o.x + (Math.random() - .5) * 40, dy = H / 2 - o.y + (Math.random() - .5) * 40, r = q * paso;
       o.el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.02)', opacity: 0 }, { opacity: 1, offset: .2 },
-        { transform: 'translate(0,0) scale(1.22)', opacity: 1, offset: .78 }, { transform: 'translate(0,0) scale(1)', opacity: 1 }],
-        { duration: 420, delay: r, easing: 'cubic-bezier(.12,.85,.3,1)', fill: 'both' });
+        { transform: 'translate(0,0) scale(1.16)', opacity: 1, offset: .78 }, { transform: 'translate(0,0) scale(1)', opacity: 1 }],
+        { duration: 430, delay: r, easing: 'cubic-bezier(.12,.85,.3,1)', fill: 'both' });
       o.luz.animate([{ opacity: .95 }, { opacity: 0 }], { duration: 360, delay: r + 230, fill: 'backwards' });
     });
-    // luces: destellos sueltos, como bombillas
-    for (var z = 0; z < Math.round(total * .7); z++) {
+    for (var z = 0; z < Math.round(total * .7); z++) {          // luces sueltas, como bombillas
       var o2 = tiles[Math.floor(Math.random() * total)];
-      o2.luz.animate([{ opacity: 0 }, { opacity: .8, offset: .3 }, { opacity: 0 }], { duration: 260, delay: 700 + Math.random() * (T - 150) });
+      o2.luz.animate([{ opacity: 0 }, { opacity: .75, offset: .3 }, { opacity: 0 }], { duration: 260, delay: 700 + Math.random() * (T - 100) });
     }
-    luego(estalla, T + 520);
+    luego(estalla, T + 560);
   }
   function estalla() {
     el.querySelector('.in-flash').animate([{ opacity: 0, transform: 'scale(.2)' }, { opacity: 1, transform: 'scale(1.6)', offset: .3 }, { opacity: 0, transform: 'scale(2.4)' }], { duration: 560, easing: 'ease-out' });
     tiles.forEach(function (o) {
-      var f = .22 + Math.random() * .34, g = Math.random() * 30 - 15;
+      var f = .1 + Math.random() * .2, g = Math.random() * 16 - 8;
       o.el.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 },
-        { transform: 'translate(' + (o.x - W / 2) * f + 'px,' + (o.y - H / 2) * f + 'px) scale(.74) rotate(' + g + 'deg)', opacity: .5 }],
-        { duration: 520, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'forwards' });
+        { transform: 'translate(' + (o.x - W / 2) * f + 'px,' + (o.y - H / 2) * f + 'px) scale(.86) rotate(' + g + 'deg)', opacity: .62 }],
+        { duration: 560, easing: 'cubic-bezier(.1,.8,.2,1)', fill: 'forwards' });
     });
-    el.classList.add('neo');
-    luego(ordena, 1150);
+    luego(function () { el.classList.add('neo'); }, 180);
+    luego(recoge, 2650);
   }
-  function ordena() {
-    // todas las fotos se recogen arriba, en una rejilla apretada, y el telón sube
-    var c2 = cols * 2, w2 = W / c2, h2 = w2 * .625;
+  function recoge() {
+    // todas las fotos se recogen en la banda de arriba de la página (donde está el NEO grande) y el telón se desvanece
+    var banda = d.querySelector('header.portada'), bh = banda ? Math.max(60, Math.min(banda.getBoundingClientRect().height, H * .5)) : H * .2;
+    var filas = bh > 130 ? 3 : 2, h2 = bh / filas, w2 = h2 * 1.6, c2 = Math.ceil(W / w2);
     tiles.forEach(function (o) {
-      var tx = (o.k % c2 + .5) * w2 - o.x, ty = (Math.floor(o.k / c2) + .5) * h2 - o.y;
-      o.el.animate([{ transform: 'translate(' + tx + 'px,' + ty + 'px) scale(.5)', opacity: 1 }], { duration: 460, delay: Math.random() * 90, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' });
+      var tx = (o.k % c2 + .5) * w2 - o.x, ty = (Math.floor(o.k / c2) % filas + .5) * h2 - o.y;
+      o.el.animate([{ transform: 'translate(' + tx + 'px,' + ty + 'px) scale(' + (w2 / o.w) + ')', opacity: 1 }], { duration: 520, delay: Math.random() * 110, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' });
     });
-    el.classList.add('sube');
-    luego(acaba, 600);
+    el.classList.add('sube'); el.classList.add('fondo');
+    luego(acaba, 700);
   }
 })();
