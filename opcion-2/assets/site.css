@@ -137,7 +137,7 @@ h1,h2,h3,p{margin:0}
 .pase .rotulo:empty{display:none}
 .pase .puntos .tira{display:flex;justify-content:center}
 .pase .puntos button{width:40px;height:44px;flex:none;border:0;background:transparent;padding:0;cursor:pointer;display:grid;place-items:center}
-.pase .puntos button:before{content:"";width:18px;height:18px;border-radius:50%;background:#DFD4C4;box-shadow:0 0 0 2px rgba(255,255,255,.85);transform:scale(calc(1 - var(--k)*.13));opacity:calc(1 - var(--k)*.18)}
+.pase .puntos button:before{content:"";width:18px;height:18px;border-radius:50%;background:rgba(20,16,12,.5);box-shadow:0 0 0 2px rgba(255,255,255,.85);transform:scale(calc(1 - var(--k)*.13));opacity:calc(1 - var(--k)*.18)}
 .pase .puntos button[aria-current=true]:before{background:var(--acc);transform:scale(1.25)}
 
 /* visor a pantalla completa */
@@ -483,7 +483,7 @@ form .aviso a{color:var(--acc);font-weight:600}
 .bolas{display:flex;justify-content:center;gap:4px;margin-top:22px}
 .bolas:empty{display:none}
 .bolas button{width:30px;height:30px;border:0;background:transparent;padding:0;cursor:pointer;display:grid;place-items:center}
-.bolas button:before{content:"";width:13px;height:13px;border-radius:50%;background:#DFD4C4}
+.bolas button:before{content:"";width:13px;height:13px;border-radius:50%;background:color-mix(in srgb,var(--ink) 26%,transparent)}
 .bolas button[aria-current=true]:before{background:var(--acc);transform:scale(1.25)}
 .oficial{text-align:center}.oficial .sil{border-radius:50%}
 .oficial b{display:block;margin-top:10px;font-size:17px}
@@ -603,6 +603,29 @@ html.in-fin header.portada .collage{opacity:1}
 .donde.on{transform:none;opacity:1}
 .donde i{font-style:normal;color:var(--acc)}
 
+/* ---------- campos del formulario: al escribir, sombreado suave en vez de marco ---------- */
+form label input:focus,form label input:focus-visible,form label textarea:focus,form label textarea:focus-visible{outline:0}
+form label{transition:border-color .25s,background .25s,padding .25s}
+form label:focus-within{background:color-mix(in srgb,var(--acc) 9%,transparent);box-shadow:none;padding-inline:10px}
+/* ---------- «Contigo» en el menú desplegado: el logo NEO CONTIGO ---------- */
+.menu a.nc svg{display:none}
+@media (max-width:860px){
+  .menu.abierto a.nc span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .menu.abierto a.nc svg{display:block;height:30px;width:auto;margin:4px 0}
+  .menu.abierto a.nc .n{fill:var(--ink)}.menu.abierto a.nc .c{fill:var(--acc)}
+  .menu.abierto a.nc [stroke]{stroke:var(--paper)}
+  .menu.abierto a.nc:hover .n,.menu.abierto a.nc[aria-current=page] .n{fill:var(--paper)}
+  .menu.abierto a.nc:hover [stroke],.menu.abierto a.nc[aria-current=page] [stroke]{stroke:var(--ink)}
+}
+/* ---------- aire entre bloques, más justo en móvil ---------- */
+@media (max-width:860px){
+  .seccion{padding-top:48px}
+  .dos{padding-block:52px}
+  .proyecto{margin-bottom:38px}
+  .proyecto:last-of-type{margin-bottom:6px}
+  .titular{padding-bottom:30px}
+}
+
 /* ===== OPCIÓN 2 · beige y taupe hacia tierras: fondo beige, letra café, acento tabaco; sin rojo, sin naranja chillón y sin negro ===== */
 /* 18/12: se probó fondo tabaco con acento beige y Gustavo lo descartó (se veía rojo). NO repetir. */
 .banda-neo{background:#4A3B30}
@@ -612,10 +635,10 @@ html.in-fin header.portada .collage{opacity:1}
 body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .13 0 0 0 0 .1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='.09'/%3E%3C/svg%3E")}
 .menu{background:color-mix(in srgb,#EDE6DA 96%,transparent)}
 .donde{background:color-mix(in srgb,#EDE6DA 96%,transparent)}
-/* TODOS los corazones (menú, título de Contigo y entrada): naranja oscuro tirando a ocre, #C4701C */
-.menu .marca .cora,.titulo-contigo .cora,.menu a.marca.con:hover .cora,.menu a.marca.con[aria-current=page] .cora,.menu .largo>path:last-child,.cora{fill:#C4701C}
+/* TODOS los corazones (menú, título de Contigo y entrada): naranja oscuro tirando a ocre, #B4511B */
+.menu .marca .cora,.titulo-contigo .cora,.menu a.marca.con:hover .cora,.menu a.marca.con[aria-current=page] .cora,.menu .largo>path:last-child,.menu a.nc svg>path:last-child,.cora{fill:#B4511B}
 /* entrada: NEO en beige, CONTIGO en tabaco claro y el corazón como todos, sobre el velo café */
-#intro .in-logo .n{fill:#EDE6DA}#intro .in-logo .c{fill:#B08D6C}#intro .in-logo svg>path:last-child{fill:#C4701C}
+#intro .in-logo .n{fill:#EDE6DA}#intro .in-logo .c{fill:#B08D6C}#intro .in-logo svg>path:last-child{fill:#B4511B}
 /* llamadas a la acción («Quiero empezar», «Presupuesto», enviar): ocre amarillo con letra café */
 .btn:not(.line),.menu a.cta,.barra-movil a:last-child,.barra-movil.clara a:last-child,html[data-tema=oscuro] .btn:not(.line):not(.blanco){background:#C8892B;color:#2B211B}
 .btn:not(.line):hover,.menu a.cta:hover{background:#2B211B;color:#EDE6DA}

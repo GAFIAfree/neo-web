@@ -685,6 +685,7 @@
   function mira() {
     var m = menu.getBoundingClientRect(), on = h1.getBoundingClientRect().bottom < m.bottom + 4 && !menu.classList.contains('abierto');
     el.style.top = Math.max(0, m.bottom - 1) + 'px';
+    var c = menu.querySelector('.marca svg'); if (c) { var cx = c.getBoundingClientRect().left; if (cx > 0) el.style.paddingLeft = cx + 'px'; }
     if (on !== visto) { el.classList.toggle('on', on); visto = on; }
   }
   window.addEventListener('scroll', mira, { passive: true }); window.addEventListener('resize', mira);

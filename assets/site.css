@@ -137,7 +137,7 @@ h1,h2,h3,p{margin:0}
 .pase .rotulo:empty{display:none}
 .pase .puntos .tira{display:flex;justify-content:center}
 .pase .puntos button{width:40px;height:44px;flex:none;border:0;background:transparent;padding:0;cursor:pointer;display:grid;place-items:center}
-.pase .puntos button:before{content:"";width:18px;height:18px;border-radius:50%;background:#D5D5D5;box-shadow:0 0 0 2px rgba(255,255,255,.85);transform:scale(calc(1 - var(--k)*.13));opacity:calc(1 - var(--k)*.18)}
+.pase .puntos button:before{content:"";width:18px;height:18px;border-radius:50%;background:rgba(20,16,12,.5);box-shadow:0 0 0 2px rgba(255,255,255,.85);transform:scale(calc(1 - var(--k)*.13));opacity:calc(1 - var(--k)*.18)}
 .pase .puntos button[aria-current=true]:before{background:var(--acc);transform:scale(1.25)}
 
 /* visor a pantalla completa */
@@ -483,7 +483,7 @@ form .aviso a{color:var(--acc);font-weight:600}
 .bolas{display:flex;justify-content:center;gap:4px;margin-top:22px}
 .bolas:empty{display:none}
 .bolas button{width:30px;height:30px;border:0;background:transparent;padding:0;cursor:pointer;display:grid;place-items:center}
-.bolas button:before{content:"";width:13px;height:13px;border-radius:50%;background:#D5D5D5}
+.bolas button:before{content:"";width:13px;height:13px;border-radius:50%;background:color-mix(in srgb,var(--ink) 26%,transparent)}
 .bolas button[aria-current=true]:before{background:var(--acc);transform:scale(1.25)}
 .oficial{text-align:center}.oficial .sil{border-radius:50%}
 .oficial b{display:block;margin-top:10px;font-size:17px}
@@ -602,3 +602,26 @@ html.in-fin header.portada .collage{opacity:1}
 .donde{position:fixed;left:0;right:0;top:50px;z-index:38;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--ink);padding:9px var(--pad) 10px;font-weight:800;font-size:clamp(20px,2.2vw,28px);letter-spacing:-.04em;line-height:1;color:var(--ink);transform:translateY(-105%);opacity:0;transition:transform .3s cubic-bezier(.2,.7,.2,1),opacity .2s;pointer-events:none}
 .donde.on{transform:none;opacity:1}
 .donde i{font-style:normal;color:var(--acc)}
+
+/* ---------- campos del formulario: al escribir, sombreado suave en vez de marco ---------- */
+form label input:focus,form label input:focus-visible,form label textarea:focus,form label textarea:focus-visible{outline:0}
+form label{transition:border-color .25s,background .25s,padding .25s}
+form label:focus-within{background:color-mix(in srgb,var(--acc) 9%,transparent);box-shadow:none;padding-inline:10px}
+/* ---------- «Contigo» en el menú desplegado: el logo NEO CONTIGO ---------- */
+.menu a.nc svg{display:none}
+@media (max-width:860px){
+  .menu.abierto a.nc span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .menu.abierto a.nc svg{display:block;height:30px;width:auto;margin:4px 0}
+  .menu.abierto a.nc .n{fill:var(--ink)}.menu.abierto a.nc .c{fill:var(--acc)}
+  .menu.abierto a.nc [stroke]{stroke:var(--paper)}
+  .menu.abierto a.nc:hover .n,.menu.abierto a.nc[aria-current=page] .n{fill:var(--paper)}
+  .menu.abierto a.nc:hover [stroke],.menu.abierto a.nc[aria-current=page] [stroke]{stroke:var(--ink)}
+}
+/* ---------- aire entre bloques, más justo en móvil ---------- */
+@media (max-width:860px){
+  .seccion{padding-top:48px}
+  .dos{padding-block:52px}
+  .proyecto{margin-bottom:38px}
+  .proyecto:last-of-type{margin-bottom:6px}
+  .titular{padding-bottom:30px}
+}
