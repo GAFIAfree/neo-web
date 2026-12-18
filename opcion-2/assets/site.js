@@ -8,44 +8,44 @@
   // qué pidió el cliente y qué hicimos, foto a foto (se lee en la foto ampliada)
   var DESC = {
     1: '<b>Carmen</b> <em>quería entrar y salir de la ducha sin miedo.</em> Lleva cuarenta años en esa casa y no pensaba irse. Fuera la bañera: ducha a ras de suelo y fontanería nueva.',
-    2: '<b>Lucía y Dani</b> <em>querían desayunar mirando por la ventana.</em> La abuela de Dani vivió toda la vida en el piso de enfrente. Cocina entera, con una barra justo ahí.',
-    3: '<b>Marta</b> <em>quería llegar a casa y notarlo.</em> Trabaja de noche y el salón es su rato de calma. Suelo de madera, un mueble de pared a pared y luz para cada rincón.',
+    2: '<em>Desayunar mirando por la ventana.</em> Eso pedían <b>Lucía y Dani</b>; la abuela de Dani vivió toda la vida en el piso de enfrente. Cocina entera, con una barra justo ahí.',
+    3: '<em>Llegar a casa y notarlo.</em> <b>Marta</b> trabaja de noche y el salón es su rato de calma. Suelo de madera, un mueble de pared a pared y luz para cada rincón.',
     4: '<b>Tenían jardín</b> <em>y un baño que le daba la espalda.</em> Querían bañarse viéndolo, y que los nietos cupieran en la bañera. Abrimos un ventanal: bañera exenta y ducha de obra.',
     5: '<b>Los vecinos</b> <em>votaron que el portal fuera accesible y que diera gusto llegar.</em> La primera en estrenar la rampa fue la vecina del segundo, con su carro de la compra.',
-    6: '<b>José y Elisa</b> <em>habían heredado la casa y quisieron empezar por lo que se ve desde la calle.</em> Era la de los veranos de su infancia. Fachada saneada, aislada y con ventanas nuevas.',
-    7: '<b>Antonio</b> <em>quería comer fuera todo el año.</em> Los domingos se juntan doce a la mesa. Restauramos la madera y el ladrillo, cambiamos el suelo y rehicimos la barbacoa.',
+    6: 'Era la casa de los veranos de su infancia. <b>José y Elisa</b> <em>la heredaron y quisieron empezar por lo que se ve desde la calle.</em> Fachada saneada, aislada y con ventanas nuevas.',
+    7: 'Los domingos se juntan doce a la mesa. <b>Antonio</b> <em>quería comer fuera todo el año.</em> Restauramos la madera y el ladrillo, cambiamos el suelo y rehicimos la barbacoa.',
     8: '<b>Los niños</b> <em>la pedían cada verano.</em> Pero no había presupuesto. Cuando compararon con el nuestro, sí lo hubo ;) Vaso y depuración nuevos, y suelo para estar alrededor.',
     9: '<b>Pablo</b> <em>quería vivir en el piso de su abuela.</em> Nos pidió salvar el suelo en espiga, y lo salvamos. Pared panelada en madera y luz nueva. También le asesoramos con los muebles: de eso no entendía, nos dijo. Es escritor.',
     10: 'El baño funcionaba, pero no decía nada. <b>Paqui</b> <em>quería carácter.</em> Eligió el azul ella, a la primera. Ducha, suelo de madera y un hueco para las toallas.',
     11: '<b>La chimenea</b> <em>no se tocaba: era lo único que les gustaba.</em> Todo lo demás, fuera. La revestimos en piedra clara y abrimos el salón. Ya la encienden en octubre.',
     12: '<b>La comunidad</b> <em>solo quería arreglar la escalera, y solo hicimos eso.</em> Peldaños, zócalo y pasamanos de madera. Sin derramas de susto.',
-    13: '<b>Rosa</b> <em>no quería obra, ni polvo, ni quedarse sin cocina.</em> Cocina a diario para sus nietos. Dejamos azulejo y suelo; cambiamos muebles, encimera y grifo.',
+    13: '<em>Ni obra, ni polvo, ni quedarse sin cocina.</em> <b>Rosa</b> cocina a diario para sus nietos. Dejamos azulejo y suelo; cambiamos muebles, encimera y grifo.',
     14: '<b>Nuria</b> <em>quería estrenar habitación sin cambiar de muebles.</em> La cama era la de sus padres. En un fin de semana: paredes reparadas, pintura y papel en el cabecero.',
-    15: '<b>Javi y Ana</b> <em>se atrevieron con una pared azul.</em> Dudaron hasta el último día; ahora es su rincón favorito. Suelo, pintura y nuestro consejo para elegir los muebles.',
-    16: '<b>Inés</b> <em>desayunaba de pie, a oscuras y con la bombona a la vista.</em> Quería luz y una barra para sus dos hijos antes del cole. Abrimos el paso al comedor: barra de madera, muebles nuevos y placa.',
-    17: '<b>Ramón</b> <em>usaba el porche de trastero.</em> Quería cenar fuera con los amigos sin sacar nada de dentro. Estructura nueva, tarima, cocina de exterior y un jardín que ya da gusto pisar.',
-    18: '<b>Elena y Rubén</b> <em>tenían un salón que miraba hacia dentro.</em> Querían ver a los niños en el jardín desde la cocina. Tiramos el tabique, suelo continuo y un mueble a medida.',
-    19: '<b>Teresa</b> <em>heredó una casa con una altura preciosa que nadie miraba.</em> Era la de sus abuelos, en el pueblo. Dejamos las vigas y la piedra; escalera nueva, ventanales y la chimenea en negro.',
-    20: '<b>Alberto</b> <em>tenía un baño enorme, oscuro y de otra época.</em> Quería un sitio para quedarse, no para pasar. Conservamos el mármol y el techo; lo demás es nuevo: pileta, ducha y luz.',
+    15: 'Dudaron hasta el último día. <b>Javi y Ana</b> <em>se atrevieron con una pared azul</em> y ahora es su rincón favorito. Suelo, pintura y nuestro consejo para elegir los muebles.',
+    16: '<em>De pie, a oscuras y con la bombona a la vista:</em> así desayunaba <b>Inés</b>. Quería luz y una barra para sus dos hijos antes del cole. Abrimos el paso al comedor: barra de madera, muebles nuevos y placa.',
+    17: 'El porche era el trastero de la casa. <b>Ramón</b> <em>quería cenar fuera con los amigos sin sacar nada de dentro.</em> Estructura nueva, tarima, cocina de exterior y un jardín que ya da gusto pisar.',
+    18: '<em>Ver a los niños en el jardín desde la cocina.</em> Con eso llegaron <b>Elena y Rubén</b>, y con un salón que miraba hacia dentro. Tiramos el tabique, suelo continuo y un mueble a medida.',
+    19: 'Una altura preciosa que nadie miraba. Era la casa de los abuelos de <b>Teresa</b>, en el pueblo, <em>y la quería tal cual, pero viva.</em> Dejamos las vigas y la piedra; escalera nueva, ventanales y la chimenea en negro.',
+    20: 'Enorme, oscuro y de otra época. <b>Alberto</b> <em>quería un baño para quedarse, no para pasar.</em> Conservamos el mármol y el techo; lo demás es nuevo: pileta, ducha y luz.',
     21: '<b>Irene</b> <em>decía que su piso era correcto, pero sin alma.</em> Le gusta cocinar con gente alrededor. Abrimos la cocina con barra, madera y una pared entera para sus cuadros.',
-    22: '<b>Miguel y Laura</b> <em>cocinaban en un pasillo con puertas, lejos de todo.</em> Querían cocinar viendo el salón y a los invitados. Fuera puertas y tabique: isla, madera oscura y un solo suelo hasta la terraza.',
-    23: '<b>Pilar</b> <em>tenía una gotera que volvía cada invierno, justo encima de la cama.</em> Encontramos por dónde entraba el agua, saneamos el yeso y pintamos. Un día, y el dormitorio como si nada.',
-    24: '<b>A Fernando</b> <em>se le caían los azulejos del baño y le había quedado un hueco en la pared.</em> Saneamos el paño, alicatamos y cambiamos el mueble. Sin tocar el resto.',
+    22: '<em>Cocinar viendo el salón y a los invitados.</em> <b>Miguel y Laura</b> lo hacían en un pasillo con puertas, lejos de todo. Fuera puertas y tabique: isla, madera oscura y un solo suelo hasta la terraza.',
+    23: 'Volvía cada invierno, justo encima de la cama. <b>Pilar</b> <em>ya no se fiaba de su techo.</em> Encontramos por dónde entraba el agua, saneamos el yeso y pintamos. Un día, y el dormitorio como si nada.',
+    24: 'Los azulejos se caían y había quedado un hueco en la pared. <b>Fernando</b> <em>solo quería arreglar eso, y solo hicimos eso.</em> Saneamos el paño, alicatamos y cambiamos el mueble.',
     25: '<em>74 m² de los de antes: papel pintado, pasillo y cocina cerrada.</em> Reforma integral con proyecto propio: gran cocina con comedor, dos dormitorios y dos baños.',
     26: '<em>118 m² en una séptima planta, compartimentados y a oscuras.</em> Reforma integral con proyecto propio: salón, comedor y cocina en un solo espacio, tres dormitorios y dos baños.',
     27: '<em>57 m² en un quinto de la calle Toledo, junto a la Plaza Mayor, con goteras y la madera tapada.</em> Reforma integral con proyecto propio: vigas y ladrillo a la vista, y un dormitorio que se esconde tras una cortina.',
-    28: '<b>Manolo</b> <em>tiene 82 años y la bañera ya era un peligro.</em> Su hija nos llamó un lunes. Plato de ducha a ras, mampara y un asidero. Mismos azulejos, dos días de obra.',
-    29: '<b>Cristina</b> <em>tropezaba cada mañana con el parqué levantado del pasillo.</em> Tarima nueva, rodapié blanco y una mano de pintura. Las puertas, las mismas.',
-    30: '<b>Julia</b> <em>ya no dormía tranquila: la puerta estaba descolgada y la cerradura no cerraba.</em> Puerta de seguridad nueva y la tapa del contador en su sitio. Una mañana.',
+    28: 'Nos llamó su hija un lunes. <b>Manolo</b> <em>tiene 82 años y la bañera ya era un peligro.</em> Plato de ducha a ras, mampara y un asidero. Mismos azulejos, dos días de obra.',
+    29: '<em>Un tropezón cada mañana.</em> El parqué del pasillo de <b>Cristina</b> estaba levantado y las paredes, rozadas. Tarima nueva, rodapié blanco y una mano de pintura. Las puertas, las mismas.',
+    30: 'La puerta estaba descolgada y la cerradura no cerraba. <b>Julia</b> <em>ya no dormía tranquila.</em> Puerta de seguridad nueva y la tapa del contador en su sitio. Una mañana.',
     31: '<b>Hugo y Bea</b> <em>tenían un chalet cómodo, simplón… como todos.</em> Él colecciona libros; ella quería espacio y carácter. Abrimos la doble altura: altillo con biblioteca, escalera de hierro y madera, hormigón visto y cocina negra al fondo.',
-    32: '<b>Mercedes</b> <em>tenía unas vigas preciosas escondidas bajo tanto estampado.</em> No quería otra casa, solo ver mejor la suya. Paredes claras, tarima, chimenea nueva en negro y cortinas ligeras.',
-    33: '<b>Raúl y Noelia</b> <em>compraron una parcela con una encina en medio y no quisieron cortarla.</em> Hicimos la casa alrededor del árbol: dos plantas, madera y blanco, y el jardín ya plantado.',
-    34: '<b>Amparo</b> <em>pasaba frío: la ventana no cerraba, la persiana estaba rota y entraba agua.</em> Ventana nueva que cierra y aísla, y la pared saneada y pintada. Un día.',
-    35: '<b>Luis</b> <em>no salía a su terraza: baldosas sueltas y un charco cada vez que llovía.</em> Impermeabilizamos, dimos pendiente y pusimos suelo nuevo. Ya desayuna fuera.'
+    32: '<em>Debajo de tanto estampado había unas vigas preciosas.</em> <b>Mercedes</b> no quería otra casa, solo ver mejor la suya. Paredes claras, tarima, chimenea nueva en negro y cortinas ligeras.',
+    33: 'Una parcela con una encina en medio. <b>Raúl y Noelia</b> <em>la compraron y no quisieron cortarla.</em> Hicimos la casa alrededor del árbol: dos plantas, madera y blanco, y el jardín ya plantado.',
+    34: 'La ventana no cerraba, la persiana estaba rota y entraba agua. <b>Amparo</b> <em>pasaba frío en su propia habitación.</em> Ventana nueva que cierra y aísla, y la pared saneada y pintada. Un día.',
+    35: 'Baldosas sueltas y un charco cada vez que llovía. <b>Luis</b> <em>había dejado de salir a su terraza.</em> Impermeabilizamos, dimos pendiente y pusimos suelo nuevo. Ya desayuna fuera.'
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
-  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797602955';
+  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797603304';
   var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- aparición al bajar
