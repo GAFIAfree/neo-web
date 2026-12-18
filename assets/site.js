@@ -295,16 +295,22 @@
     // el dedo mueve la diagonal en el antes y después; en las fotos sueltas de un proyecto, pasa de foto
     var baja = false;
     function lleva(e) { var r = vduo.getBoundingClientRect(); pon(vduo, (e.clientX - r.left) / r.width * 136 - 18); }
-    var x0 = null, y0 = 0;
+    var x0 = null, y0 = 0, d0 = null;
     vduo.addEventListener('pointerdown', function (e) {
       // en las fotos sueltas de un proyecto, el dedo pasa de foto
       if (vduo.classList.contains('sola')) { x0 = e.clientX; y0 = e.clientY; try { vduo.setPointerCapture(e.pointerId); } catch (x) {} return; }
-      baja = true; clearTimeout(vt); cancelAnimationFrame(vduo._raf);
+      baja = true; d0 = e.clientX; clearTimeout(vt); cancelAnimationFrame(vduo._raf);
       try { vduo.setPointerCapture(e.pointerId); } catch (x) {}
       lleva(e);
     });
     vduo.addEventListener('pointermove', function (e) { if (baja) lleva(e); });
     vduo.addEventListener('pointerup', function (e) {
+      // en el antes y después de un proyecto: si el dedo ya ha quitado casi todo el «antes» y sigue hacia la izquierda, pasa a la foto siguiente
+      if (baja && d0 !== null && PROY[vi] && !vduo.classList.contains('sola')) {
+        var rr = vduo.getBoundingClientRect();
+        if ((e.clientX - rr.left) / rr.width < .2 && e.clientX - d0 < -30) { baja = false; d0 = null; foto(1, 1); return; }
+      }
+      d0 = null;
       baja = false;
       if (x0 === null) return;
       var dx = e.clientX - x0, dy = e.clientY - y0, P = PROY[vi]; x0 = null;
