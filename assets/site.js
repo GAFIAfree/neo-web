@@ -2,9 +2,9 @@
 (function () {
   // EN_PRUEBAS = true: ni el formulario ni WhatsApp envían nada (versión provisional).
   var EN_PRUEBAS = true;
-  var NPARES = 35;
+  var NPARES = 37;
   // mismos nombres que NOMBRES en build.py
-  var NOMBRES = { 1: 'Reforma de baño', 2: 'Reforma de cocina', 3: 'Salón comedor', 4: 'Baño con bañera exenta', 5: 'Portal de comunidad', 6: 'Fachada de adosado', 7: 'Porche y exterior', 8: 'Jardín con piscina', 9: 'Salón en madera', 10: 'Baño con ducha azul', 11: 'Salón con chimenea', 12: 'Escalera de comunidad', 13: 'Solo los muebles de la cocina', 14: 'Habitación: pintura y papel', 15: 'Salón con pared azul', 16: 'Cocina abierta al comedor', 17: 'Porche con cocina de exterior', 18: 'Salón abierto al jardín', 19: 'Salón de doble altura', 20: 'Baño convertido en spa', 21: 'Salón con cocina y color', 22: 'Cocina con isla', 23: 'Gotera en el techo', 24: 'Azulejos del baño', 25: 'Imperial 295', 26: 'Ibiza 72', 27: 'Plaza Mayor', 28: 'Bañera por ducha', 29: 'Suelo del pasillo', 30: 'Puerta de entrada', 31: 'Chalet convertido en loft', 32: 'Salón con vigas de madera', 33: 'Casa nueva en la parcela', 34: 'Ventana de la habitación', 35: 'Suelo de la terraza' };
+  var NOMBRES = { 1: 'Reforma de baño', 2: 'Reforma de cocina', 3: 'Salón comedor', 4: 'Baño con bañera exenta', 5: 'Portal de comunidad', 6: 'Fachada de adosado', 7: 'Porche y exterior', 8: 'Jardín con piscina', 9: 'Salón en madera', 10: 'Baño con ducha azul', 11: 'Salón con chimenea', 12: 'Escalera de comunidad', 13: 'Solo los muebles de la cocina', 14: 'Habitación: pintura y papel', 15: 'Salón con pared azul', 16: 'Cocina abierta al comedor', 17: 'Porche con cocina de exterior', 18: 'Salón abierto al jardín', 19: 'Salón de doble altura', 20: 'Baño convertido en spa', 21: 'Salón con cocina y color', 22: 'Cocina con isla', 23: 'Gotera en el techo', 24: 'Azulejos del baño', 25: 'Imperial 295', 26: 'Ibiza 72', 27: 'Plaza Mayor', 28: 'Bañera por ducha', 29: 'Suelo del pasillo', 30: 'Puerta de entrada', 31: 'Chalet convertido en loft', 32: 'Salón con vigas de madera', 33: 'Casa nueva en la parcela', 34: 'Ventana de la habitación', 35: 'Suelo de la terraza', 36: 'Dormitorio principal', 37: 'Habitación de Nico' };
   // qué pidió el cliente y qué hicimos, foto a foto (se lee en la foto ampliada)
   var DESC = {
     1: '<b>Carmen</b> <em>quería entrar y salir de la ducha sin miedo.</em> Lleva cuarenta años en esa casa y no pensaba irse. Fuera la bañera: ducha a ras de suelo y fontanería nueva.',
@@ -41,7 +41,9 @@
     32: '<em>Debajo de tanto estampado había unas vigas preciosas.</em> <b>Mercedes</b> no quería otra casa, solo ver mejor la suya. Paredes claras, tarima, chimenea nueva en negro y cortinas ligeras.',
     33: 'Una parcela con una encina en medio. <b>Raúl y Noelia</b> <em>la compraron y no quisieron cortarla.</em> Hicimos la casa alrededor del árbol: dos plantas, madera y blanco, y el jardín ya plantado.',
     34: 'La ventana no cerraba, la persiana estaba rota y entraba agua. <b>Amparo</b> <em>pasaba frío en su propia habitación.</em> Ventana nueva que cierra y aísla, y la pared saneada y pintada. Un día.',
-    35: 'Baldosas sueltas y un charco cada vez que llovía. <b>Luis</b> <em>había dejado de salir a su terraza.</em> Impermeabilizamos, dimos pendiente y pusimos suelo nuevo. Ya desayuna fuera.'
+    35: 'Baldosas sueltas y un charco cada vez que llovía. <b>Luis</b> <em>había dejado de salir a su terraza.</em> Impermeabilizamos, dimos pendiente y pusimos suelo nuevo. Ya desayuna fuera.',
+    36: 'Treinta años con el mismo papel pintado. <b>Charo y Emilio</b> <em>querían un dormitorio para descansar de verdad.</em> Armario de suelo a techo, cabecero a medida, tarima y un verde suave.',
+    37: '<em>Sitio para estudiar, para jugar y para guardarlo todo.</em> <b>Nico</b> tiene doce años y la habitación se le había quedado pequeña. Cama con cajones, mesa bajo la ventana y armario hasta el techo.'
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
