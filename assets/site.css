@@ -746,3 +746,7 @@ p,li,figcaption,h2,h3{text-wrap:pretty}
   .titular h1{line-height:1.2;padding:18px 0 84px}
   .titular .arranca{margin-top:6px}
 }
+
+/* ---------- tras una banda inclinada: el rótulo que quedaba tapado por la cuña ya no deja su raya suelta ---------- */
+div:has(> .banda) + section > .cab:first-child{border-bottom:0;visibility:hidden;height:clamp(24px,2.4vw,36px);padding:0;margin:0;overflow:hidden}
+div:has(> .banda) + section > .incluye{border-top:0}
