@@ -736,7 +736,5 @@ p,li,figcaption,h2,h3{text-wrap:pretty}
 .visor .nav button:hover b{border-color:var(--acc)}
 .visor .nav{gap:26px}
 
-/* ---------- entrada: tras el logo no hay mancha; las fotos de esa zona se desenfocan y se funden con el color del fondo ---------- */
-#intro .in-velo{background:radial-gradient(ellipse 78% 40% at 50% 50%,color-mix(in srgb,var(--intro-f,#0A0A0A) 74%,transparent) 0,color-mix(in srgb,var(--intro-f,#0A0A0A) 60%,transparent) 42%,transparent 100%);
-  -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
-  -webkit-mask-image:radial-gradient(ellipse 82% 44% at 50% 50%,#000 0,#000 40%,transparent 100%);mask-image:radial-gradient(ellipse 82% 44% at 50% 50%,#000 0,#000 40%,transparent 100%)}
+/* ---------- entrada: tras el logo, las fotos se apagan en degradado hacia el color del fondo (sin desenfoque y sin mancha): solo alrededor del letrero ---------- */
+#intro .in-velo{background:radial-gradient(ellipse 74% 30% at 50% 50%,color-mix(in srgb,var(--intro-f,#0A0A0A) 92%,transparent) 0,color-mix(in srgb,var(--intro-f,#0A0A0A) 82%,transparent) 30%,color-mix(in srgb,var(--intro-f,#0A0A0A) 45%,transparent) 62%,transparent 100%)}

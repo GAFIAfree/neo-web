@@ -45,7 +45,7 @@
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
-  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797610122';
+  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797611938';
   var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- aparición al bajar
