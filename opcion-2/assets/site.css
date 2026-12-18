@@ -679,6 +679,8 @@ p,li,figcaption,h2,h3{text-wrap:pretty}
 /* 18/12: se probó fondo tabaco con acento beige y Gustavo lo descartó (se veía rojo). NO repetir. */
 .banda-neo{background:#4A3B30}
 ::selection{background:#8C6444;color:#EDE6DA}
+/* el canto de la O que gira en la portada, en el naranja del corazón */
+.moneda .dona i{background:#B4511B}
 /* «Es un ejemplo, no tu presupuesto» y demás avisos: en el naranja del corazón */
 :root{--rojo:#B4511B}
 /* fondo general un punto más oscuro y grisáceo que la franja del menú (que se queda en el beige claro), con un grano fino */
