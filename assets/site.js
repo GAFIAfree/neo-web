@@ -563,7 +563,7 @@
 (function () {
   var d = document, h = d.documentElement, el = d.getElementById('intro');
   if (!el) return;
-  if (!h.classList.contains('intro')) { el.parentNode.removeChild(el); return; }
+  if (!h.classList.contains('intro')) { el.parentNode.removeChild(el); h.classList.remove('in-pausa'); return; }
   var N = +el.dataset.n, C = +el.dataset.c, R = +el.dataset.r, src = el.dataset.src;
   var TOP = el.dataset.top.split(',').map(Number), PEQ = el.dataset.peq.split(',').map(Number);
   var W = window.innerWidth, H = window.innerHeight, cols = W < 700 ? 6 : (W < 1200 ? 9 : 12), GR = W < 700 ? 4 : 3;   // GR: lado de la foto más grande, en casillas
@@ -574,8 +574,9 @@
   function baraja(a) { for (var i = a.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[k]; a[k] = t; } return a; }
   function acaba() {
     if (fin) return; fin = true; relojes.forEach(clearTimeout);
-    h.classList.remove('intro'); el.classList.add('fuera');
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1200);
+    h.classList.remove('intro'); h.classList.add('in-llega'); h.classList.add('in-fin'); el.classList.add('fuera');
+    // al irse el telón del todo, la banda echa a andar y la O empieza a girar
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); h.classList.remove('in-pausa'); h.classList.remove('in-llega'); h.classList.remove('in-fin'); }, 1000);
   }
   el.addEventListener('click', acaba);
   var img = new Image(), lista = false;
@@ -655,7 +656,8 @@
       o.el.animate([{ transform: 'translate(' + (r.left + r.width / 2 - o.x) + 'px,' + (r.top + r.height / 2 - o.y) + 'px) scale(' + s + ')', clipPath: 'inset(' + iy + 'px ' + ix + 'px)', opacity: suyos ? 1 : 0 }],
         { duration: 1050, delay: Math.random() * 160, easing: 'cubic-bezier(.55,0,.15,1)', fill: 'forwards' });
     });
+    h.classList.add('in-llega');   // el NEO de la cabecera, quieto, aparece por encima de las fotos que van llegando
     el.classList.add('sube'); el.classList.add('fondo');
-    luego(acaba, 1300);
+    luego(acaba, 1350);
   }
 })();

@@ -579,3 +579,12 @@ html.intro #intro.fondo,#intro.fuera.fondo{background:transparent;transition:bac
 #intro.sube .in-velo{opacity:0;transition:opacity .35s}
 #intro.sube .in-logo svg{opacity:0;transform:translateY(-10vh) scale(.7);transition:opacity .35s,transform .45s cubic-bezier(.6,0,.3,1)}
 html[data-tema=oscuro] .portada{--ink:#0A0A0A;--paper:#fff;--acc:#1F3BFF}
+/* mientras dura la entrada, la cabecera espera quieta (ni la banda se mueve ni la O gira) y se pone POR ENCIMA del telón:
+   su banda real está oculta, así las fotos que llegan se ven por debajo del NEO; al final la banda real aparece en su lugar */
+html.in-pausa .portada,html.in-pausa .portada *,html.in-pausa .portada *:before,html.in-pausa .portada *:after{animation-play-state:paused!important}
+html.in-pausa header.portada{position:relative;z-index:1000;background:transparent;pointer-events:none}
+header.portada .collage{transition:opacity .9s ease-in-out}
+html.in-pausa header.portada .collage{opacity:0}
+html.in-pausa header.portada > :not(.collage){opacity:0}
+html.in-llega header.portada > :not(.collage){opacity:1;transition:opacity .7s ease-in-out .4s}
+html.in-fin header.portada .collage{opacity:1}
