@@ -367,8 +367,8 @@ form .fin{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:cente
 
 @media (max-width:860px){
   body{font-size:16px;padding-bottom:74px}
-  .menu{grid-template-columns:auto 1fr auto auto}
-  .menu.int{grid-template-columns:auto auto 1fr auto auto}
+  .menu{grid-template-columns:auto 1fr auto 1fr}
+  .menu.int{grid-template-columns:auto auto 1fr auto 1fr}
   .menu .marca svg{height:20.9px}.menu .marca.con{padding:11px 8px 11px 12px;border-right:0}
   .menu .tel{font-size:14.5px;padding:13px 8px;justify-content:center;border-left:1px solid var(--line)}
   .menu.int .tel{font-size:13px}
@@ -671,6 +671,6 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 /* «Área clientes»: en el color del corazón */
 .btn.cli,.btn.cli:not(.line){background:#B4511B;color:#EDE6DA}
 .btn.cli:hover{background:#2B211B;color:#EDE6DA}
-@media (max-width:860px){.menu{grid-template-columns:auto 1fr auto}.menu.int{grid-template-columns:auto auto 1fr auto}}
+@media (max-width:860px){.menu{grid-template-columns:auto 1fr 1fr}.menu.int{grid-template-columns:auto auto 1fr 1fr}}
 :root{color-scheme:only light}
 @media (prefers-color-scheme:dark){:root{color-scheme:only light;--neo-esquema:propio}html,body{background-color:#DCD1C1;color:#2B211B}}
