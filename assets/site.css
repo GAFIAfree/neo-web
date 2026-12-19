@@ -911,6 +911,18 @@ form label.falta input::placeholder{color:#D5281F}
 .btn.pres svg .cora{fill:var(--guia,currentColor)}
 .pide .pide-fila{margin-top:22px}
 
+/* tique escaneado: dónde está la foto */
+.emp-cc{display:flex;flex-direction:column;min-width:0}
+.emp-dr{font-size:11.5px;color:var(--mute)}.emp-dr.ok{color:var(--guia,var(--acc));font-weight:600}.emp-dr.no{color:#D5281F}
+
+/* presupuesto: miniaturas de las fotos y planos elegidos */
+.pide-n .minis{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.pide-n .mini{position:relative;width:78px;height:78px;border-radius:10px;overflow:hidden;background:var(--soft)}
+.pide-n .mini img{width:100%;height:100%;object-fit:cover;display:block}
+.pide-n .mini.pdf{display:grid;place-items:center;background:var(--ink);color:var(--paper);font-weight:700;font-size:13px}
+.pide-n .mini button{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(10,10,10,.8);color:#EDE6DA;font-size:13px;line-height:1;cursor:pointer;padding:0}
+.pide-n>span{display:block}
+
 /* ===== OPCIÓN 2 · beige y taupe hacia tierras: fondo beige, letra café, acento tabaco; sin rojo, sin naranja chillón y sin negro ===== */
 /* 18/12: se probó fondo tabaco con acento beige y Gustavo lo descartó (se veía rojo). NO repetir. */
 .banda-neo{background:#4A3B30}

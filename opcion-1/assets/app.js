@@ -38,10 +38,10 @@
   function fecha(f, largo) { var p = f.split('-'), x = new Date(+p[0], +p[1] - 1, +p[2]); return DIAS[x.getDay()] + ' ' + x.getDate() + ' de ' + MESES[x.getMonth()] + (largo ? ' de ' + x.getFullYear() : ''); }
   function suma(a, f) { return a.reduce(function (t, x) { return t + (f ? f(x) : x); }, 0); }
   function avance(o) { return Math.round(suma(o.partidas, function (p) { return p[1]; }) / o.partidas.length); }
-  function achica(file, hecho) {   // las fotos se reducen antes de guardarlas
+  function achica(file, hecho, lado, cal) {   // las fotos se reducen antes de guardarlas
     var r = new FileReader(); r.onload = function () { var i = new Image(); i.onload = function () {
-      var m = 900, k = Math.min(1, m / Math.max(i.width, i.height)), c = d.createElement('canvas'); c.width = i.width * k; c.height = i.height * k;
-      c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); hecho(c.toDataURL('image/jpeg', .72)); }; i.src = r.result; }; r.readAsDataURL(file);
+      var m = lado || 900, k = Math.min(1, m / Math.max(i.width, i.height)), c = d.createElement('canvas'); c.width = i.width * k; c.height = i.height * k;
+      c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); hecho(c.toDataURL('image/jpeg', cal || .72)); }; i.src = r.result; }; r.readAsDataURL(file);
   }
   var CAMP = '<svg class="campana" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.840V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1Z"/></svg>';
 
@@ -98,6 +98,16 @@
       '<div class="cab mono"><span>Tus obras</span><span>Toca una para apuntar</span></div><div class="emp-obras">' + D.obras.map(tarjeta).join('') + '</div>' +
       '<p class="arranca"><button type="button" class="btn line" data-reinicia>Volver a los datos de ejemplo</button><button type="button" class="btn line" data-sal>Salir</button></p>';
   }
+  // PRUEBAS: el tique escaneado se guarda además en Drive (04_PROYECTOS/NEO/01_APP_PRUEBAS/<obra>/01_GASTOS) a través de un script de Google
+  var GAS = 'https://script.google.com/macros/s/AKfycbybhb3l13FqdDwnaOU-r8LNN8NLABdb6T3k-ZxE8pLSJQiHsSpVqW_Z6pC2lSVBY6sf/exec';
+  function aDrive(obraId, file, g) {
+    achica(file, function (grande) {
+      fetch(GAS, { method: 'POST', body: JSON.stringify({ clave: 'neo-pruebas-2026', tipo: 'gastos', obra: obraId, datos: grande }) })
+        .then(function (r) { return r.json(); }).then(function (j) { g.dr = j.ok ? 'ok' : 'no'; if (j.nombre) g.dn = j.nombre; repinta(); })
+        .catch(function () { g.dr = 'no'; repinta(); });
+    }, 1800, .82);
+  }
+  var DR = { sube: 'Subiendo a Drive…', ok: 'En Drive ✓', no: 'No ha subido a Drive' };
   var TELI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 2h3.2l1.6 4.6-2.2 1.7a13 13 0 0 0 6.5 6.5l1.7-2.2L22 14.200v3.200c0 2.500-2 4.600-4.600 4.600C9 22 2 15 2 6.600 2 4 4.100 2 6.600 2Z"/></svg>', WAI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.700 14.900L2 22l5.300-1.300A10 10 0 1 0 12 2Zm-4 6.500h8v1.800H8Zm0 3.600h5.500v1.800H8Z" fill-rule="evenodd"/></svg>', AB = {};
   function fila(f, t, e, k, que) {
     var imp = e != null ? '<b>' + eur(e) + '</b>' : que === 'gastos' ? '<input class="emp-pon" data-pon="' + k + '" inputmode="decimal" placeholder="Importe" aria-label="Importe">' : '';
@@ -117,7 +127,7 @@
     var cuantos = Object.keys(gente).length;
     var cGastos = '<p class="emp-dos"><label class="emp-b"><input type="file" accept="image/*" capture="environment" data-escanea>Escanear con cámara</label><button type="button" class="emp-b" data-form="fg" aria-expanded="' + !!AB.fg + '">Apuntar gasto</button></p>' +
       '<form class="emp-f emp-rap" data-mas="gastos"' + (AB.fg ? '' : ' hidden') + '><label>Concepto<input name="c" enterkeyhint="next"></label><label>Importe<input name="e" inputmode="decimal" placeholder="0,00" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>' +
-      '<ul class="emp-l">' + o.gastos.map(function (x, k) { return [x, k]; }).reverse().map(function (a) { var x = a[0]; return fila(x.f, (x.s ? '<img src="' + src(x.s) + '" alt="">' : '') + esc(x.c), x.e, a[1], 'gastos'); }).join('') + '</ul>';
+      '<ul class="emp-l">' + o.gastos.map(function (x, k) { return [x, k]; }).reverse().map(function (a) { var x = a[0]; return fila(x.f, (x.s ? '<img src="' + src(x.s) + '" alt="">' : '') + '<span class="emp-cc">' + esc(x.c) + (x.dr ? '<small class="emp-dr ' + x.dr + '">' + DR[x.dr] + '</small>' : '') + '</span>', x.e, a[1], 'gastos'); }).join('') + '</ul>';
     var cPers = dd.map(function (f) {
       var hay = o.personal[f] || [], k = 'd:' + f;
       return '<details class="emp-dia" data-k="' + k + '"' + (AB[k] ? ' open' : '') + '><summary><span>' + fecha(f) + '</span><b' + (hay.length ? '' : ' class="nadie"') + '>' + (hay.length ? esc(hay.join(', ')) : 'Sin apuntar') + '</b><i></i></summary><ul class="sel-l" role="listbox" aria-multiselectable="true">' +
@@ -175,7 +185,7 @@
   });
   emp.addEventListener('change', function (e) {
     var r = e.target, ob = D.obras.filter(function (x) { return x.id === abierta; })[0];
-    if (r.hasAttribute('data-escanea')) { if (r.files[0]) achica(r.files[0], function (s) { ob.gastos.push({ f: HOY, c: 'Tique escaneado', e: null, s: s }); AB.g = 1; repinta(); }); return; }   // foto y listo: entra con la fecha de hoy
+    if (r.hasAttribute('data-escanea')) { if (r.files[0]) { var arch = r.files[0]; achica(arch, function (s) { var g = { f: HOY, c: 'Tique escaneado', e: null, s: s, dr: 'sube' }; ob.gastos.push(g); AB.g = 1; repinta(); aDrive(ob.id, arch, g); }); } return; }   // foto y listo: entra con la fecha de hoy
     if (r.dataset.pon != null) { var n = num(r.value); if (n) { ob.gastos[+r.dataset.pon].e = n; repinta(); } return; }
     if (r.dataset.part == null) { var s = r.closest('.sube'); if (s && r.files[0]) s.querySelector('span').textContent = 'Foto elegida ✓'; return; }
     var o = D.obras.filter(function (x) { return x.id === abierta; })[0]; o.partidas[+r.dataset.part][1] = +r.value; repinta();

@@ -48,7 +48,7 @@
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
-  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797665430';
+  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797666042';
   var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- aparición al bajar
@@ -769,10 +769,28 @@
 /* petición de presupuesto: lo que el cliente rellena se convierte en un WhatsApp ya escrito */
 (function () {
   var f = document.querySelector('[data-pide]'); if (!f) return;
+  var GAS = 'https://script.google.com/macros/s/AKfycbybhb3l13FqdDwnaOU-r8LNN8NLABdb6T3k-ZxE8pLSJQiHsSpVqW_Z6pC2lSVBY6sf/exec';   // PRUEBAS: guarda las fotos del presupuesto en Drive (01_APP_PRUEBAS/00_PRESUPUESTOS_RECIBIDOS)
   var n = f.querySelector('[data-pide-n]'), msg = f.querySelector('[data-pide-msg]'), fotos = f.elements.fotos;
+  // fotos y planos elegidos: se ven en miniatura, se pueden quitar y se pueden ir añadiendo en varias veces
+  var elegidos = [], MAXF = 8;
+  function minis() {
+    n.hidden = !elegidos.length; n.innerHTML = '';
+    if (!elegidos.length) return;
+    var caja = document.createElement('div'); caja.className = 'minis';
+    elegidos.forEach(function (ft, i) {
+      var m = document.createElement('div'), pdf = ft.type === 'application/pdf', im = document.createElement(pdf ? 'span' : 'img'), x = document.createElement('button');
+      m.className = 'mini' + (pdf ? ' pdf' : '');
+      if (pdf) im.textContent = 'PDF'; else { im.src = URL.createObjectURL(ft); im.alt = 'Foto ' + (i + 1); }
+      x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Quitar archivo ' + (i + 1));
+      x.addEventListener('click', function () { elegidos.splice(i, 1); minis(); });
+      m.appendChild(im); m.appendChild(x); caja.appendChild(m);
+    });
+    var t = document.createElement('span'); t.textContent = (elegidos.length === 1 ? '1 archivo' : elegidos.length + ' archivos') + '. Van dentro del WhatsApp.';
+    n.appendChild(caja); n.appendChild(t);
+  }
   fotos.addEventListener('change', function () {
-    var k = fotos.files.length; n.hidden = !k;
-    n.textContent = k ? (k === 1 ? '1 archivo elegido' : k + ' archivos elegidos') + '. Se adjuntan en el WhatsApp al enviarlo.' : '';
+    [].forEach.call(fotos.files, function (x) { if ((/^image\//.test(x.type) || x.type === 'application/pdf') && elegidos.length < MAXF) elegidos.push(x); });
+    fotos.value = ''; minis();
   });
   function telOk(t) { var x = String(t).replace(/[\s().-]/g, ''); return /^(\+34|0034)?[6789]\d{8}$/.test(x) || /^(\+|00)(?!34)\d{8,15}$/.test(x); }   // España: 9 cifras; otro país: con su prefijo
   ['nombre', 'donde'].forEach(function (x) { f.elements[x].addEventListener('input', function () { if (this.value.trim()) this.closest('label').classList.remove('falta'); }); });
@@ -788,23 +806,48 @@
       msg.textContent = faltan.length === 1 && faltan[0] === 'tel' && !telVacio ? 'Ese teléfono no parece válido. Revísalo: 9 cifras, o con el prefijo de tu país.' : 'Nos falta ' + (lista.length > 1 ? lista.slice(0, -1).join(', ') + ' y ' + lista[lista.length - 1] : lista[0]) + ' para poder contestarte.';
       f.elements[faltan[0]].scrollIntoView({ block: 'center', behavior: 'smooth' }); return;
     }
-    var k = fotos.files.length, arch = [].slice.call(fotos.files);
-    // el mensaje, con el formato de WhatsApp: *negrita* y _cursiva_
-    var t = ['*¡HOLA, EQUIPO NEO!* 👋', 'Quiero un *presupuesto*.', '', '🏠 *¿Qué quiero?*'];
-    if (v('texto')) t.push('• ' + v('texto').replace(/\s*\n+\s*/g, ' '));
-    t.push('• Cómo: _' + (v('modo') || 'sin decidir') + '_', '• Fotos o planos: _' + (k ? (k === 1 ? 'te mando 1' : 'te mando ' + k) + ' con este mensaje' : 'todavía no') + '_');
-    t.push('', '📍 *¿Dónde?*', '• ' + v('donde'));
-    if (v('cuando')) t.push('', '🗓️ *¿Para cuándo?*', '• ' + v('cuando'));
-    t.push('', '🙋 *' + v('nombre') + '*', '📞 ' + v('tel'), '', '_Enviado desde neocontigo.es_');
-    t = t.join('\n');
-    var wa = (document.querySelector('a[data-wa]') || {}).href || '', paq = { files: arch, text: t };
-    msg.hidden = false;
-    if (k && navigator.canShare && navigator.canShare(paq)) {   // con fotos: se abre «Compartir» del móvil y viajan el texto y las fotos juntos
-      msg.innerHTML = '<b>Elige WhatsApp y el chat de NEO.</b> Van el mensaje y ' + (k === 1 ? 'la foto' : 'las ' + k + ' fotos') + ' juntos.';
-      navigator.share(paq).catch(function () {}); return;
+    var k = elegidos.length, arch = elegidos.slice();
+    // el mensaje, con el formato de WhatsApp: *negrita* y _cursiva_. La línea de fotos se decide al final (con sus enlaces, si han subido)
+    function mensaje(fot) {
+      var t = ['*¡HOLA, EQUIPO NEO!* 👋', 'Quiero un *presupuesto*.', '', '🏠 *¿Qué quiero?*'];
+      if (v('texto')) t.push('• ' + v('texto').replace(/\s*\n+\s*/g, ' '));
+      t.push('• Cómo: _' + (v('modo') || 'sin decidir') + '_');
+      t.push('', '📍 *¿Dónde?*', '• ' + v('donde'));
+      if (v('cuando')) t.push('', '🗓️ *¿Para cuándo?*', '• ' + v('cuando'));
+      t = t.concat(fot);
+      t.push('', '🙋 *' + v('nombre') + '*', '📞 ' + v('tel'), '', '_Enviado desde neocontigo.es_');
+      return t.join('\n');
     }
-    msg.innerHTML = '<b>Se abre WhatsApp con todo escrito.</b> Pulsa enviar' + (k ? ' y añade ahí mismo las ' + k + ' fotos o planos con el clip.' : '.');
-    window.open(wa.split('?')[0] + '?text=' + encodeURIComponent(t), '_blank');
+    var base = ((document.querySelector('a[data-wa]') || {}).href || '').split('?')[0];
+    msg.hidden = false;
+    if (!k) {   // sin fotos: WhatsApp directo, con todo escrito
+      msg.innerHTML = '<b>Se abre WhatsApp con todo escrito.</b> Pulsa enviar.';
+      window.open(base + '?text=' + encodeURIComponent(mensaje(['', '📷 *Fotos o planos:* _todavía no_'])), '_blank'); return;
+    }
+    // con fotos (19/12): primero suben a la carpeta de presupuestos y el WhatsApp se abre directo, con el enlace de cada una dentro del mensaje.
+    // La pestaña se abre YA (con el toque del botón) para que el móvil no la bloquee, y se manda a WhatsApp cuando terminan de subir
+    var w = window.open('', '_blank'), bot = f.querySelector('button[type=submit]');
+    try { if (w) w.document.write('<meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;display:grid;place-items:center;height:100vh;background:#2B211B;color:#EDE6DA;font:600 18px system-ui,sans-serif">Subiendo tus fotos…</body>'); } catch (x) {}
+    msg.innerHTML = '<b>Subiendo ' + (k === 1 ? 'tu archivo' : 'tus ' + k + ' archivos') + '…</b> En unos segundos se abre WhatsApp.'; bot.disabled = true;
+    function aTexto(ft) {
+      return new Promise(function (ok, mal) {
+        if (ft.type === 'application/pdf') { if (ft.size > 4e6) return mal(); var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = mal; r.readAsDataURL(ft); return; }
+        var u = URL.createObjectURL(ft), im = new Image();
+        im.onload = function () { var q = Math.min(1, 1800 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * q); c.height = Math.round(im.height * q); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', .82)); };
+        im.onerror = function () { URL.revokeObjectURL(u); mal(); }; im.src = u;
+      });
+    }
+    Promise.all(arch.map(function (ft, i) {
+      return aTexto(ft).then(function (du) { return fetch(GAS, { method: 'POST', body: JSON.stringify({ clave: 'neo-pruebas-2026', tipo: 'presupuestos', obra: 'web', quien: v('nombre'), n: i + 1, datos: du }) }); })
+        .then(function (r) { return r.json(); }).catch(function () { return { ok: false }; });
+    })).then(function (rs) {
+      var urls = rs.filter(function (r) { return r && r.ok && r.url; }).map(function (r) { return r.url; });
+      var fot = urls.length ? ['', '📷 *Fotos o planos (' + urls.length + '):*'].concat(urls.map(function (u) { return '• ' + u; })) : ['', '📷 *Fotos o planos:* _te los mando ahora por aquí_'];
+      var u = base + '?text=' + encodeURIComponent(mensaje(fot));
+      bot.disabled = false;
+      msg.innerHTML = urls.length === k ? '<b>Fotos subidas. Se abre WhatsApp con todo escrito.</b> Pulsa enviar.' : '<b>Se abre WhatsApp con todo escrito.</b> ' + (urls.length ? 'Alguna foto no ha subido: ' : 'Las fotos no han podido subir: ') + 'añádela ahí mismo con el clip.';
+      if (w && !w.closed) w.location.href = u; else location.href = u;
+    });
   });
 })();
 
