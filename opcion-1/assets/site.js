@@ -48,7 +48,7 @@
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
-  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797670056';
+  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797670491';
   var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- aparición al bajar
@@ -926,4 +926,13 @@
   function todos() { [].forEach.call(d.querySelectorAll('select'), viste); }
   todos();
   if (window.MutationObserver) new MutationObserver(todos).observe(d.body, { childList: true, subtree: true });   // los formularios que pinta el área de empresa
+})();
+
+/* con una sesión abierta (área de clientes o de empresa), en el menú de la web la casilla «Equipo» pasa a ser el camino de vuelta: «Mi obra» o «Empresa» */
+(function () {
+  var a = document.querySelector('.menu a.eq'); if (!a) return;
+  var cli = null, emp = false; try { cli = localStorage.getItem('neo-cli'); emp = sessionStorage.getItem('neo-emp') === '1'; } catch (e) {}
+  if (!cli && !emp) return;
+  a.textContent = cli ? 'Mi obra' : 'Empresa'; a.removeAttribute('aria-current'); a.classList.add('mia');
+  a.setAttribute('href', a.getAttribute('href').replace(/equipo\/?$/, cli ? 'clientes/' : 'empresa/'));
 })();

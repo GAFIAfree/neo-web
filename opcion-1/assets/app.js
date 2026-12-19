@@ -106,12 +106,22 @@
     b.onclick = function (e) { var x = e.target.closest('button'); if (x) p.scrollTo({ left: x.dataset.k * p.clientWidth, behavior: 'smooth' }); };
     p.addEventListener('scroll', marca, { passive: true }); setTimeout(monta, 60); window.addEventListener('resize', monta);
   }
+  // franja de las áreas privadas (19/12): «‹ Web» para salir a la web con la sesión abierta, el nombre del área y «Salir» para cerrarla
+  var barra = d.querySelector('.areabar'), bSal = barra && barra.querySelector('[data-area-sal]'), bAtr = barra && barra.querySelector('[data-area-atras]');
+  function franja(txt, dentro) { if (!barra) return; bAtr.textContent = txt; bAtr.setAttribute('data-area-atras', txt === '‹ Obras' ? 'obras' : 'web'); bSal.hidden = !dentro; }
   var cli = d.querySelector('[data-cli-obra]');
   if (cli) {
-    var pinta = function (id) { var D = lee(), o = D.obras.filter(function (x) { return x.id === id; })[0] || D.obras[0]; pintaCliente(cli, o, D.obras); };
-    var q = (location.search.match(/[?&]obra=([\w-]+)/) || [])[1];
-    pinta(q); cli.addEventListener('click', function (e) { var b = e.target.closest('[data-ver]'); if (b) pinta(b.dataset.ver); });
-    if (q) { var pu = d.querySelector('[data-cli]'); [].forEach.call(pu.querySelectorAll('[data-cli-paso]'), function (p) { p.hidden = p.getAttribute('data-cli-paso') !== '2'; }); setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 80); }
+    var puerta = d.querySelector('[data-cli]'), paso = function (n) { [].forEach.call(puerta.querySelectorAll('[data-cli-paso]'), function (p) { p.hidden = p.getAttribute('data-cli-paso') !== String(n); }); };
+    var pinta = function (id) { var D = lee(), o = D.obras.filter(function (x) { return x.id === id; })[0] || D.obras[0]; pintaCliente(cli, o, D.obras); return o.id; };
+    var entraCli = function (id) { var real = pinta(id); try { localStorage.setItem('neo-cli', real); } catch (e) {} paso(2); franja('‹ Web', true); setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 80); };
+    var q = (location.search.match(/[?&]obra=([\w-]+)/) || [])[1], guardada = null; try { guardada = localStorage.getItem('neo-cli'); } catch (e) {}
+    pinta(q || guardada);
+    if (q || guardada) entraCli(q || guardada);   // con la sesión abierta se entra directo a su obra
+    puerta.addEventListener('click', function (e) { if (e.target.closest('[data-cli-ir="2"]')) entraCli(null); });
+    if (bSal) bSal.addEventListener('click', function () {   // «Salir»: cierra la sesión y vuelve a la puerta
+      try { localStorage.removeItem('neo-cli'); } catch (e) {} if (history.replaceState) history.replaceState(null, '', location.pathname);
+      paso(0); franja('‹ Web', false); window.scrollTo(0, 0);
+    });
   }
 
   /* ---------------- área de empresa ---------------- */
@@ -119,6 +129,7 @@
   var D = lee(), abierta = null, HOY = iso();
   function dentro() { try { return sessionStorage.getItem('neo-emp') === '1'; } catch (e) { return false; } }
   function entra() {
+    franja('‹ Web', false);
     emp.innerHTML = '<h2 class="xl">Entra en tu empresa.</h2><form class="emp-f" data-entra><label>Correo<input name="correo" type="email" value="marcos@neocontigo.es" autocomplete="username"></label><label>Clave<input name="clave" type="password" autocomplete="current-password"></label>' +
       '<p class="arranca emp-entra"><button class="btn" type="submit">Entrar</button></p><p class="cli-nota" data-aviso hidden></p></form>';
   }
@@ -129,11 +140,11 @@
   }
   function lista() {
     var G = suma(D.obras, function (o) { return suma(o.gastos, function (x) { return x.e || 0; }); }), C = suma(D.obras, function (o) { return suma(o.huchas, function (x) { return x.e; }); }), P = suma(D.obras, function (o) { return o.presupuesto; });
-    var hp = HOY.split('-');
+    var hp = HOY.split('-'); franja('‹ Web', true);
     emp.innerHTML = '<h2 class="xl emp-hola"><span>Hola, Marcos<i class="acc">.</i></span><small>' + (+hp[2]) + '·' + hp[1] + '·' + hp[0].slice(2) + '</small></h2><p class="emp-cuantas">' + D.obras.length + (D.obras.length === 1 ? ' obra' : ' obras') + ' en marcha.</p>' +
       '<dl class="emp-tot"><div><dt>Gastado</dt><dd>' + eur(G, 1) + '</dd></div><div><dt>Cobrado</dt><dd>' + eur(C, 1) + '</dd></div><div><dt>Por cobrar</dt><dd>' + eur(P - C, 1) + '</dd></div></dl>' +
       '<p class="emp-tus mono">Tus obras</p><div class="emp-obras">' + D.obras.map(tarjeta).join('') + '</div>' +
-      '<p class="arranca"><button type="button" class="btn line" data-reinicia>Volver a los datos de ejemplo</button><button type="button" class="btn line" data-sal>Salir</button></p>';
+      '<p class="arranca"><button type="button" class="btn line" data-reinicia>Volver a los datos de ejemplo</button></p>';
   }
   // PRUEBAS: el tique escaneado se guarda además en Drive (04_PROYECTOS/NEO/01_APP_PRUEBAS/<obra>/01_GASTOS) a través de un script de Google
   var GAS = 'https://script.google.com/macros/s/AKfycbybhb3l13FqdDwnaOU-r8LNN8NLABdb6T3k-ZxE8pLSJQiHsSpVqW_Z6pC2lSVBY6sf/exec';
@@ -236,7 +247,8 @@
       '<form class="emp-f" data-mas="inci"><label>Qué ha pasado<input name="t" placeholder="Título"></label><label>Explicación<input name="x" placeholder="Qué hacemos"></label><label>Estado<select name="e"><option>Abierta</option><option>Resuelta</option></select></label><label>Presupuesto<select name="c"><option>No cambia el presupuesto</option><option>Cambia el presupuesto: te llamamos</option></select></label><label class="sube"><input type="file" name="s" accept="image/*"><span>Foto</span></label><button class="btn" type="submit">Añadir incidencia</button></form>' +
       '<p class="eti mono">Avisos relevantes</p><ul class="emp-l">' + o.avisos.map(function (x, k) { return fila(x.f, esc(x.q) + ': ' + esc(x.t), null, k, 'avisos'); }).join('') + '</ul>' +
       '<form class="emp-f" data-mas="avisos"><label>Aviso al cliente<input name="t" placeholder="Lo que quieres contarle"></label><button class="btn" type="submit">Enviar aviso</button></form>';
-    emp.innerHTML = '<p class="emp-nav"><button type="button" class="emp-b" data-lista>‹ Obras</button><a class="emp-b" href="../clientes/?obra=' + o.id + '" target="_blank" rel="noopener">Ver como cliente</a></p>' +
+    franja('‹ Obras', true);
+    emp.innerHTML = '<p class="emp-nav"><a class="emp-b" href="../clientes/?obra=' + o.id + '" target="_blank" rel="noopener">Ver como cliente</a></p>' +
       '<h2 class="emp-t">' + esc(o.nombre) + '</h2>' +
       '<ul class="emp-ficha"><li class="quien"><span>' + esc(o.trato || 'Cliente') + '</span><b>' + esc(o.cliente) + '</b>' + (tel ? '<a class="emp-num" href="tel:+34' + tel + '">' + esc(o.tel) + '</a><a class="emp-ic" href="tel:+34' + tel + '" aria-label="Llamar">' + TELI + '</a><a class="emp-ic" href="https://wa.me/34' + tel + '?text=' + encodeURIComponent('¡Buenos días, ' + o.cliente + '!\n') + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + WAI + '</a>' : '') + '</li>' +
       '<li><span>Obra</span><b>' + esc(o.tipo) + ' · ' + esc(o.lugar) + '</b></li><li><span>Inicio</span><b>' + fecha(o.inicio, 1) + '</b></li><li><span>Presupuesto acordado</span><b>' + eur(o.presupuesto) + '</b></li></ul>' +
@@ -309,5 +321,9 @@
   });
   emp.addEventListener('toggle', function (e) { var k = e.target.getAttribute && e.target.getAttribute('data-k'); if (k) AB[k] = e.target.open; }, true);   // lo que está desplegado sigue desplegado al apuntar
   emp.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('li[data-dia],li[data-tarea]')) { e.preventDefault(); e.target.click(); } });
+  if (barra) {
+    bAtr.addEventListener('click', function (e) { if (bAtr.getAttribute('data-area-atras') === 'obras') { e.preventDefault(); abierta = null; AB = {}; lista(); window.scrollTo(0, 0); } });
+    bSal.addEventListener('click', function () { try { sessionStorage.removeItem('neo-emp'); } catch (x) {} abierta = null; entra(); window.scrollTo(0, 0); });
+  }
   dentro() ? lista() : entra();
 })();
