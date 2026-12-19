@@ -1015,6 +1015,11 @@ form label.falta input::placeholder{color:#D5281F}
 .emp-peso small{flex:none;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:400}
 .emp-peso input{flex:1 1 auto;min-width:0;height:26px;accent-color:var(--guia,var(--acc))}
 
+/* «* requerido», al borde derecho de su fila; en gris cuando el campo ya está rellenado */
+.pide .tit{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.pide .req{margin-left:auto;vertical-align:0;transition:color .3s}
+.pide label.ok .req{color:var(--mute);font-weight:400}
+
 /* ===== OPCIÓN 2 · beige y taupe hacia tierras: fondo beige, letra café, acento tabaco; sin rojo, sin naranja chillón y sin negro ===== */
 /* 18/12: se probó fondo tabaco con acento beige y Gustavo lo descartó (se veía rojo). NO repetir. */
 .banda-neo{background:#4A3B30}

@@ -48,7 +48,7 @@
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
-  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797668924';
+  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797669202';
   var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- aparición al bajar
@@ -798,6 +798,12 @@
   f.elements.tel.addEventListener('input', function () { if (telOk(this.value)) this.closest('label').classList.remove('falta'); });
   function mailOk(t) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(t).trim()); }
   f.elements.email.addEventListener('input', function () { if (!this.value.trim() || mailOk(this.value)) this.closest('label').classList.remove('falta'); });
+  // «* requerido» pierde protagonismo (gris) en cuanto el campo está bien rellenado
+  function hechos() {
+    var val = function (x) { return (f.elements[x].value || '').trim(); };
+    [['modo', !!val('modo')], ['donde', !!val('donde')], ['cuando', !!val('cuando')], ['nombre', !!val('nombre')], ['tel', telOk(val('tel'))]].forEach(function (c) { f.elements[c[0]].closest('label').classList.toggle('ok', c[1]); });
+  }
+  f.addEventListener('input', hechos); f.addEventListener('change', hechos); hechos();
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     var v = function (x) { return (f.elements[x].value || '').trim(); }, telVacio = !v('tel').replace(/^\+?\d{0,3}$/, ''), faltan = [];

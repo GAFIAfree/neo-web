@@ -1014,3 +1014,8 @@ form label.falta input::placeholder{color:#D5281F}
 .emp-peso{flex:0 0 100%;display:flex;align-items:center;gap:10px;padding:0 0 0 19px;border:0;margin:0;cursor:default;background:transparent!important}
 .emp-peso small{flex:none;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:400}
 .emp-peso input{flex:1 1 auto;min-width:0;height:26px;accent-color:var(--guia,var(--acc))}
+
+/* «* requerido», al borde derecho de su fila; en gris cuando el campo ya está rellenado */
+.pide .tit{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.pide .req{margin-left:auto;vertical-align:0;transition:color .3s}
+.pide label.ok .req{color:var(--mute);font-weight:400}
