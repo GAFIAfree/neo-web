@@ -1,0 +1,31 @@
+{
+ "name": "NEO Contigo",
+ "short_name": "NEO",
+ "description": "Reformas y construcción. Área de clientes y de empresa.",
+ "lang": "es",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#DCD1C1",
+ "theme_color": "#2B211B",
+ "icons": [
+  {
+   "src": "../assets/img/app-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../assets/img/app-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../assets/img/app-512-m.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

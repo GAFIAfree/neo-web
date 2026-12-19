@@ -48,7 +48,7 @@
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
-  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797625864';
+  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797657146';
   var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- aparición al bajar
@@ -415,18 +415,14 @@
   var tengo = d.querySelector('[data-tengo]'), saltas = d.querySelectorAll('.paso .salta');
   function diseno(si) {
     try { sessionStorage.setItem('neo-diseno', si ? '1' : ''); } catch (x) {}
-    if (tengo) {
-      tengo.checked = si;
-      var l = tengo.parentNode.lastElementChild;
-      l.innerHTML = si ? 'Tengo ya el diseño <span class="nota">· perfecto: lo presupuestamos y lo construimos</span>' : 'Tengo ya el diseño';
-    }
+    if (tengo) { tengo.setAttribute('aria-pressed', si ? 'true' : 'false'); tengo.textContent = si ? 'Tengo ya el diseño ✓' : 'Tengo ya el diseño'; }
     saltas.forEach(function (b) {
       b.setAttribute('aria-pressed', si);
       b.closest('.paso').classList.toggle('fuera', si);
       b.textContent = si ? 'Paso saltado · volver a incluir' : 'Ya tengo el diseño: saltar';
     });
   }
-  if (tengo) tengo.addEventListener('change', function () { diseno(tengo.checked); });
+  if (tengo) tengo.addEventListener('click', function () { diseno(tengo.getAttribute('aria-pressed') !== 'true'); });
   saltas.forEach(function (b) { b.addEventListener('click', function () { diseno(b.getAttribute('aria-pressed') !== 'true'); }); });
   try { if (sessionStorage.getItem('neo-diseno') === '1') diseno(true); } catch (x) {}
 
@@ -759,4 +755,51 @@
       } catch (x) {}
     }
   });
+})();
+
+/* petición de presupuesto: lo que el cliente rellena se convierte en un WhatsApp ya escrito */
+(function () {
+  var f = document.querySelector('[data-pide]'); if (!f) return;
+  var n = f.querySelector('[data-pide-n]'), msg = f.querySelector('[data-pide-msg]'), fotos = f.elements.fotos;
+  fotos.addEventListener('change', function () {
+    var k = fotos.files.length; n.hidden = !k;
+    n.textContent = k ? (k === 1 ? '1 archivo elegido' : k + ' archivos elegidos') + '. Se adjuntan en el WhatsApp al enviarlo.' : '';
+  });
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = function (x) { return (f.elements[x].value || '').trim(); }, falta = !v('nombre') ? 'nombre' : !v('tel') ? 'tel' : '';
+    if (falta) { msg.hidden = false; msg.textContent = 'Nos falta tu ' + (falta === 'tel' ? 'teléfono' : 'nombre') + ' para poder contestarte.'; f.elements[falta].focus(); return; }
+    var dis = f.querySelector('[data-tengo]').getAttribute('aria-pressed') === 'true', k = fotos.files.length;
+    var t = ['Hola, quiero un presupuesto.', '', '· Cómo lo quiero: ' + (v('modo') || 'sin decidir'), '· Diseño: ' + (dis ? 'ya lo tengo' : 'no lo tengo'),
+      '· Fotos o planos: ' + (k ? 'te mando ' + k + ' a continuación' : 'todavía no'), v('texto') ? '· ' + v('texto') : '', '', v('nombre') + ' · ' + v('tel')].filter(function (x, i) { return x !== '' || i === 1 || i === 6; }).join('\n');
+    var wa = (document.querySelector('a[data-wa]') || {}).href || '';
+    msg.hidden = false;
+    msg.innerHTML = '<b>Se abre WhatsApp con todo escrito.</b> Pulsa enviar' + (k ? ' y añade ahí mismo las ' + k + ' fotos o planos con el clip.' : '.');
+    window.open(wa.split('?')[0] + '?text=' + encodeURIComponent(t), '_blank');
+  });
+})();
+
+/* visor: con dos dedos se amplía la foto (la página en sí ya no admite zoom); doble toque vuelve al tamaño normal */
+(function () {
+  var d = document, pts = {}, z = 1, x = 0, y = 0, d0 = 0, z0 = 1, c0 = null, img = null;
+  function pon() { if (img) img.style.transform = z > 1.01 ? 'translate(' + x + 'px,' + y + 'px) scale(' + z + ')' : ''; }
+  function limpia() { z = 1; x = y = 0; pon(); pts = {}; }
+  d.addEventListener('pointerdown', function (e) {
+    var duo = e.target.closest && e.target.closest('.visor .duo.sola'); if (!duo) return;
+    var i = duo.querySelector('.des'); if (i !== img) { limpia(); img = i; }
+    pts[e.pointerId] = [e.clientX, e.clientY];
+    var k = Object.keys(pts);
+    if (k.length === 2) { var a = pts[k[0]], b = pts[k[1]]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); z0 = z; }
+    else if (k.length === 1 && z > 1.01) c0 = [e.clientX - x, e.clientY - y];
+  }, true);
+  d.addEventListener('pointermove', function (e) {
+    if (!pts[e.pointerId] || !img) return; pts[e.pointerId] = [e.clientX, e.clientY];
+    var k = Object.keys(pts);
+    if (k.length === 2 && d0) { var a = pts[k[0]], b = pts[k[1]]; z = Math.max(1, Math.min(4, z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / d0)); if (z <= 1.01) x = y = 0; pon(); e.stopPropagation(); }
+    else if (k.length === 1 && z > 1.01 && c0) { x = e.clientX - c0[0]; y = e.clientY - c0[1]; pon(); e.stopPropagation(); }
+  }, true);
+  function fin(e) { var era = z > 1.01; delete pts[e.pointerId]; d0 = 0; c0 = null; if (era) e.stopPropagation(); }
+  d.addEventListener('pointerup', fin, true); d.addEventListener('pointercancel', fin, true);
+  d.addEventListener('dblclick', function (e) { if (e.target.closest && e.target.closest('.visor .duo')) limpia(); });
+  d.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.visor button')) limpia(); }, true);
 })();

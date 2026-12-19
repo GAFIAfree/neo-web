@@ -750,3 +750,76 @@ p,li,figcaption,h2,h3{text-wrap:pretty}
 /* ---------- tras una banda inclinada: el rótulo que quedaba tapado por la cuña ya no deja su raya suelta ---------- */
 div:has(> .banda) + section > .cab:first-child{border-bottom:0;visibility:hidden;height:clamp(24px,2.4vw,36px);padding:0;margin:0;overflow:hidden}
 div:has(> .banda) + section > .incluye{border-top:0}
+
+/* ====================== 19/12 · la web se hace web app ====================== */
+/* la página no admite zoom (solo las fotos del visor, con dos dedos) */
+html{touch-action:pan-x pan-y}
+.visor .duo.sola{touch-action:none}.visor .duo img{transform-origin:50% 50%}
+/* visor: el «−» de cerrar, limpio, sin círculo */
+.visor .x,.visor .x:hover{background:transparent;backdrop-filter:none;border-radius:0;width:46px;height:46px;font-size:0}
+.visor .x:before{content:"";display:block;width:24px;height:5px;background:#fff}
+.visor .x:hover:before{background:var(--acc)}
+/* en lugar de bolitas, signos «+»: el de la foto que se ve es el grande y los de los lados van menguando */
+.pase .puntos button:before,.bolas button:before,.visor .bolas-v button:before{border-radius:0;box-shadow:none;width:16px;height:16px;transform:scale(.42);transition:transform .3s cubic-bezier(.3,1.5,.5,1);
+  background:linear-gradient(var(--mas,#fff),var(--mas,#fff)) center/100% 28% no-repeat,linear-gradient(var(--mas,#fff),var(--mas,#fff)) center/28% 100% no-repeat}
+.pase .puntos button:before{filter:drop-shadow(0 0 2px rgba(0,0,0,.55))}
+.bolas{--mas:color-mix(in srgb,var(--ink) 42%,transparent)}
+.visor .bolas-v{--mas:rgba(255,255,255,.6)}
+:is(.pase .puntos,.bolas,.visor .bolas-v) button[aria-current=true]:before{transform:scale(1.15);--mas:var(--guia,var(--acc))}
+:is(.pase .puntos,.bolas,.visor .bolas-v) button[aria-current=true]+button:before,:is(.pase .puntos,.bolas,.visor .bolas-v) button:has(+button[aria-current=true]):before{transform:scale(.8)}
+:is(.pase .puntos,.bolas,.visor .bolas-v) button[aria-current=true]+button+button:before,:is(.pase .puntos,.bolas,.visor .bolas-v) button:has(+button+button[aria-current=true]):before{transform:scale(.6)}
+/* frases de apertura */
+.cor{color:var(--guia,var(--acc))}
+/* barra del móvil: icono y palabra en dos líneas, sin agrandar los botones */
+@media (max-width:860px){
+  .barra-movil a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 0 8px;font-size:12.5px;line-height:1.05}
+  .barra-movil a svg{height:17px;width:auto;fill:currentColor;display:block}
+  .barra-movil a svg path{fill:currentColor}
+  .barra-movil:not(.par) a:last-child svg{height:10.5px}
+  .barra-movil:not(.par) a:last-child svg .cora{fill:var(--guia,currentColor)}
+}
+/* petición de presupuesto */
+.pide{grid-column:1/-1;max-width:760px;margin-top:8px}
+.pide .cab{padding:18px 0 12px;border-bottom:2px solid var(--ink);margin-bottom:8px}
+.pide select{width:100%;border:0;background:transparent;font:300 clamp(18px,2vw,24px) Sora,sans-serif;color:var(--ink);padding:8px 0;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 14px) 55%,calc(100% - 7px) 55%;background-size:7px 7px;background-repeat:no-repeat}
+.pide-fila{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 4px}
+.tengo-b,.pide .sube span{display:inline-flex;align-items:center;border:1.5px solid var(--ink);border-radius:999px;padding:13px 22px;font:600 16px Sora,sans-serif;color:var(--ink);background:transparent;cursor:pointer;transition:background .2s,color .2s}
+.tengo-b[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.pide .sube{display:inline-block;border:0;padding:0;margin:0}.pide .sube input{position:absolute;width:1px;height:1px;opacity:0}
+.pide .sube span:before{content:"+";font-weight:800;margin-right:9px;color:var(--guia,var(--acc))}
+.pide-n,.pide-msg{margin-top:10px;font-size:15px;color:var(--mute)}.pide-msg b{color:var(--ink)}
+.pide .arranca{margin-top:22px}
+/* ---------- área de empresa (prueba) y botón de acceso ---------- */
+.btn.cli.emp{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.cli.emp:hover{background:var(--ink);color:var(--paper)}
+.cli-quien button{border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:5px 13px;margin:0 0 6px 6px;font:600 13px Sora,sans-serif;color:var(--ink);cursor:pointer}
+.cli-quien button[aria-current=true]{background:var(--ink);color:var(--paper)}
+.emp-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:4px 18px;align-items:end;margin-top:10px}
+.emp-f .btn{justify-self:start;margin-top:12px;padding:12px 22px;font-size:15px}
+.emp-f select{width:100%;border:0;background:transparent;font:300 20px Sora,sans-serif;color:var(--ink);padding:8px 0}
+.emp-f .sube{border:0;padding:0;align-self:end}.emp-f .sube input{position:absolute;width:1px;height:1px;opacity:0}
+.emp-f .sube span{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;padding:11px 18px;font:600 14px Sora,sans-serif;cursor:pointer}
+.emp-f .sube span:before{content:"+";font-weight:800;margin-right:8px;color:var(--guia,var(--acc))}
+.emp-tot{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid var(--ink);margin:22px 0 0}
+.emp-tot div{padding:12px 14px;border-right:1.5px solid var(--ink)}.emp-tot div:last-child{border:0}
+.emp-tot dt,.emp-obra dt{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.emp-tot dd{font-weight:800;font-size:clamp(17px,2.4vw,28px);letter-spacing:-.03em;margin:2px 0 0}
+.emp-obras{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.emp-obra{text-align:left;border:1.5px solid var(--ink);background:transparent;padding:18px;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:background .2s}
+.emp-obra:hover{background:var(--soft)}
+.emp-obra>b{font-weight:800;font-size:22px;letter-spacing:-.03em}
+.emp-obra .barra-total{margin:6px 0 8px;height:8px}
+.emp-obra dl{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:0}.emp-obra dd{margin:0;font-weight:700;font-size:16px}
+.emp-l{list-style:none;margin:0;padding:0}
+.emp-l li{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}
+.emp-l li .mono{grid-column:1/-1;font-size:11px}
+.emp-l li>span:nth-child(2){grid-column:1/3;display:flex;align-items:center;gap:10px;min-width:0}
+.emp-l img{width:54px;height:40px;object-fit:cover;flex:none}
+.emp-l b{white-space:nowrap}
+.emp-l button{border:0;background:transparent;font:800 22px Sora,sans-serif;color:var(--guia,var(--acc));cursor:pointer;padding:0 6px;line-height:1}
+.emp-gente{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.emp-gente button{border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:9px 16px;font:600 15px Sora,sans-serif;color:var(--ink);cursor:pointer}
+.emp-gente button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.emp-av{list-style:none;margin:0;padding:0}.emp-av li{padding:10px 0;border-bottom:1px solid var(--line)}
+.emp-av label{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:16px}.emp-av input{grid-column:1/-1;width:100%;accent-color:var(--guia,var(--acc))}
+.cli-puerta .eti{margin:26px 0 4px;color:var(--mute)}
