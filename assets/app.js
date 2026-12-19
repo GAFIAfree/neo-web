@@ -97,7 +97,7 @@
     var hp = HOY.split('-');
     emp.innerHTML = '<h2 class="xl emp-hola"><span>Hola, Marcos<i class="acc">.</i></span><small>' + (+hp[2]) + '·' + hp[1] + '·' + hp[0].slice(2) + '</small></h2><p class="emp-cuantas">' + D.obras.length + (D.obras.length === 1 ? ' obra' : ' obras') + ' en marcha.</p>' +
       '<dl class="emp-tot"><div><dt>Gastado</dt><dd>' + eur(G, 1) + '</dd></div><div><dt>Cobrado</dt><dd>' + eur(C, 1) + '</dd></div><div><dt>Por cobrar</dt><dd>' + eur(P - C, 1) + '</dd></div></dl>' +
-      '<div class="cab mono"><span>Tus obras</span><span>Toca una para apuntar</span></div><div class="emp-obras">' + D.obras.map(tarjeta).join('') + '</div>' +
+      '<p class="emp-tus mono">Tus obras</p><div class="emp-obras">' + D.obras.map(tarjeta).join('') + '</div>' +
       '<p class="arranca"><button type="button" class="btn line" data-reinicia>Volver a los datos de ejemplo</button><button type="button" class="btn line" data-sal>Salir</button></p>';
   }
   // PRUEBAS: el tique escaneado se guarda además en Drive (04_PROYECTOS/NEO/01_APP_PRUEBAS/<obra>/01_GASTOS) a través de un script de Google
