@@ -236,11 +236,17 @@
     return '<li><span class="mono">' + fecha(f) + '</span><span>' + t + '</span>' + imp + quita(que + ':' + k, 'data-quita') + '</li>';
   }
   function det(k, tit, dato, cuerpo) { return '<details class="emp-d" data-k="' + k + '"' + (AB[k] ? ' open' : '') + '><summary><span>' + tit + '</span><b>' + dato + '</b><i></i></summary><div class="emp-dc">' + cuerpo + '</div></details>'; }
-  function dias(o) {   // de la fecha de inicio a hoy, sin domingos
-    if (!o.inicio) return [iso()];
-    var p = o.inicio.split('-'), x = new Date(+p[0], +p[1] - 1, +p[2]), fin = new Date(), a = [];
-    do { if (x.getDay()) a.push(iso(x)); x.setDate(x.getDate() + 1); } while (x <= fin && a.length < 200);
-    return a;
+  function dias(o) {   // de la fecha de inicio a hoy, sin domingos, más los días añadidos a mano (los que vienen, o un domingo). El más reciente, arriba
+    var a = [iso()];
+    if (o.inicio) { var p = o.inicio.split('-'), x = new Date(+p[0], +p[1] - 1, +p[2]), fin = new Date(); a = [];
+      do { if (x.getDay()) a.push(iso(x)); x.setDate(x.getDate() + 1); } while (x <= fin && a.length < 400); }
+    Object.keys(o.personal).concat(o.masdias || []).forEach(function (f) { if (a.indexOf(f) < 0) a.push(f); });
+    return a.sort().reverse();
+  }
+  function sigue(o) {   // el próximo día de trabajo que aún no está en la lista
+    var ya = dias(o), x = new Date(); x.setHours(12);
+    do { x.setDate(x.getDate() + 1); } while ((!x.getDay() || x.getDay() === 6 || ya.indexOf(iso(x)) >= 0));
+    return iso(x);
   }
   function obra(id) {
     var o = D.obras.filter(function (x) { return x.id === id; })[0]; if (!o) return lista(); abierta = id;
@@ -251,12 +257,15 @@
     var cGastos = '<p class="emp-dos"><label class="emp-b"><input type="file" accept="image/*" capture="environment" data-escanea>Escanear con cámara</label><button type="button" class="emp-b" data-form="fg" aria-expanded="' + !!AB.fg + '">Apuntar gasto</button></p>' +
       '<form class="emp-f emp-rap" data-mas="gastos"' + (AB.fg ? '' : ' hidden') + '><label>Concepto<input name="c" enterkeyhint="next"></label><label>Importe<input name="e" inputmode="decimal" placeholder="0,00" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>' +
       '<ul class="emp-l">' + o.gastos.map(function (x, k) { return [x, k]; }).reverse().map(function (a) { var x = a[0]; return fila(x.f, (x.s ? '<img src="' + src(x.s) + '" alt="">' : '') + '<span class="emp-cc"><input class="emp-ed" data-ed="' + a[1] + '" value="' + esc(x.c) + '" aria-label="Concepto">' + (x.dr ? '<small class="emp-dr ' + x.dr + '">' + DR[x.dr] + (x.dr === 'ok' && x.e == null ? ' · importe sin leer' + (x.id ? ' <button type="button" class="emp-relee" data-lee="' + a[1] + '">Leer otra vez</button>' : '') : '') + '</small>' : '') + '</span>', x.e, a[1], 'gastos', x.dr === 'sube' && x.e == null); }).join('') + '</ul>';
+    var todos = GENTE.concat(Object.keys(gente).concat(o.otros || []).filter(function (n, k, a) { return GENTE.indexOf(n) < 0 && a.indexOf(n) === k; }));   // el equipo, más quien haya venido alguna vez de fuera
     var cPers = dd.map(function (f) {
       var hay = o.personal[f] || [], k = 'd:' + f, sab = new Date(f + 'T12:00').getDay() === 6, nin = !hay.length && (!!o.personal[f] || sab);   // «Ninguno»: apuntado así, o sábado sin apuntar (no se trabaja)
       return '<details class="emp-dia" data-k="' + k + '"' + (AB[k] ? ' open' : '') + '><summary><span>' + fcorta(f) + '</span><b' + (hay.length ? '' : ' class="nadie"') + '>' + (hay.length ? esc(hay.join(', ')) : nin ? 'Ninguno' : 'Sin apuntar') + '</b><i></i></summary><ul class="sel-l" role="listbox" aria-multiselectable="true">' +
         '<li role="option" tabindex="0" data-dia="' + f + '" data-n="" aria-selected="' + nin + '">Ninguno</li>' +
-        GENTE.map(function (n) { return '<li role="option" tabindex="0" data-dia="' + f + '" data-n="' + n + '" aria-selected="' + (hay.indexOf(n) >= 0) + '">' + n + '</li>'; }).join('') + '</ul></details>';
+        todos.map(function (n) { return '<li role="option" tabindex="0" data-dia="' + f + '" data-n="' + esc(n) + '" aria-selected="' + (hay.indexOf(n) >= 0) + '">' + esc(n) + '</li>'; }).join('') + '</ul>' +
+        '<form class="emp-f emp-nt" data-mas="otro" data-f="' + f + '"><label>Otra persona<input name="t" placeholder="Nombre" autocapitalize="words" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form></details>';
     }).join('');
+    cPers = '<form class="emp-fila emp-masdia" data-mas="dia"><span class="mono">Otro día</span><input name="f" type="date" value="' + sigue(o) + '" aria-label="Fecha"><button class="btn" type="submit">Añadir</button></form>' + cPers;
     var cDin = '<dl class="emp-tot"><div><dt>Hucha 1</dt><dd>' + eur(h1, 1) + '</dd></div><div><dt>Hucha 2</dt><dd>' + eur(h2, 1) + '</dd></div><div><dt>Por cobrar</dt><dd>' + eur(Math.max(0, (o.presupuesto || 0) - h1 - h2), 1) + '</dd></div></dl>' +
       '<ul class="emp-l">' + o.huchas.map(function (x, k) { return fila(x.f, 'Hucha ' + x.h, x.e, k, 'huchas'); }).join('') + '</ul>' +
       '<form class="emp-fila" data-mas="huchas"><span class="mono">' + fecha(HOY) + '</span><select name="h" aria-label="Hucha"><option value="1">Hucha 1</option><option value="2">Hucha 2</option></select><input name="e" inputmode="decimal" placeholder="0,00" aria-label="Importe" enterkeyhint="done"><button class="btn" type="submit">Guardar</button></form>';
@@ -319,6 +328,8 @@
       if (que === 'huchas') { if (!num(v('e'))) return; o.huchas.push({ f: HOY, h: +v('h'), e: num(v('e')) }); }
       if (que === 'fotos') { if (!s) return; o.fotos.unshift({ f: HOY, s: s, p: v('p') || 'Hoy' }); }
       if (que === 'inci') { if (!v('t')) return; o.inci.unshift({ f: HOY, e: v('e'), t: v('t'), x: v('x'), c: v('c'), s: s }); }
+      if (que === 'dia') { var nf = v('f'); if (!/^\d{4}-\d\d-\d\d$/.test(nf)) return; o.masdias = o.masdias || []; if (o.masdias.indexOf(nf) < 0) o.masdias.push(nf); AB['d:' + nf] = true; repinta(); return; }
+      if (que === 'otro') { var nn = v('t'), fo = f.getAttribute('data-f'); if (!nn) return; o.otros = o.otros || []; if (o.otros.indexOf(nn) < 0 && GENTE.indexOf(nn) < 0) o.otros.push(nn); var dq = o.personal[fo] = o.personal[fo] || []; if (dq.indexOf(nn) < 0) dq.push(nn); repinta(); return; }
       if (que === 'partida') { if (!v('t')) return; o.partidas.push([v('t'), 0, []]); AB['q:' + (o.partidas.length - 1)] = true; repinta(); return; }
       if (que === 'tarea') { if (!v('t')) return; var pp = o.partidas[+f.getAttribute('data-p')]; (pp[2] = pp[2] || []).push([v('t'), 0]); recalcula(pp); repinta(); var nt = emp.querySelector('.emp-nt[data-p="' + f.getAttribute('data-p') + '"] [name=t]'); if (nt) nt.focus(); return; }
       if (que === 'avisos') { if (!v('t')) return; o.avisos.unshift({ f: HOY, q: 'Marcos', t: v('t') }); }

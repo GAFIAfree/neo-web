@@ -1085,3 +1085,8 @@ form label.falta input::placeholder{color:#D5281F}
 
 /* 19/12 · obra real: tarea a medias (ni hecha ni por hacer) */
 .emp-par .sel-l li .emp-med{font-style:normal;font-size:12px;font-weight:600;color:var(--guia,#B4511B);white-space:nowrap}
+
+/* 19/12 · personal: añadir otro día (los que vienen) y a alguien de fuera del equipo */
+.emp-masdia{margin:0 0 10px}.emp-masdia input[type=date]{font:400 15px Sora,sans-serif;min-width:0}
+.emp-dia .emp-nt{margin:8px 0 10px}
+.emp-masdia{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:end}.emp-masdia .mono{grid-column:1/-1}.emp-masdia input[type=date]{width:100%;max-width:none}
