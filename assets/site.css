@@ -1091,6 +1091,11 @@ form label.falta input::placeholder{color:#D5281F}
 .emp-dia .emp-nt{margin:8px 0 10px}
 .emp-masdia{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:end}.emp-masdia .mono{grid-column:1/-1}.emp-masdia input[type=date]{width:100%;max-width:none}
 
+/* 19/12 · ficha: «Presupuesto acordado» al margen derecho, con la cifra pegada al € */
+.emp-ficha li.dosc>div:last-child{align-items:flex-end;text-align:right}
+.emp-ficha li.dosc>div:last-child .emp-ie{width:100%;justify-content:flex-end;gap:4px;align-items:baseline}
+.emp-ficha li.dosc>div:last-child .fi{flex:1 1 auto;min-width:0;width:100%;text-align:right}
+
 /* ===== OPCIÓN 2 · beige y taupe hacia tierras: fondo beige, letra café, acento tabaco; sin rojo, sin naranja chillón y sin negro ===== */
 /* 18/12: se probó fondo tabaco con acento beige y Gustavo lo descartó (se veía rojo). NO repetir. */
 .banda-neo{background:#4A3B30}
