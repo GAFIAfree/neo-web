@@ -893,6 +893,14 @@ form label.falta input::placeholder{color:#D5281F}
 .emp-dia .sel-l{animation:none;margin:0 0 10px;border-top:0;display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
 .emp-dia .sel-l li{padding:11px 0;font-size:15px}.emp-dia .sel-l li:last-child,.emp-dia .sel-l li:nth-last-child(2){border-bottom:0}
 
+/* móvil (19/12): fuera huecos muertos. Las fotos del equipo suben bajo el texto, y los bloques de color no dejan media pantalla vacía antes */
+@media (max-width:860px){
+  .socios{padding-top:4px}
+  .tira-eq + section{margin-top:38px}
+  .llamada{margin-top:40px}
+  .otros{padding-bottom:0}
+}
+
 /* ===== OPCIÓN 2 · beige y taupe hacia tierras: fondo beige, letra café, acento tabaco; sin rojo, sin naranja chillón y sin negro ===== */
 /* 18/12: se probó fondo tabaco con acento beige y Gustavo lo descartó (se veía rojo). NO repetir. */
 .banda-neo{background:#4A3B30}
