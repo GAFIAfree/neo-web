@@ -1047,6 +1047,16 @@ form label.falta input::placeholder{color:#D5281F}
 .emp-cc{flex:1 1 auto}
 .emp-ley{font-size:13px;font-weight:600;color:var(--guia,var(--acc));white-space:nowrap;animation:reqp 1.4s ease-in-out infinite}
 
+/* lema: «diseñamos» tan grande como «Reformas y construcción.», con «también,» pequeño al lado en el mismo renglón; debajo, «contigo ;)» */
+.titular h1 .dis{white-space:nowrap}
+@media (max-width:860px){
+  .titular h1 .dis{display:block;line-height:1;margin-top:.12em}
+  .titular h1 .gr2{font-size:clamp(43px,12.6vw,60px);letter-spacing:-.055em;line-height:.94}
+  .titular h1 .tb{font-size:clamp(16px,4.6vw,22px);font-weight:300;letter-spacing:-.02em}
+  .titular h1 .cont{margin-top:.02em}
+}
+@media (max-width:860px) and (max-height:700px){.titular h1 .gr2{font-size:clamp(38px,11.4vw,54px)}}
+
 /* ===== OPCIÓN 2 · beige y taupe hacia tierras: fondo beige, letra café, acento tabaco; sin rojo, sin naranja chillón y sin negro ===== */
 /* 18/12: se probó fondo tabaco con acento beige y Gustavo lo descartó (se veía rojo). NO repetir. */
 .banda-neo{background:#4A3B30}
