@@ -48,7 +48,7 @@
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
-  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797666168';
+  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797666848';
   var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- aparición al bajar
@@ -795,34 +795,37 @@
   function telOk(t) { var x = String(t).replace(/[\s().-]/g, ''); return /^(\+34|0034)?[6789]\d{8}$/.test(x) || /^(\+|00)(?!34)\d{8,15}$/.test(x); }   // España: 9 cifras; otro país: con su prefijo
   ['nombre', 'donde'].forEach(function (x) { f.elements[x].addEventListener('input', function () { if (this.value.trim()) this.closest('label').classList.remove('falta'); }); });
   f.elements.tel.addEventListener('input', function () { if (telOk(this.value)) this.closest('label').classList.remove('falta'); });
+  function mailOk(t) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(t).trim()); }
+  f.elements.email.addEventListener('input', function () { if (mailOk(this.value)) this.closest('label').classList.remove('falta'); });
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     var v = function (x) { return (f.elements[x].value || '').trim(); }, telVacio = !v('tel').replace(/^\+?\d{0,3}$/, ''), faltan = [];
-    if (!v('donde')) faltan.push('donde'); if (!v('nombre')) faltan.push('nombre'); if (!telOk(v('tel'))) faltan.push('tel');
-    ['donde', 'nombre', 'tel'].forEach(function (x) { f.elements[x].closest('label').classList.toggle('falta', faltan.indexOf(x) > -1); });   // lo que falta, en rojo y parpadeando
+    if (!v('donde')) faltan.push('donde'); if (!v('nombre')) faltan.push('nombre'); if (!telOk(v('tel'))) faltan.push('tel'); if (!mailOk(v('email'))) faltan.push('email');
+    ['donde', 'nombre', 'tel', 'email'].forEach(function (x) { f.elements[x].closest('label').classList.toggle('falta', faltan.indexOf(x) > -1); });   // lo que falta, en rojo y parpadeando
     if (faltan.length) {
-      var nom = { donde: 'dónde es la obra', nombre: 'tu nombre', tel: telVacio ? 'tu teléfono' : 'un teléfono válido' }, lista = faltan.map(function (x) { return nom[x]; });
+      var nom = { donde: 'dónde es la obra', nombre: 'tu nombre', tel: telVacio ? 'tu teléfono' : 'un teléfono válido', email: v('email') ? 'un email válido' : 'tu email' }, lista = faltan.map(function (x) { return nom[x]; });
       msg.hidden = false;
       msg.textContent = faltan.length === 1 && faltan[0] === 'tel' && !telVacio ? 'Ese teléfono no parece válido. Revísalo: 9 cifras, o con el prefijo de tu país.' : 'Nos falta ' + (lista.length > 1 ? lista.slice(0, -1).join(', ') + ' y ' + lista[lista.length - 1] : lista[0]) + ' para poder contestarte.';
       f.elements[faltan[0]].scrollIntoView({ block: 'center', behavior: 'smooth' }); return;
     }
     var k = elegidos.length, arch = elegidos.slice();
     // el mensaje, con el formato de WhatsApp: *negrita* y _cursiva_. La línea de fotos se decide al final (con sus enlaces, si han subido)
-    function mensaje(fot) {   // títulos en mayúscula y negrita, con el emoji detrás para que todo lo demás quede alineado con el título
-      var t = ['*¡HOLA, EQUIPO NEO!* 👋', 'Quiero un *presupuesto*.', '', '*¿QUÉ?* 🏠'];
+    function mensaje(adj) {   // títulos en mayúscula y negrita, con su emoji delante; los adjuntos, al final, tras una línea de puntos
+      var t = ['*¡HOLA, EQUIPO NEO!* 👋', 'Quiero un *presupuesto*.', '', '🏠 *¿QUÉ?*'];
       if (v('texto')) t.push(v('texto').replace(/\s*\n+\s*/g, ' '));
       t.push('Cómo: _' + (v('modo') || 'sin decidir') + '_');
-      t = t.concat(fot);
-      t.push('', '*¿DÓNDE?* 📍', v('donde'));
-      if (v('cuando')) t.push('', '*¿CUÁNDO?* 🗓️', v('cuando'));
-      t.push('', '*CLIENTE* 🙋', v('nombre'), '📞 ' + v('tel'), '', '_Enviado desde neocontigo.es_');
+      t.push('', '📍 *¿DÓNDE?*', v('donde'));
+      if (v('cuando')) t.push('', '🗓️ *¿CUÁNDO?*', v('cuando'));
+      t.push('', '🙋 *CLIENTE*', v('nombre'), v('tel'), v('email'));
+      if (adj && adj.length) t = t.concat(['', '- - - - - - - - - - - - - - -', '📎 *ADJUNTOS*'], adj);
+      t.push('', '_Enviado desde neocontigo.es_');
       return t.join('\n');
     }
     var base = ((document.querySelector('a[data-wa]') || {}).href || '').split('?')[0];
     msg.hidden = false;
     if (!k) {   // sin fotos: WhatsApp directo, con todo escrito
       msg.innerHTML = '<b>Se abre WhatsApp con todo escrito.</b> Pulsa enviar.';
-      window.open(base + '?text=' + encodeURIComponent(mensaje(['Fotos y planos: _todavía no_'])), '_blank'); return;
+      window.open(base + '?text=' + encodeURIComponent(mensaje([])), '_blank'); return;
     }
     // con fotos (19/12): primero suben a la carpeta de presupuestos y el WhatsApp se abre directo, con el enlace de cada una dentro del mensaje.
     // La pestaña se abre YA (con el toque del botón) para que el móvil no la bloquee, y se manda a WhatsApp cuando terminan de subir
@@ -841,8 +844,9 @@
       return aTexto(ft).then(function (du) { return fetch(GAS, { method: 'POST', body: JSON.stringify({ clave: 'neo-pruebas-2026', tipo: 'presupuestos', obra: 'web', quien: v('nombre'), n: i + 1, datos: du }) }); })
         .then(function (r) { return r.json(); }).catch(function () { return { ok: false }; });
     })).then(function (rs) {
-      var urls = rs.filter(function (r) { return r && r.ok && r.url; }).map(function (r) { return r.url; });
-      var fot = urls.length ? ['Fotos y planos: _' + urls.length + '_'].concat(urls) : ['Fotos y planos: _' + k + ' (te ' + (k === 1 ? 'lo' : 'los') + ' mando ahora por aquí)_'];
+      // cada adjunto va con su nombre («Imagen 1», «Documento 1») y un enlace corto de la casa, que abre el archivo guardado
+      var ni = 0, nd = 0, urls = rs.filter(function (r) { return r && r.ok && (r.k || r.url); });
+      var fot = urls.length ? urls.map(function (r) { return (r.pdf ? 'Documento ' + (++nd) : 'Imagen ' + (++ni)) + ': ' + (r.k ? 'https://neocontigo.es/v/?' + r.k : r.url); }) : ['_' + k + (k === 1 ? ' archivo: te lo mando' : ' archivos: te los mando') + ' ahora por aquí_'];
       var u = base + '?text=' + encodeURIComponent(mensaje(fot));
       bot.disabled = false;
       msg.innerHTML = urls.length === k ? '<b>Fotos subidas. Se abre WhatsApp con todo escrito.</b> Pulsa enviar.' : '<b>Se abre WhatsApp con todo escrito.</b> ' + (urls.length ? 'Alguna foto no ha subido: ' : 'Las fotos no han podido subir: ') + 'añádela ahí mismo con el clip.';
