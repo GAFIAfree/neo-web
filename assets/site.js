@@ -765,10 +765,12 @@
     var k = fotos.files.length; n.hidden = !k;
     n.textContent = k ? (k === 1 ? '1 archivo elegido' : k + ' archivos elegidos') + '. Se adjuntan en el WhatsApp al enviarlo.' : '';
   });
+  ['nombre', 'tel'].forEach(function (x) { f.elements[x].addEventListener('input', function () { if (this.value.trim()) this.closest('label').classList.remove('falta'); }); });
   f.addEventListener('submit', function (e) {
     e.preventDefault();
-    var v = function (x) { return (f.elements[x].value || '').trim(); }, falta = !v('nombre') ? 'nombre' : !v('tel') ? 'tel' : '';
-    if (falta) { msg.hidden = false; msg.textContent = 'Nos falta tu ' + (falta === 'tel' ? 'teléfono' : 'nombre') + ' para poder contestarte.'; f.elements[falta].focus(); return; }
+    var v = function (x) { return (f.elements[x].value || '').trim(); }, faltan = ['nombre', 'tel'].filter(function (x) { return !v(x); });
+    ['nombre', 'tel'].forEach(function (x) { f.elements[x].closest('label').classList.toggle('falta', faltan.indexOf(x) > -1); });   // lo que falta, en rojo y parpadeando
+    if (faltan.length) { msg.hidden = false; msg.textContent = 'Nos falta tu ' + (faltan.length === 2 ? 'nombre y tu teléfono' : faltan[0] === 'tel' ? 'teléfono' : 'nombre') + ' para poder contestarte.'; f.elements[faltan[0]].scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     var dis = f.querySelector('[data-tengo]').getAttribute('aria-pressed') === 'true', k = fotos.files.length;
     var t = ['Hola, quiero un presupuesto.', '', '· Cómo lo quiero: ' + (v('modo') || 'sin decidir'), '· Diseño: ' + (dis ? 'ya lo tengo' : 'no lo tengo'),
       '· Fotos o planos: ' + (k ? 'te mando ' + k + ' a continuación' : 'todavía no'), v('texto') ? '· ' + v('texto') : '', '', v('nombre') + ' · ' + v('tel')].filter(function (x, i) { return x !== '' || i === 1 || i === 6; }).join('\n');
@@ -802,4 +804,43 @@
   d.addEventListener('pointerup', fin, true); d.addEventListener('pointercancel', fin, true);
   d.addEventListener('dblclick', function (e) { if (e.target.closest && e.target.closest('.visor .duo')) limpia(); });
   d.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.visor button')) limpia(); }, true);
+})();
+
+/* desplegables propios: cada <select> se queda dentro (guarda el valor y sigue valiendo para el formulario) y lo que se ve y se toca es nuestro */
+(function () {
+  var d = document;
+  function viste(s) {
+    if (s.getAttribute('data-ok') || s.multiple) return; s.setAttribute('data-ok', '1'); s.tabIndex = -1;
+    var c = d.createElement('div'); c.className = 'sel';
+    var b = d.createElement('button'); b.type = 'button'; b.className = 'sel-b'; b.setAttribute('aria-haspopup', 'listbox'); b.setAttribute('aria-expanded', 'false'); b.innerHTML = '<span></span><i></i>';
+    var l = d.createElement('ul'); l.className = 'sel-l'; l.setAttribute('role', 'listbox'); l.hidden = true;
+    function pinta() {
+      var o = s.options[s.selectedIndex]; b.firstChild.textContent = o ? o.text : ''; b.classList.toggle('vacio', !o || o.value === '');
+      [].forEach.call(l.children, function (li) { li.setAttribute('aria-selected', String(+li.getAttribute('data-i') === s.selectedIndex)); });
+    }
+    [].forEach.call(s.options, function (o, i) {
+      if (o.value === '' && i === 0 && s.options.length > 1 && /elige/i.test(o.text)) return;   // la invitación no es una opción
+      var li = d.createElement('li'); li.setAttribute('role', 'option'); li.tabIndex = -1; li.setAttribute('data-i', i); li.textContent = o.text; l.appendChild(li);
+    });
+    function abre(si) { l.hidden = !si; c.classList.toggle('ab', si); b.setAttribute('aria-expanded', String(si)); }
+    b.addEventListener('click', function (e) { e.preventDefault(); abre(l.hidden); });
+    l.addEventListener('click', function (e) {
+      var li = e.target.closest('li'); if (!li) return; e.preventDefault();
+      s.selectedIndex = +li.getAttribute('data-i'); pinta(); abre(false); s.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    c.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { abre(false); b.focus(); }
+      else if ((e.key === 'Enter' || e.key === ' ') && e.target.tagName === 'LI') { e.preventDefault(); e.target.click(); b.focus(); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault(); if (l.hidden) abre(true);
+        var k = [].indexOf.call(l.children, d.activeElement) + (e.key === 'ArrowDown' ? 1 : -1); k = Math.max(0, Math.min(l.children.length - 1, k)); l.children[k].focus();
+      }
+    });
+    d.addEventListener('click', function (e) { if (!c.contains(e.target)) abre(false); });
+    s.addEventListener('change', pinta);
+    c.appendChild(b); c.appendChild(l); s.parentNode.insertBefore(c, s); pinta();
+  }
+  function todos() { [].forEach.call(d.querySelectorAll('select'), viste); }
+  todos();
+  if (window.MutationObserver) new MutationObserver(todos).observe(d.body, { childList: true, subtree: true });   // los formularios que pinta el área de empresa
 })();

@@ -828,6 +828,30 @@ html{touch-action:pan-x pan-y}
 .emp-av label{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:16px}.emp-av input{grid-column:1/-1;width:100%;accent-color:var(--guia,var(--acc))}
 .cli-puerta .eti{margin:26px 0 4px;color:var(--mute)}
 
+/* desplegables propios (19/12): nada del gris del sistema ni de su marco; se abren hacia abajo, en la línea de la casa */
+select[data-ok]{position:absolute!important;opacity:0;pointer-events:none;width:1px;height:1px}
+.sel{position:relative;--g:var(--guia,var(--acc))}
+.sel-b{width:100%;display:flex;justify-content:space-between;align-items:center;gap:14px;border:0;background:transparent;font:300 clamp(18px,2vw,24px) Sora,sans-serif;color:var(--ink);padding:8px 0;text-align:left;cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent}
+.sel-b:focus,.sel-b:focus-visible,.sel-l li:focus,.sel-l li:focus-visible{outline:0}
+.sel-b.vacio span{color:var(--mute)}
+.sel-b i{flex:none;width:17px;height:17px;margin-right:4px;background:linear-gradient(var(--g),var(--g)) center/100% 2.5px no-repeat,linear-gradient(var(--g),var(--g)) center/2.5px 100% no-repeat;transition:background-size .25s,transform .3s}
+.sel.ab .sel-b i{background-size:100% 2.5px,2.5px 0;transform:rotate(180deg)}
+.sel-l{list-style:none;margin:6px 0 0;padding:0;border-top:1px solid var(--line);animation:selab .3s ease both}
+.sel-l[hidden]{display:none}
+.sel-l li{display:flex;align-items:center;gap:12px;padding:15px 4px 15px 0;border-bottom:1px solid var(--line);font:400 clamp(16px,1.5vw,19px) Sora,sans-serif;color:var(--ink);cursor:pointer;transition:padding .2s,color .2s,background .2s;-webkit-tap-highlight-color:transparent}
+.sel-l li:last-child{border-bottom:0}
+.sel-l li:before{content:"";flex:none;width:7px;height:7px;border-radius:50%;border:1.5px solid var(--ink);transition:background .2s,border-color .2s}
+.sel-l li:hover,.sel-l li:focus-visible{padding-left:8px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.sel-l li[aria-selected=true]{font-weight:700;color:var(--g)}
+.sel-l li[aria-selected=true]:before{background:var(--g);border-color:var(--g)}
+@keyframes selab{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.emp-f .sel-b{font:300 20px Sora,sans-serif}.emp-f .sel-l li{font-size:16px;padding:12px 4px 12px 0}
+/* presupuesto sin nombre o sin teléfono: lo que falta se pone en rojo y parpadea hasta que se escribe */
+form label.falta{color:#D5281F;border-color:#D5281F;animation:falta 1s steps(1,end) infinite}
+form label.falta input::placeholder{color:#D5281F}
+@keyframes falta{0%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){form label.falta{animation:none}}
+
 /* ===== OPCIÓN 2 · beige y taupe hacia tierras: fondo beige, letra café, acento tabaco; sin rojo, sin naranja chillón y sin negro ===== */
 /* 18/12: se probó fondo tabaco con acento beige y Gustavo lo descartó (se veía rojo). NO repetir. */
 .banda-neo{background:#4A3B30}
