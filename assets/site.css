@@ -937,6 +937,12 @@ form label.falta input::placeholder{color:#D5281F}
 .emp-hola small{font-weight:300;font-size:clamp(15px,1.6vw,20px);letter-spacing:.02em;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
 .emp-cuantas{font-weight:800;font-size:clamp(19px,2vw,26px);letter-spacing:-.02em;margin:6px 0 0}
 
+/* móvil (19/12): la primera pantalla, con más cuerpo. «Reformas y construcción.» arriba y en grande; debajo, el resto; todo centrado en el hueco */
+@media (max-width:860px){
+  .titular h1{font-size:clamp(24px,6.7vw,31px);line-height:1.17;padding:6px 0 78px}
+  .titular h1 .gr{display:block;font-size:clamp(43px,12.6vw,60px);line-height:.94;letter-spacing:-.055em;margin:0 0 .36em -.02em}
+}
+
 /* ===== OPCIÓN 2 · beige y taupe hacia tierras: fondo beige, letra café, acento tabaco; sin rojo, sin naranja chillón y sin negro ===== */
 /* 18/12: se probó fondo tabaco con acento beige y Gustavo lo descartó (se veía rojo). NO repetir. */
 .banda-neo{background:#4A3B30}
