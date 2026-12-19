@@ -956,3 +956,13 @@ form label.falta input::placeholder{color:#D5281F}
 .pide label .sel-b.vacio span{color:var(--mute)}
 .pide label .sel-l li{font:400 16px/1.3 Sora,sans-serif}
 .pide label.falta input::placeholder,.pide label.falta .sel-b.vacio span{color:#D5281F}
+
+/* presupuesto: «* requerido», pequeñito y en rojo junto al título. Si se intenta enviar sin rellenarlo, es ese letrero el que parpadea, suave (ya no se pone todo el campo en rojo) */
+.pide .tit{display:block}
+.pide .req{font:600 11px Sora,sans-serif;font-style:normal;color:#D5281F;margin-left:9px;letter-spacing:.02em;vertical-align:.15em;white-space:nowrap}
+.pide .req.solo{display:none}
+.pide label.falta{color:var(--ink);border-color:var(--ink);animation:none}
+.pide label.falta .req{display:inline;animation:reqp 1.5s ease-in-out infinite}
+.pide label.falta input::placeholder,.pide label.falta .sel-b.vacio span{color:var(--mute)}
+@keyframes reqp{0%,100%{opacity:1}50%{opacity:.22}}
+@media (prefers-reduced-motion:reduce){.pide label.falta .req{animation:none}}
