@@ -48,7 +48,7 @@
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
-  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797669346';
+  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797669415';
   var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- aparición al bajar
@@ -819,14 +819,14 @@
     var k = elegidos.length, arch = elegidos.slice();
     // el mensaje, con el formato de WhatsApp: *negrita* y _cursiva_. La línea de fotos se decide al final (con sus enlaces, si han subido)
     function mensaje(adj) {   // títulos en mayúscula y negrita, con su emoji delante; los adjuntos, al final, tras una línea de puntos
-      var t = ['*¡HOLA, EQUIPO NEO!* 👋', 'Quiero un *presupuesto*.', '', '🏠 *¿QUÉ?*'];
+      var t = ['*¡HOLA, EQUIPO NEO CONTIGO!* 👋', 'Quiero un *presupuesto*.', '', '🏠 *¿QUÉ?*'];
       if (v('texto')) t.push(v('texto').replace(/\s*\n+\s*/g, ' '));
       t.push('Cómo: _' + v('modo') + '_');
       t.push('', '📍 *¿DÓNDE?*', v('donde'));
       t.push('', '🗓️ *¿CUÁNDO?*', v('cuando'));
       t.push('', '🙋 *CLIENTE*', v('nombre'), v('tel')); if (v('email')) t.push(v('email'));
       if (adj && adj.length) t = t.concat(['', '- - - - - - - - - - - - - - -', '📎 *ADJUNTOS*'], adj);
-      t.push('', '_Enviado desde neocontigo.es_');
+      t.push('', '_Enviado desde la web de NEO CONTIGO_');   // sin escribir el dominio: WhatsApp le pondría delante la tarjeta de la web
       return t.join('\n');
     }
     var base = ((document.querySelector('a[data-wa]') || {}).href || '').split('?')[0];
