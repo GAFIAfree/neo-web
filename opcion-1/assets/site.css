@@ -993,3 +993,7 @@ form label.falta input::placeholder{color:#D5281F}
 .emp-dia{--g:var(--guia,var(--acc))}
 .emp-par .sel-l li span{font-weight:400}
 .emp-par .sel-l li[aria-selected=true] span{font-weight:700;color:var(--ink)}
+
+/* entrada al área de empresa: solo correo, clave y un «Entrar» más grande, pegado a la clave */
+.emp-f .emp-entra{grid-column:1/-1;margin-top:14px}
+.emp-f .emp-entra .btn{margin-top:0;padding:16px 34px;font-size:18px}
