@@ -851,3 +851,44 @@ form label.falta{color:#D5281F;border-color:#D5281F;animation:falta 1s steps(1,e
 form label.falta input::placeholder{color:#D5281F}
 @keyframes falta{0%{opacity:1}50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){form label.falta{animation:none}}
+
+/* área de empresa (19/12): directa a los datos. Totales parejos, ficha de la obra y secciones desplegables */
+.emp-tot div{min-width:0;padding:12px 10px}
+.emp-tot dt,.emp-obra dt{white-space:nowrap;font-size:clamp(9.5px,2.7vw,11px);letter-spacing:.08em}
+.emp-tot dd{white-space:nowrap;font-size:clamp(14px,4.3vw,26px);font-variant-numeric:tabular-nums}
+.emp-obra dd{white-space:nowrap;font-variant-numeric:tabular-nums}
+.emp-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--ink);border-radius:999px;padding:11px 18px;font:600 15px Sora,sans-serif;color:var(--ink);background:transparent;cursor:pointer;text-decoration:none;text-align:center;-webkit-tap-highlight-color:transparent}
+.emp-b:hover,.emp-b[aria-expanded=true]{background:var(--ink);color:var(--paper)}
+.emp-b input{position:absolute;width:1px;height:1px;opacity:0}
+.emp-nav{display:flex;justify-content:space-between;gap:10px;margin:0 0 18px}
+.emp-t{font-weight:800;font-size:clamp(24px,3vw,34px);letter-spacing:-.03em;margin:0 0 6px}
+.emp-ficha{list-style:none;margin:0 0 22px;padding:0;border-top:2px solid var(--ink)}
+.emp-ficha li{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}
+.emp-ficha li>span{flex:0 0 100%;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.emp-ficha b{font-weight:700}
+.emp-ficha .emp-num{color:var(--ink);text-decoration:none;font-variant-numeric:tabular-nums;margin-left:auto}
+.emp-ic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--paper)}
+.emp-ic svg{width:19px;height:19px;fill:currentColor}
+.emp-ic:last-child{background:var(--guia,var(--acc))}
+.emp-d{border-top:2px solid var(--ink)}.emp-d:last-of-type{border-bottom:2px solid var(--ink)}
+.emp-d>summary,.emp-dia>summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent;outline:0}
+.emp-d>summary::-webkit-details-marker,.emp-dia>summary::-webkit-details-marker{display:none}
+.emp-d>summary{padding:17px 0;font-size:19px}
+.emp-d>summary span{font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.emp-d>summary b{margin-left:auto;font-weight:400;font-size:15px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.emp-d>summary i,.emp-dia>summary i{flex:none;width:15px;height:15px;--g:var(--guia,var(--acc));background:linear-gradient(var(--g),var(--g)) center/100% 2.5px no-repeat,linear-gradient(var(--g),var(--g)) center/2.5px 100% no-repeat;transition:background-size .25s}
+.emp-d[open]>summary i,.emp-dia[open]>summary i{background-size:100% 2.5px,2.5px 0}
+.emp-dc{padding:0 0 22px}
+.emp-dos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 6px}
+.emp-f[hidden]{display:none}
+.emp-rap{grid-template-columns:1.5fr 1fr auto;gap:0 14px;margin:6px 0 4px}.emp-rap .btn{margin:0 0 8px;align-self:end}
+@media (max-width:520px){.emp-rap{grid-template-columns:1fr 1fr}.emp-rap .btn{grid-column:1/-1;justify-self:stretch;justify-content:center;margin-top:10px}}
+.emp-pon{width:92px;border:0;border-bottom:1.5px solid var(--guia,var(--acc));background:transparent;font:600 16px Sora,sans-serif;color:var(--ink);text-align:right;padding:4px 0;outline:0}
+.emp-pon::placeholder{color:var(--guia,var(--acc));font-weight:400}
+.emp-dia{border-bottom:1px solid var(--line)}
+.emp-dia>summary{padding:13px 0;font-size:15px}
+.emp-dia>summary span{flex:none}
+.emp-dia>summary b{margin-left:auto;font-weight:700;text-align:right;min-width:0}
+.emp-dia>summary b.nadie{font-weight:400;color:var(--mute)}
+.emp-dia .sel-l{animation:none;margin:0 0 10px;border-top:0;display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+.emp-dia .sel-l li{padding:11px 0;font-size:15px}.emp-dia .sel-l li:last-child,.emp-dia .sel-l li:nth-last-child(2){border-bottom:0}
