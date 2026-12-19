@@ -1126,3 +1126,15 @@ form label.falta input::placeholder{color:#D5281F}
 .emp-par .sel-l li>button{align-self:start;padding:0 2px 0 6px;margin-top:-1px}
 .emp-par .sel-l li .emp-conf{grid-column:2/-1;justify-self:end}
 .emp-par .sel-l li .emp-peso{grid-column:2/-1}
+
+/* 19/12 · % hecho de cada partida, a mano: casilla antes del importe; el botón dibuja el avance */
+.emp-par .sel-l li{grid-template-columns:24px minmax(0,1fr) auto auto auto;column-gap:8px;cursor:default}
+.emp-par .sel-l li:before{cursor:pointer;background:conic-gradient(var(--g,#B4511B) var(--pc,0%),transparent 0);border-color:var(--ink)}
+.emp-par .sel-l li[aria-selected=true]:before{background:var(--g,#B4511B);border-color:var(--g,#B4511B)}
+.emp-par .sel-l li:not([style*="--pc:0%"]):before{border-color:var(--g,#B4511B)}
+.emp-pcl{display:inline-flex;align-items:baseline;gap:1px;white-space:nowrap;font-size:13.5px;color:var(--mute);padding-top:1px}
+.emp-pcl i{font-style:normal}
+.emp-pc{width:30px;border:0;border-bottom:1.5px solid var(--line);border-radius:0;background:transparent;font:600 13.5px Sora,sans-serif;color:var(--ink);text-align:right;padding:1px 0;outline:0;font-variant-numeric:tabular-nums}
+.emp-pc:focus{border-bottom-color:var(--guia,#B4511B)}
+.emp-par .sel-l li .emp-parte{min-width:54px}
+.emp-par .sel-l li .emp-conf,.emp-par .sel-l li .emp-peso{grid-column:2/-1}

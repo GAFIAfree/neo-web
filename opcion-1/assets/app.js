@@ -281,7 +281,7 @@
     var cPar = o.partidas.map(function (p, k) {
       var ts = p[2] || [], hechas = ts.filter(function (t) { return t[1] >= 1; }).length, medias = ts.filter(function (t) { return t[1] > 0 && t[1] < 1; }).length, kk = 'q:' + k, totp = suma(ts, peso) || 1;
       return '<details class="emp-dia emp-par" data-k="' + kk + '"' + (AB[kk] ? ' open' : '') + '><summary><span>' + esc(p[0]) + '</span><b' + (p[1] >= 100 ? ' class="hecha"' : p[1] ? '' : ' class="nadie"') + '>' + p[1] + ' %</b><i></i></summary>' +
-        '<ul class="sel-l" role="listbox" aria-multiselectable="true">' + ts.map(function (t, j) { return '<li role="option" tabindex="0" data-tarea="' + k + ':' + j + '" aria-selected="' + (t[1] >= 1) + '"' + (t[1] > 0 && t[1] < 1 ? ' class="amedias"' : '') + '><span>' + esc(t[0]) + '</span><b class="emp-parte">' + (o.real ? eur(peso(t), 1) : Math.round(peso(t) / totp * 100) + ' %') + '</b>' + quita(k + ':' + j, 'data-quita-t') + (o.real ? '</li>' :
+        '<ul class="sel-l" role="listbox" aria-multiselectable="true">' + ts.map(function (t, j) { return '<li role="option" tabindex="0" data-tarea="' + k + ':' + j + '" aria-selected="' + (t[1] >= 1) + '"' + ' style="--pc:' + Math.round((+t[1] || 0) * 100) + '%"><span>' + esc(t[0]) + '</span><label class="emp-pcl"><input class="emp-pc" inputmode="numeric" maxlength="3" value="' + Math.round((+t[1] || 0) * 100) + '" data-pc="' + k + ':' + j + '" aria-label="Porcentaje hecho de ' + esc(t[0]) + '"><i>%</i></label><b class="emp-parte">' + (o.real ? eur(peso(t), 1) : Math.round(peso(t) / totp * 100) + ' %') + '</b>' + quita(k + ':' + j, 'data-quita-t') + (o.real ? '</li>' :
           '<label class="emp-peso"><small>Cuánto pesa</small><input type="range" min="1" max="10" step="1" value="' + peso(t) + '" data-peso="' + k + ':' + j + '" aria-label="Peso de ' + esc(t[0]) + '"></label></li>'); }).join('') + '</ul>' +
         '<form class="emp-f emp-nt" data-mas="tarea" data-p="' + k + '"><label>Añadir a esta partida<input name="t" placeholder="Qué más hay que hacer" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>' +
         '<p class="emp-pn">' + hechas + ' de ' + ts.length + ' hechas' + (o.real && p[3] ? ' · ' + eur(p[3], 1) : '') + '</p></details>';
@@ -373,7 +373,8 @@
         return;
       }
     }
-    var qt = null, lt = e.target.closest('.emp-peso') ? null : e.target.closest('li[data-tarea]');
+    var qt = null, lt = e.target.closest('.emp-peso, .emp-pcl') ? null : e.target.closest('li[data-tarea]');
+    if (lt && e.clientX - lt.getBoundingClientRect().left > 46) lt = null;   // solo el botón de la izquierda; el texto no cambia nada al tocarlo
     if (qt) { var a1 = qt.getAttribute('data-quita-t').split(':'), p1 = o.partidas[+a1[0]]; p1[2].splice(+a1[1], 1); recalcula(p1); repinta(); return; }
     if (lt) { var a2 = lt.getAttribute('data-tarea').split(':'), p2 = o.partidas[+a2[0]], t2 = p2[2][+a2[1]]; t2[1] = t2[1] >= 1 ? 0 : 1; recalcula(p2); repinta(); return; }   // tarea hecha / por hacer: ajusta el % de su partida
     if (li && !li.dataset.n) { var fd = li.dataset.dia, ya = o.personal[fd] && !o.personal[fd].length; if (ya) delete o.personal[fd]; else o.personal[fd] = []; repinta(); return; }   // «Ninguno»: ese día no vino nadie (lista vacía, que no es lo mismo que sin apuntar)
@@ -402,6 +403,7 @@
       repinta(); return;
     }
     if (r.dataset.ed != null) { var tx = r.value.trim(); if (tx) ob.gastos[+r.dataset.ed].c = tx; repinta(); return; }   // corregir el concepto
+    if (r.dataset.pc != null) { var pc = r.dataset.pc.split(':'), pp2 = ob.partidas[+pc[0]], pv = Math.max(0, Math.min(100, Math.round(num(r.value)))); pp2[2][+pc[1]][1] = pv / 100; recalcula(pp2); repinta(); return; }   // % hecho de una partida, a mano
     if (r.dataset.peso != null) { var pa = r.dataset.peso.split(':'), pq = ob.partidas[+pa[0]]; pq[2][+pa[1]][2] = +r.value; recalcula(pq); repinta(); return; }   // peso de una tarea: reajusta el % de la partida
     if (r.dataset.part == null) { var s = r.closest('.sube'); if (s && r.files[0]) s.querySelector('span').textContent = 'Foto elegida ✓'; return; }
     var o = D.obras.filter(function (x) { return x.id === abierta; })[0]; o.partidas[+r.dataset.part][1] = +r.value; repinta();
