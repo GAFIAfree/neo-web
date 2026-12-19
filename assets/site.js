@@ -775,23 +775,25 @@
     n.textContent = k ? (k === 1 ? '1 archivo elegido' : k + ' archivos elegidos') + '. Se adjuntan en el WhatsApp al enviarlo.' : '';
   });
   function telOk(t) { var x = String(t).replace(/[\s().-]/g, ''); return /^(\+34|0034)?[6789]\d{8}$/.test(x) || /^(\+|00)(?!34)\d{8,15}$/.test(x); }   // España: 9 cifras; otro país: con su prefijo
-  f.elements.nombre.addEventListener('input', function () { if (this.value.trim()) this.closest('label').classList.remove('falta'); });
+  ['nombre', 'donde'].forEach(function (x) { f.elements[x].addEventListener('input', function () { if (this.value.trim()) this.closest('label').classList.remove('falta'); }); });
   f.elements.tel.addEventListener('input', function () { if (telOk(this.value)) this.closest('label').classList.remove('falta'); });
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     var v = function (x) { return (f.elements[x].value || '').trim(); }, telVacio = !v('tel').replace(/^\+?\d{0,3}$/, ''), faltan = [];
-    if (!v('nombre')) faltan.push('nombre'); if (!telOk(v('tel'))) faltan.push('tel');
-    ['nombre', 'tel'].forEach(function (x) { f.elements[x].closest('label').classList.toggle('falta', faltan.indexOf(x) > -1); });   // lo que falta, en rojo y parpadeando
+    if (!v('donde')) faltan.push('donde'); if (!v('nombre')) faltan.push('nombre'); if (!telOk(v('tel'))) faltan.push('tel');
+    ['donde', 'nombre', 'tel'].forEach(function (x) { f.elements[x].closest('label').classList.toggle('falta', faltan.indexOf(x) > -1); });   // lo que falta, en rojo y parpadeando
     if (faltan.length) {
+      var nom = { donde: 'dónde es la obra', nombre: 'tu nombre', tel: telVacio ? 'tu teléfono' : 'un teléfono válido' }, lista = faltan.map(function (x) { return nom[x]; });
       msg.hidden = false;
-      msg.textContent = faltan.length === 2 ? 'Nos falta tu nombre y un teléfono válido para poder contestarte.' : faltan[0] === 'nombre' ? 'Nos falta tu nombre para poder contestarte.' : telVacio ? 'Nos falta tu teléfono para poder contestarte.' : 'Ese teléfono no parece válido. Revísalo: 9 cifras, o con el prefijo de tu país.';
+      msg.textContent = faltan.length === 1 && faltan[0] === 'tel' && !telVacio ? 'Ese teléfono no parece válido. Revísalo: 9 cifras, o con el prefijo de tu país.' : 'Nos falta ' + (lista.length > 1 ? lista.slice(0, -1).join(', ') + ' y ' + lista[lista.length - 1] : lista[0]) + ' para poder contestarte.';
       f.elements[faltan[0]].scrollIntoView({ block: 'center', behavior: 'smooth' }); return;
     }
-    var dis = f.querySelector('[data-tengo]').getAttribute('aria-pressed') === 'true', k = fotos.files.length, arch = [].slice.call(fotos.files);
+    var k = fotos.files.length, arch = [].slice.call(fotos.files);
     // el mensaje, con el formato de WhatsApp: *negrita* y _cursiva_
     var t = ['*¡HOLA, EQUIPO NEO!* 👋', 'Quiero un *presupuesto*.', '', '🏠 *¿Qué quiero?*'];
     if (v('texto')) t.push('• ' + v('texto').replace(/\s*\n+\s*/g, ' '));
-    t.push('• Cómo: _' + (v('modo') || 'sin decidir') + '_', '• Diseño: _' + (dis ? 'ya lo tengo' : 'todavía no') + '_', '• Fotos o planos: _' + (k ? (k === 1 ? 'te mando 1' : 'te mando ' + k) + ' con este mensaje' : 'todavía no') + '_');
+    t.push('• Cómo: _' + (v('modo') || 'sin decidir') + '_', '• Fotos o planos: _' + (k ? (k === 1 ? 'te mando 1' : 'te mando ' + k) + ' con este mensaje' : 'todavía no') + '_');
+    t.push('', '📍 *¿Dónde?*', '• ' + v('donde'));
     if (v('cuando')) t.push('', '🗓️ *¿Para cuándo?*', '• ' + v('cuando'));
     t.push('', '🙋 *' + v('nombre') + '*', '📞 ' + v('tel'), '', '_Enviado desde neocontigo.es_');
     t = t.join('\n');

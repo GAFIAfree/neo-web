@@ -905,6 +905,12 @@ form label.falta input::placeholder{color:#D5281F}
 .cora-i{flex:none;width:.95em;height:.95em;fill:var(--ink);margin-left:.4em;vertical-align:-.14em}
 .sel-l li .cora-i{margin-left:-.2em}
 
+/* botón «Presupuesto CONTIGO» de la portada: el mismo amarillo, con el logo dentro */
+.btn.pres{gap:9px;align-items:center}
+.btn.pres svg{height:.8em;width:auto;fill:currentColor;display:block}
+.btn.pres svg .cora{fill:var(--guia,currentColor)}
+.pide .pide-fila{margin-top:22px}
+
 /* ===== OPCIÓN 2 · beige y taupe hacia tierras: fondo beige, letra café, acento tabaco; sin rojo, sin naranja chillón y sin negro ===== */
 /* 18/12: se probó fondo tabaco con acento beige y Gustavo lo descartó (se veía rojo). NO repetir. */
 .banda-neo{background:#4A3B30}
