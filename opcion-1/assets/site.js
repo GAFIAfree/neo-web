@@ -48,7 +48,7 @@
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
-  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797678669';
+  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797681197';
   var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- aparición al bajar
@@ -893,7 +893,8 @@
   var d = document;
   function cora(o) { return '<svg class="cora-i" viewBox="-10 -10 128 128" aria-hidden="true"><path d="' + o.getAttribute('data-cora') + '" transform="rotate(14 54 50)"/></svg>'; }   // el corazón de CONTIGO, con su misma inclinación
   function viste(s) {
-    if (s.getAttribute('data-ok') || s.multiple) return; s.setAttribute('data-ok', '1'); s.tabIndex = -1;
+    if (s.getAttribute('data-ok') || s.multiple || s.hasAttribute('data-nativo')) return;   // data-nativo: se queda como desplegable del sistema (unidad de un gasto)
+    s.setAttribute('data-ok', '1'); s.tabIndex = -1;
     var c = d.createElement('div'); c.className = 'sel';
     var b = d.createElement('button'); b.type = 'button'; b.className = 'sel-b'; b.setAttribute('aria-haspopup', 'listbox'); b.setAttribute('aria-expanded', 'false'); b.innerHTML = '<span></span><i></i>';
     var l = d.createElement('ul'); l.className = 'sel-l'; l.setAttribute('role', 'listbox'); l.hidden = true;

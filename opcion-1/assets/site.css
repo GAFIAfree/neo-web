@@ -1138,3 +1138,10 @@ form label.falta input::placeholder{color:#D5281F}
 .emp-pc:focus{border-bottom-color:var(--guia,#B4511B)}
 .emp-par .sel-l li .emp-parte{min-width:54px}
 .emp-par .sel-l li .emp-conf,.emp-par .sel-l li .emp-peso{grid-column:2/-1}
+
+/* 19/12 · unidad del gasto: desplegable fijo (con «Otra…») */
+.emp-gd select.emp-ud,.emp-gd input.emp-ud{flex:0 1 auto;min-width:0;max-width:92px;border:0;border-bottom:1px solid transparent;border-radius:0;background:transparent;font:400 12.5px Sora,sans-serif;color:var(--mute);padding:2px 0;outline:0;-webkit-appearance:none;appearance:none}
+.emp-gd select.emp-ud.sin{color:var(--guia,#B4511B)}.emp-gd input.emp-ud.nueva{border-bottom-color:var(--guia,#B4511B);color:var(--ink);width:92px}
+.emp-rap select.emp-ud,.emp-rap input.emp-ud{width:100%;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;background:transparent;font:300 20px Sora,sans-serif;color:var(--ink);padding:8px 0;outline:0;-webkit-appearance:none;appearance:none}
+.emp-rap select.emp-ud.sin{color:var(--mute)}
+.emp-rap select.emp-ud,.emp-rap input.emp-ud{border-bottom:0;font:300 22px Sora,sans-serif;padding:4px 0;height:auto;line-height:normal}

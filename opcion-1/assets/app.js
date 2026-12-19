@@ -239,10 +239,20 @@
     else if (e != null) imp = '<b>' + eur(e) + '</b>';
     if (que === 'gastos') { var x = leyendo && leyendo.g ? leyendo.g : {}, gk = 'data-g="' + k + ':';
       return '<li class="emp-g"><span class="emp-gd"><input type="date" ' + gk + 'f" value="' + (f || '') + '" aria-label="Fecha"' + (f ? '' : ' class="sin"') + '>' +
-        '<input ' + gk + 'q" inputmode="decimal" value="' + (x.q ? ncoma(x.q) : '') + '" placeholder="Cant." aria-label="Cantidad" size="4"><input ' + gk + 'u" value="' + esc(x.u || '') + '" placeholder="unidad" aria-label="Unidad" size="' + Math.max(5, (x.u || '').length + 1) + '" autocapitalize="off"><i>×</i>' +
+        '<input ' + gk + 'q" inputmode="decimal" value="' + (x.q ? ncoma(x.q) : '') + '" placeholder="Cant." aria-label="Cantidad" size="4">' + selUd(gk + 'u"', x.u || '') + '<i>×</i>' +
         '<input ' + gk + 'pu" inputmode="decimal" value="' + (x.pu != null && x.pu !== '' ? ncoma(x.pu) : '') + '" placeholder="Precio ud" aria-label="Precio por unidad" size="6"><i>€</i></span><span>' + t + '</span>' + imp + quita(que + ':' + k, 'data-quita') + '</li>'; }
     return '<li><span class="mono">' + fecha(f) + '</span><span>' + t + '</span>' + imp + quita(que + ':' + k, 'data-quita') + '</li>';
   }
+  var UDS = ['ud', 'saca', 'saco', 'palet', 'm', 'm²', 'm³', 'kg', 'l', 'rollo', 'trozo', 'pieza', 'perfil', 'caja', 'viaje', 'hora', 'día'];
+  function unidades() { var a = UDS.concat(D.unidades || []); D.obras.forEach(function (o) { o.gastos.forEach(function (g) { if (g.u && a.indexOf(g.u) < 0) a.push(g.u); }); }); return a; }
+  function selUd(attr, u) {   // desplegable de unidad: siempre las mismas, y «Otra…» para meter una nueva, que se queda en la lista
+    return '<select ' + attr + ' data-nativo class="emp-ud' + (u ? '' : ' sin') + '" aria-label="Unidad"><option value="">unidad</option>' + unidades().map(function (x) { return '<option' + (x === u ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '<option value="+">＋ Otra…</option></select>';
+  }
+  function otraUd(sel) {   // «Otra…»: el desplegable pasa a ser una casilla para escribirla
+    var i = d.createElement('input'); i.className = 'emp-ud nueva'; i.placeholder = 'nueva unidad'; i.setAttribute('autocapitalize', 'off'); i.setAttribute('aria-label', 'Nueva unidad'); i.size = 9;
+    if (sel.name) i.name = sel.name; if (sel.dataset.g) i.dataset.g = sel.dataset.g; sel.parentNode.replaceChild(i, sel); i.focus();
+  }
+  function apuntaUd(u) { if (u && unidades().indexOf(u) < 0) (D.unidades = D.unidades || []).push(u); }
   function det(k, tit, dato, cuerpo) { return '<details class="emp-d" data-k="' + k + '"' + (AB[k] ? ' open' : '') + '><summary><span>' + tit + '</span><b>' + dato + '</b><i></i></summary><div class="emp-dc">' + cuerpo + '</div></details>'; }
   function dias(o) {   // de la fecha de inicio a hoy, sin domingos, más los días añadidos a mano (los que vienen, o un domingo). El más reciente, arriba
     var a = [iso()];
@@ -263,7 +273,7 @@
     dd.forEach(function (f) { (o.personal[f] || []).forEach(function (n) { gente[n] = 1; }); });
     var cuantos = Object.keys(gente).length;
     var cGastos = '<p class="emp-dos"><label class="emp-b"><input type="file" accept="image/*" capture="environment" data-escanea>Escanear con cámara</label><button type="button" class="emp-b" data-form="fg" aria-expanded="' + !!AB.fg + '">Apuntar gasto</button></p>' +
-      '<form class="emp-f emp-rap" data-mas="gastos"' + (AB.fg ? '' : ' hidden') + '><label class="ancho">Concepto<input name="c" enterkeyhint="next"></label><label>Cantidad<input name="q" inputmode="decimal" placeholder="1" enterkeyhint="next"></label><label>Unidad<input name="u" placeholder="saca, m², rollo…" autocapitalize="off" enterkeyhint="next"></label><label>Precio ud<input name="pu" inputmode="decimal" placeholder="0,00" enterkeyhint="next"></label><label>Total<input name="e" inputmode="decimal" placeholder="se calcula solo" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>' +
+      '<form class="emp-f emp-rap" data-mas="gastos"' + (AB.fg ? '' : ' hidden') + '><label class="ancho">Concepto<input name="c" enterkeyhint="next"></label><label>Cantidad<input name="q" inputmode="decimal" placeholder="1" enterkeyhint="next"></label><label>Unidad' + selUd('name="u"', '') + '</label><label>Precio ud<input name="pu" inputmode="decimal" placeholder="0,00" enterkeyhint="next"></label><label>Total<input name="e" inputmode="decimal" placeholder="se calcula solo" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>' +
       '<ul class="emp-l">' + o.gastos.map(function (x, k) { return [x, k]; }).sort(function (a, b) { var fa = a[0].f || '', fb = b[0].f || ''; return fa === fb ? b[1] - a[1] : fa < fb ? 1 : -1; }).map(function (a) {   // lo último, arriba; sin fecha, al final
          var x = a[0]; return fila(x.f, (x.s ? '<img src="' + src(x.s) + '" alt="">' : '') + '<span class="emp-cc"><input class="emp-ed" data-ed="' + a[1] + '" value="' + esc(x.c) + '" aria-label="Concepto">' + (x.dr ? '<small class="emp-dr ' + x.dr + '">' + DR[x.dr] + (x.dr === 'ok' && x.e == null ? ' · importe sin leer' + (x.id ? ' <button type="button" class="emp-relee" data-lee="' + a[1] + '">Leer otra vez</button>' : '') : '') + '</small>' : '') + '</span>', x.e, a[1], 'gastos', { g: x, lee: x.dr === 'sube' && x.e == null }); }).join('') + '</ul>';
     var todos = GENTE.concat(Object.keys(gente).concat(o.otros || []).filter(function (n, k, a) { return GENTE.indexOf(n) < 0 && a.indexOf(n) === k; }));   // el equipo, más quien haya venido alguna vez de fuera
@@ -346,7 +356,7 @@
     }
     var que = f.getAttribute('data-mas'), o = D.obras.filter(function (x) { return x.id === abierta; })[0], file = f.elements.s && f.elements.s.files[0];
     function mete(s) {
-      if (que === 'gastos') { var gq = num(v('q')), gp = num(v('pu')), ge = num(v('e')) || Math.round(gq * gp * 100) / 100; if (!v('c') || !ge) { f.elements[v('c') ? (gq ? 'pu' : 'e') : 'c'].focus(); return; } if (gq && !gp) gp = Math.round(ge / gq * 100) / 100; o.gastos.push({ f: HOY, c: v('c'), q: gq || '', u: v('u'), pu: gp || '', e: ge, s: s }); repinta(); var c1 = emp.querySelector('.emp-rap [name=c]'); if (c1) c1.focus(); return; }
+      if (que === 'gastos') { var gq = num(v('q')), gp = num(v('pu')), ge = num(v('e')) || Math.round(gq * gp * 100) / 100; if (!v('c') || !ge) { f.elements[v('c') ? (gq ? 'pu' : 'e') : 'c'].focus(); return; } if (gq && !gp) gp = Math.round(ge / gq * 100) / 100; var gu = v('u') === '+' ? '' : v('u'); apuntaUd(gu); o.gastos.push({ f: HOY, c: v('c'), q: gq || '', u: gu, pu: gp || '', e: ge, s: s }); repinta(); var c1 = emp.querySelector('.emp-rap [name=c]'); if (c1) c1.focus(); return; }
       if (que === 'huchas') { if (!num(v('e'))) return; o.huchas.push({ f: HOY, h: +v('h'), e: num(v('e')) }); }
       if (que === 'fotos') { if (!s) return; o.fotos.unshift({ f: HOY, s: s, p: v('p') || 'Hoy' }); }
       if (que === 'inci') { if (!v('t')) return; o.inci.unshift({ f: HOY, e: v('e'), t: v('t'), x: v('x'), c: v('c'), s: s }); }
@@ -391,9 +401,10 @@
     var r = e.target, ob = D.obras.filter(function (x) { return x.id === abierta; })[0];
     if (r.hasAttribute('data-escanea')) { if (r.files[0]) tique(r.files[0], function (t) { if (!t) return; var g = { f: HOY, c: 'Tique escaneado', e: null, s: t.mini, dr: 'sube' }; ob.gastos.push(g); AB.g = 1; repinta(); aDrive(ob.id, t.grande, g); }); return; }   // foto y listo: entra con la fecha de hoy
     if (r.dataset.imp != null) { var im2 = r.dataset.imp.split(':'), nv = num(r.value), it = ob[im2[0]][+im2[1]]; if (nv > 0) { it.e = nv; if (it.q) it.pu = Math.round(nv / it.q * 100) / 100; } repinta(); return; }
+    if (r.matches('select.emp-ud') && r.value === '+') { otraUd(r); return; }
     if (r.dataset.g != null) {   // gasto: fecha, cantidad, unidad y precio ud se corrigen tocando; el total sale de cantidad × precio
       var ga = r.dataset.g.split(':'), gx = ob.gastos[+ga[0]], gc = ga[1];
-      if (gc === 'f') gx.f = /^\d{4}-\d{2}-\d{2}$/.test(r.value) ? r.value : null; else if (gc === 'u') gx.u = r.value.trim(); else gx[gc] = r.value.trim() === '' ? '' : num(r.value);
+      if (gc === 'f') gx.f = /^\d{4}-\d{2}-\d{2}$/.test(r.value) ? r.value : null; else if (gc === 'u') { apuntaUd(r.value.trim()); gx.u = r.value.trim(); } else gx[gc] = r.value.trim() === '' ? '' : num(r.value);
       if (gc !== 'f' && gc !== 'u' && gx.q && gx.pu !== '' && gx.pu != null) gx.e = Math.round(gx.q * gx.pu * 100) / 100;
       repinta(); return;
     }   // corregir un importe tocándolo
