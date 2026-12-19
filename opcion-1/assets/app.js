@@ -8,6 +8,9 @@
   function iso(x) { x = x || new Date(); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); }
   function semilla() {
     return { obras: [
+      // la obra REAL en curso (19/12): se va completando con sus datos; lo que falta sale como «Por completar»
+      { id: 'gustavo', nombre: 'Casa Gustavo', cliente: 'Gustavo', trato: 'Cliente', tel: '659 258 276', tipo: '', lugar: '', inicio: null, presupuesto: 0,
+        partidas: [], gastos: [], personal: {}, huchas: [], fotos: [], inci: [], avisos: [] },
       { id: 'carmen', nombre: 'Baño de Carmen', cliente: 'Carmen', trato: 'Clienta', tel: '659 258 276', tipo: 'Cambio de bañera por ducha', lugar: 'Leganés', inicio: '2026-12-14', presupuesto: 4800,
         partidas: [['Demolición y retirada', 100, [['Quitar bañera y sanitarios', 1], ['Picar azulejo viejo', 1], ['Levantar el suelo', 1], ['Bajar escombro y contenedor', 1]]],
           ['Fontanería y electricidad', 100, [['Tomas de agua nuevas', 1], ['Desagüe del plato de ducha', 1], ['Puntos de luz y enchufes', 1], ['Prueba de presión', 1]]],
@@ -56,10 +59,14 @@
           });
           x.rep1 = 1; try { localStorage.setItem(K, JSON.stringify(x)); } catch (e2) {}
         }
+        if (!x.rep2) {   // 19/12: entra Casa Gustavo, la primera, sin tocar lo ya apuntado
+          if (!x.obras.some(function (o) { return o.id === 'gustavo'; })) x.obras.unshift(semilla().obras[0]);
+          x.rep2 = 1; try { localStorage.setItem(K, JSON.stringify(x)); } catch (e3) {}
+        }
         return x;
       }
     } catch (e) {}
-    var n = semilla(); n.rep1 = 1; return n;
+    var n = semilla(); n.rep1 = 1; n.rep2 = 1; return n;
   }
   function guarda(x) { try { localStorage.setItem(K, JSON.stringify(x)); return true; } catch (e) { alert('No cabe más en este navegador de prueba. Borra alguna foto.'); return false; } }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -74,7 +81,8 @@
     var ts = p[2] || []; if (!ts.length) return;
     var tot = suma(ts, peso), he = suma(ts, function (t) { return t[1] ? peso(t) : 0; }); p[1] = Math.round(he / tot * 100);
   }
-  function avance(o) { return Math.round(suma(o.partidas, function (p) { return p[1]; }) / o.partidas.length); }
+  function avance(o) { return o.partidas.length ? Math.round(suma(o.partidas, function (p) { return p[1]; }) / o.partidas.length) : 0; }
+  function une(a) { return a.filter(function (x) { return x; }).join(' · '); }
   function achica(file, hecho, lado, cal) {   // las fotos se reducen antes de guardarlas
     var r = new FileReader(); r.onload = function () { var i = new Image(); i.onload = function () {
       var m = lado || 900, k = Math.min(1, m / Math.max(i.width, i.height)), c = d.createElement('canvas'); c.width = i.width * k; c.height = i.height * k;
@@ -87,7 +95,7 @@
     var dias = {}; o.fotos.forEach(function (f) { (dias[f.f] = dias[f.f] || []).push(f); });
     var orden = Object.keys(dias).sort().reverse(), h = '';
     // 19/12: fuera «Ejemplo · obra de muestra» y «Ver como…»: la clienta solo ve su obra
-    h += '<h2 class="xl">Hola, ' + esc(o.cliente) + '<span class="acc">.</span></h2><p class="cli-nota">' + esc(o.nombre) + ' · ' + esc(o.tipo) + ' · ' + esc(o.lugar) + '</p><p class="cli-nota"><b>Empezamos el ' + fecha(o.inicio, 1).toLowerCase() + '.</b></p>';
+    h += '<h2 class="xl">Hola, ' + esc(o.cliente) + '<span class="acc">.</span></h2><p class="cli-nota">' + esc(une([o.nombre, o.tipo, o.lugar])) + '</p>' + (o.inicio ? '<p class="cli-nota"><b>Empezamos el ' + fecha(o.inicio, 1).toLowerCase() + '.</b></p>' : '');
     h += '<div class="cab mono"><span>En qué punto está</span><span>' + avance(o) + ' % de la obra</span></div><ul class="cli-fases">' + o.partidas.map(function (p) {
       return '<li class="' + (p[1] >= 100 ? 'hecha' : p[1] ? 'curso' : '') + '"><div><span>' + esc(p[0]) + '</span><b>' + p[1] + ' %</b></div><div class="barra-total"><i style="width:' + p[1] + '%"></i></div></li>'; }).join('') + '</ul>';
     h += '<div class="cab mono"><span>Incidencias</span><span>' + o.inci.length + '</span></div><div class="cli-incis">' + (o.inci.length ? o.inci.map(function (i) {
@@ -135,8 +143,8 @@
   }
   function tarjeta(o) {
     var g = suma(o.gastos, function (x) { return x.e || 0; }), c = suma(o.huchas, function (x) { return x.e; }), hoy = (o.personal[HOY] || []);
-    return '<button type="button" class="emp-obra" data-abre="' + o.id + '"><b>' + esc(o.nombre) + '</b><span class="mono">' + esc(o.lugar) + ' · ' + avance(o) + ' %</span><div class="barra-total"><i style="width:' + avance(o) + '%"></i></div>' +
-      '<dl><div><dt>Gastado</dt><dd>' + eur(g, 1) + '</dd></div><div><dt>Cobrado</dt><dd>' + eur(c, 1) + '</dd></div><div><dt>Por cobrar</dt><dd>' + eur(o.presupuesto - c, 1) + '</dd></div><div><dt>Hoy</dt><dd>' + (hoy.length ? esc(hoy.join(', ')) : 'Nadie') + '</dd></div></dl></button>';
+    return '<button type="button" class="emp-obra" data-abre="' + o.id + '"><b>' + esc(o.nombre) + '</b><span class="mono">' + esc(une([o.lugar, avance(o) + ' %'])) + '</span><div class="barra-total"><i style="width:' + avance(o) + '%"></i></div>' +
+      '<dl><div><dt>Gastado</dt><dd>' + eur(g, 1) + '</dd></div><div><dt>Cobrado</dt><dd>' + eur(c, 1) + '</dd></div><div><dt>Por cobrar</dt><dd>' + eur(Math.max(0, (o.presupuesto || 0) - c), 1) + '</dd></div><div><dt>Hoy</dt><dd>' + (hoy.length ? esc(hoy.join(', ')) : 'Nadie') + '</dd></div></dl></button>';
   }
   function lista() {
     var G = suma(D.obras, function (o) { return suma(o.gastos, function (x) { return x.e || 0; }); }), C = suma(D.obras, function (o) { return suma(o.huchas, function (x) { return x.e; }); }), P = suma(D.obras, function (o) { return o.presupuesto; });
@@ -211,6 +219,7 @@
   }
   function det(k, tit, dato, cuerpo) { return '<details class="emp-d" data-k="' + k + '"' + (AB[k] ? ' open' : '') + '><summary><span>' + tit + '</span><b>' + dato + '</b><i></i></summary><div class="emp-dc">' + cuerpo + '</div></details>'; }
   function dias(o) {   // de la fecha de inicio a hoy, sin domingos
+    if (!o.inicio) return [iso()];
     var p = o.inicio.split('-'), x = new Date(+p[0], +p[1] - 1, +p[2]), fin = new Date(), a = [];
     do { if (x.getDay()) a.push(iso(x)); x.setDate(x.getDate() + 1); } while (x <= fin && a.length < 200);
     return a;
@@ -229,7 +238,7 @@
       return '<details class="emp-dia" data-k="' + k + '"' + (AB[k] ? ' open' : '') + '><summary><span>' + fcorta(f) + '</span><b' + (hay.length ? '' : ' class="nadie"') + '>' + (hay.length ? esc(hay.join(', ')) : 'Sin apuntar') + '</b><i></i></summary><ul class="sel-l" role="listbox" aria-multiselectable="true">' +
         GENTE.map(function (n) { return '<li role="option" tabindex="0" data-dia="' + f + '" data-n="' + n + '" aria-selected="' + (hay.indexOf(n) >= 0) + '">' + n + '</li>'; }).join('') + '</ul></details>';
     }).join('');
-    var cDin = '<dl class="emp-tot"><div><dt>Hucha 1</dt><dd>' + eur(h1, 1) + '</dd></div><div><dt>Hucha 2</dt><dd>' + eur(h2, 1) + '</dd></div><div><dt>Por cobrar</dt><dd>' + eur(o.presupuesto - h1 - h2, 1) + '</dd></div></dl>' +
+    var cDin = '<dl class="emp-tot"><div><dt>Hucha 1</dt><dd>' + eur(h1, 1) + '</dd></div><div><dt>Hucha 2</dt><dd>' + eur(h2, 1) + '</dd></div><div><dt>Por cobrar</dt><dd>' + eur(Math.max(0, (o.presupuesto || 0) - h1 - h2), 1) + '</dd></div></dl>' +
       '<ul class="emp-l">' + o.huchas.map(function (x, k) { return fila(x.f, 'Hucha ' + x.h, x.e, k, 'huchas'); }).join('') + '</ul>' +
       '<form class="emp-fila" data-mas="huchas"><span class="mono">' + fecha(HOY) + '</span><select name="h" aria-label="Hucha"><option value="1">Hucha 1</option><option value="2">Hucha 2</option></select><input name="e" inputmode="decimal" placeholder="0,00" aria-label="Importe" enterkeyhint="done"><button class="btn" type="submit">Guardar</button></form>';
     var cPar = o.partidas.map(function (p, k) {
@@ -251,12 +260,15 @@
     emp.innerHTML = '<p class="emp-nav"><a class="emp-b" href="../clientes/?obra=' + o.id + '" target="_blank" rel="noopener">Ver como cliente</a></p>' +
       '<h2 class="emp-t">' + esc(o.nombre) + '</h2>' +
       '<ul class="emp-ficha"><li class="quien"><span>' + esc(o.trato || 'Cliente') + '</span><b>' + esc(o.cliente) + '</b>' + (tel ? '<a class="emp-num" href="tel:+34' + tel + '">' + esc(o.tel) + '</a><a class="emp-ic" href="tel:+34' + tel + '" aria-label="Llamar">' + TELI + '</a><a class="emp-ic" href="https://wa.me/34' + tel + '?text=' + encodeURIComponent('¡Buenos días, ' + o.cliente + '!\n') + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + WAI + '</a>' : '') + '</li>' +
-      '<li><span>Obra</span><b>' + esc(o.tipo) + ' · ' + esc(o.lugar) + '</b></li><li><span>Inicio</span><b>' + fecha(o.inicio, 1) + '</b></li><li><span>Presupuesto acordado</span><b>' + eur(o.presupuesto) + '</b></li></ul>' +
+      '<li><span>Obra</span><input class="emp-ed fi" data-fi="tipo" value="' + esc(o.tipo || '') + '" placeholder="Por completar: qué obra es" aria-label="Obra"></li>' +
+      '<li><span>Lugar</span><input class="emp-ed fi" data-fi="lugar" value="' + esc(o.lugar || '') + '" placeholder="Por completar: dónde" aria-label="Lugar"></li>' +
+      '<li class="dosc"><div><span>Inicio</span><input class="emp-ed fi" type="date" data-fi="inicio" value="' + esc(o.inicio || '') + '" aria-label="Fecha de inicio"></div>' +
+      '<div><span>Presupuesto acordado</span><span class="emp-ie"><input class="emp-ed fi" data-fi="presupuesto" inputmode="decimal" value="' + (o.presupuesto ? ncoma(o.presupuesto) : '') + '" placeholder="Por completar" aria-label="Presupuesto acordado"><i>€</i></span></div></li></ul>' +
       det('h', 'Dinero recibido', eur(h1 + h2), cDin) +
       det('g', 'Gastos', eur(g), cGastos) +
       det('p', 'Personal', cuantos + (cuantos === 1 ? ' persona' : ' personas') + ' · ' + dd.length + (dd.length === 1 ? ' día' : ' días'), cPers) +
       det('c', 'Lo que ve el cliente', avance(o) + ' %', cCli).replace('class="emp-d"', 'class="emp-d cli"') +
-      det('q', 'Partidas', o.partidas.length + ' capítulos', cPar);
+      det('q', 'Partidas', o.partidas.length + (o.partidas.length === 1 ? ' capítulo' : ' capítulos'), cPar + '<form class="emp-f emp-nt emp-np" data-mas="partida"><label>Añadir partida<input name="t" placeholder="Nombre del capítulo: Demolición, Fontanería…" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>');
   }
   function repinta() { guarda(D); abierta ? obra(abierta) : lista(); }
   function num(t) {   // 69,03 · 69.03 (teclado con punto) · 1.500 · 1.500,50
@@ -278,6 +290,7 @@
       if (que === 'huchas') { if (!num(v('e'))) return; o.huchas.push({ f: HOY, h: +v('h'), e: num(v('e')) }); }
       if (que === 'fotos') { if (!s) return; o.fotos.unshift({ f: HOY, s: s, p: v('p') || 'Hoy' }); }
       if (que === 'inci') { if (!v('t')) return; o.inci.unshift({ f: HOY, e: v('e'), t: v('t'), x: v('x'), c: v('c'), s: s }); }
+      if (que === 'partida') { if (!v('t')) return; o.partidas.push([v('t'), 0, []]); AB['q:' + (o.partidas.length - 1)] = true; repinta(); return; }
       if (que === 'tarea') { if (!v('t')) return; var pp = o.partidas[+f.getAttribute('data-p')]; (pp[2] = pp[2] || []).push([v('t'), 0]); recalcula(pp); repinta(); var nt = emp.querySelector('.emp-nt[data-p="' + f.getAttribute('data-p') + '"] [name=t]'); if (nt) nt.focus(); return; }
       if (que === 'avisos') { if (!v('t')) return; o.avisos.unshift({ f: HOY, q: 'Marcos', t: v('t') }); }
       repinta();
@@ -314,6 +327,11 @@
     var r = e.target, ob = D.obras.filter(function (x) { return x.id === abierta; })[0];
     if (r.hasAttribute('data-escanea')) { if (r.files[0]) tique(r.files[0], function (t) { if (!t) return; var g = { f: HOY, c: 'Tique escaneado', e: null, s: t.mini, dr: 'sube' }; ob.gastos.push(g); AB.g = 1; repinta(); aDrive(ob.id, t.grande, g); }); return; }   // foto y listo: entra con la fecha de hoy
     if (r.dataset.imp != null) { var im2 = r.dataset.imp.split(':'), nv = num(r.value); if (nv > 0) ob[im2[0]][+im2[1]].e = nv; repinta(); return; }   // corregir un importe tocándolo
+    if (r.dataset.fi != null) {   // la ficha de la obra se corrige tocando cada dato
+      var fi = r.dataset.fi, fv = r.value.trim();
+      if (fi === 'presupuesto') ob.presupuesto = num(fv); else if (fi === 'inicio') ob.inicio = /^\d{4}-\d{2}-\d{2}$/.test(fv) ? fv : null; else ob[fi] = fv;
+      repinta(); return;
+    }
     if (r.dataset.ed != null) { var tx = r.value.trim(); if (tx) ob.gastos[+r.dataset.ed].c = tx; repinta(); return; }   // corregir el concepto
     if (r.dataset.peso != null) { var pa = r.dataset.peso.split(':'), pq = ob.partidas[+pa[0]]; pq[2][+pa[1]][2] = +r.value; recalcula(pq); repinta(); return; }   // peso de una tarea: reajusta el % de la partida
     if (r.dataset.part == null) { var s = r.closest('.sube'); if (s && r.files[0]) s.querySelector('span').textContent = 'Foto elegida ✓'; return; }

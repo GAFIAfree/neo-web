@@ -1071,6 +1071,18 @@ form label.falta input::placeholder{color:#D5281F}
 .emp-nav{justify-content:flex-end}
 .menu a.eq.mia{color:var(--guia,var(--acc));font-weight:800}
 
+/* ficha de la obra: cada dato se corrige tocándolo; lo que falta dice «Por completar» */
+.emp-ficha .fi{font-weight:700;font-size:14.5px;flex:1 1 100%}
+.emp-ficha .fi::placeholder{color:var(--guia,var(--acc));font-weight:400}
+.emp-ficha li.dosc{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start}
+.emp-ficha li.dosc>div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.emp-ficha li.dosc span:first-child{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.emp-ficha li.dosc .emp-ie{display:flex}.emp-ficha li.dosc .emp-ie i{font-size:14.5px}
+.emp-ficha input[type=date]{font-family:Sora,sans-serif;-webkit-appearance:none;appearance:none;min-height:24px}
+.emp-np{margin-top:14px}
+/* lema: «también,» con la misma letra y tamaño que el texto pequeño de arriba */
+@media (max-width:860px){.titular h1 .tb{font-size:inherit;font-weight:200;letter-spacing:inherit}}
+
 /* ===== OPCIÓN 2 · beige y taupe hacia tierras: fondo beige, letra café, acento tabaco; sin rojo, sin naranja chillón y sin negro ===== */
 /* 18/12: se probó fondo tabaco con acento beige y Gustavo lo descartó (se veía rojo). NO repetir. */
 .banda-neo{background:#4A3B30}
