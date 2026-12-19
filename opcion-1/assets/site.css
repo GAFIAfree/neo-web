@@ -1019,3 +1019,7 @@ form label.falta input::placeholder{color:#D5281F}
 .pide .tit{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .pide .req{margin-left:auto;vertical-align:0;transition:color .3s}
 .pide label.ok .req{color:var(--mute);font-weight:400}
+
+/* email: no es obligatorio, pero se anima a ponerlo; el letrero se va cuando ya está bien escrito */
+.pide .sug{margin-left:auto;font:400 11px Sora,sans-serif;font-style:normal;color:var(--acc);letter-spacing:.02em;white-space:nowrap}
+.pide label.ok .sug,.pide label.falta .sug{display:none}
