@@ -253,6 +253,32 @@
     if (sel.name) i.name = sel.name; if (sel.dataset.g) i.dataset.g = sel.dataset.g; var w = sel.previousElementSibling; if (w && w.classList.contains('sel')) w.parentNode.removeChild(w);   // fuera también el desplegable vestido
     sel.parentNode.replaceChild(i, sel); i.focus();
   }
+  // unidades sin repetir: «Sacas», «saca.» o «unidad» son la misma que ya hay; si solo se parece, se pregunta
+  var UD_ES = { unidad: 'ud', unidade: 'ud', u: 'ud', und: 'ud', metro: 'm', mt: 'm', mtr: 'm', ml: 'm', m2: 'm²', 'metro cuadrado': 'm²', 'metros cuadrado': 'm²', m3: 'm³', 'metro cubico': 'm³', 'metros cubico': 'm³', kilo: 'kg', kilogramo: 'kg', kgs: 'kg', litro: 'l', lt: 'l', bolsa: 'saco', pza: 'pieza', pz: 'pieza', h: 'hora', hr: 'hora', dia: 'día', jornada: 'día', porte: 'viaje' };
+  function llana(t) { t = String(t).toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[.\s]+$/g, '').replace(/\s+/g, ' '); if (t.length > 3) t = t.replace(/(es|s)$/, function (m) { return /[^aeiou]es$/.test(t) && m === 'es' ? '' : m === 's' ? '' : m; }); return t; }
+  function lejos(a, b) {   // letras de diferencia (hasta 2)
+    if (Math.abs(a.length - b.length) > 1) return 9; var i = 0, j = 0, n = 0;
+    while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++n > 1) return 9; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
+    return n + (a.length - i) + (b.length - j);
+  }
+  function parecida(u) {   // { u: la que ya hay, igual: true si es la misma }
+    var t = llana(u), lista = unidades(), k;
+    if (UD_ES[t]) return { u: UD_ES[t], igual: true };
+    for (k = 0; k < lista.length; k++) if (llana(lista[k]) === t) return { u: lista[k], igual: true };
+    if (t.length >= 4) for (k = 0; k < lista.length; k++) if (lista[k].length >= 4 && lejos(llana(lista[k]), t) === 1) return { u: lista[k], igual: false };
+    return null;
+  }
+  function dudaUd(inp, p) {   // «Ya hay una parecida»: usar esa o añadir la nueva
+    var q = inp.parentNode.querySelector('.emp-udq'); if (q) q.parentNode.removeChild(q);
+    q = d.createElement('span'); q.className = 'emp-udq'; q.innerHTML = 'Ya hay «' + esc(p.u) + '», parecida.<button type="button" data-udusa="' + esc(p.u) + '">Usar «' + esc(p.u) + '»</button><button type="button" data-udnueva>Añadir «' + esc(inp.value.trim()) + '»</button>';
+    inp.parentNode.insertBefore(q, inp.nextSibling);
+  }
+  function resuelveUd(inp) {   // devuelve la unidad buena, o null si hay que preguntar antes
+    var val = inp.value.trim(), p = val ? parecida(val) : null;
+    if (p && p.igual) { inp.value = p.u; return p.u; }
+    if (p && inp.dataset.ya !== val) { dudaUd(inp, p); return null; }
+    return val;
+  }
   function apuntaUd(u) { if (u && unidades().indexOf(u) < 0) (D.unidades = D.unidades || []).push(u); }
   function det(k, tit, dato, cuerpo) { return '<details class="emp-d" data-k="' + k + '"' + (AB[k] ? ' open' : '') + '><summary><span>' + tit + '</span><b>' + dato + '</b><i></i></summary><div class="emp-dc">' + cuerpo + '</div></details>'; }
   function dias(o) {   // de la fecha de inicio a hoy, sin domingos, más los días añadidos a mano (los que vienen, o un domingo). El más reciente, arriba
@@ -357,7 +383,7 @@
     }
     var que = f.getAttribute('data-mas'), o = D.obras.filter(function (x) { return x.id === abierta; })[0], file = f.elements.s && f.elements.s.files[0];
     function mete(s) {
-      if (que === 'gastos') { var gq = num(v('q')), gp = num(v('pu')), ge = num(v('e')) || Math.round(gq * gp * 100) / 100; if (!v('c') || !ge) { f.elements[v('c') ? (gq ? 'pu' : 'e') : 'c'].focus(); return; } if (gq && !gp) gp = Math.round(ge / gq * 100) / 100; var gu = v('u') === '+' ? '' : v('u'); apuntaUd(gu); o.gastos.push({ f: HOY, c: v('c'), q: gq || '', u: gu, pu: gp || '', e: ge, s: s }); repinta(); var c1 = emp.querySelector('.emp-rap [name=c]'); if (c1) c1.focus(); return; }
+      if (que === 'gastos') { var gq = num(v('q')), gp = num(v('pu')), ge = num(v('e')) || Math.round(gq * gp * 100) / 100; if (!v('c') || !ge) { f.elements[v('c') ? (gq ? 'pu' : 'e') : 'c'].focus(); return; } if (gq && !gp) gp = Math.round(ge / gq * 100) / 100; var gu = v('u') === '+' ? '' : v('u'), ui = f.querySelector('input.emp-ud'); if (ui) { gu = resuelveUd(ui); if (gu == null) return; } apuntaUd(gu); o.gastos.push({ f: HOY, c: v('c'), q: gq || '', u: gu, pu: gp || '', e: ge, s: s }); repinta(); var c1 = emp.querySelector('.emp-rap [name=c]'); if (c1) c1.focus(); return; }
       if (que === 'huchas') { if (!num(v('e'))) return; o.huchas.push({ f: HOY, h: +v('h'), e: num(v('e')) }); }
       if (que === 'fotos') { if (!s) return; o.fotos.unshift({ f: HOY, s: s, p: v('p') || 'Hoy' }); }
       if (que === 'inci') { if (!v('t')) return; o.inci.unshift({ f: HOY, e: v('e'), t: v('t'), x: v('x'), c: v('c'), s: s }); }
@@ -372,6 +398,13 @@
   });
   emp.addEventListener('click', function (e) {
     var o = D.obras.filter(function (x) { return x.id === abierta; })[0], li = e.target.closest('li[data-dia]');
+    var ub = e.target.closest('[data-udusa],[data-udnueva]');
+    if (ub) {   // respuesta a «ya hay una parecida»
+      var uq = ub.parentNode, ui2 = uq.parentNode.querySelector('input.emp-ud'), uv = ub.hasAttribute('data-udusa') ? ub.getAttribute('data-udusa') : ui2.value.trim();
+      ui2.value = uv; ui2.dataset.ya = uv; uq.parentNode.removeChild(uq);
+      if (ui2.dataset.g != null) { apuntaUd(uv); o.gastos[+ui2.dataset.g.split(':')[0]].u = uv; repinta(); }
+      return;
+    }
     var cb = e.target.closest('[data-si],[data-no],[data-quita],[data-quita-t],[data-lee]');
     if (cb) {
       if (cb.hasAttribute('data-no')) { AB.conf = null; repinta(); return; }
@@ -403,9 +436,10 @@
     if (r.hasAttribute('data-escanea')) { if (r.files[0]) tique(r.files[0], function (t) { if (!t) return; var g = { f: HOY, c: 'Tique escaneado', e: null, s: t.mini, dr: 'sube' }; ob.gastos.push(g); AB.g = 1; repinta(); aDrive(ob.id, t.grande, g); }); return; }   // foto y listo: entra con la fecha de hoy
     if (r.dataset.imp != null) { var im2 = r.dataset.imp.split(':'), nv = num(r.value), it = ob[im2[0]][+im2[1]]; if (nv > 0) { it.e = nv; if (it.q) it.pu = Math.round(nv / it.q * 100) / 100; } repinta(); return; }
     if (r.matches('select.emp-ud') && r.value === '+') { otraUd(r); return; }
+    if (r.matches('input.emp-ud') && r.dataset.g == null) { resuelveUd(r); return; }   // unidad nueva en «Apuntar gasto»: se comprueba al escribirla
     if (r.dataset.g != null) {   // gasto: fecha, cantidad, unidad y precio ud se corrigen tocando; el total sale de cantidad × precio
       var ga = r.dataset.g.split(':'), gx = ob.gastos[+ga[0]], gc = ga[1];
-      if (gc === 'f') gx.f = /^\d{4}-\d{2}-\d{2}$/.test(r.value) ? r.value : null; else if (gc === 'u') { apuntaUd(r.value.trim()); gx.u = r.value.trim(); } else gx[gc] = r.value.trim() === '' ? '' : num(r.value);
+      if (gc === 'f') gx.f = /^\d{4}-\d{2}-\d{2}$/.test(r.value) ? r.value : null; else if (gc === 'u') { var un = r.tagName === 'INPUT' ? resuelveUd(r) : r.value.trim(); if (un == null) return; apuntaUd(un); gx.u = un; } else gx[gc] = r.value.trim() === '' ? '' : num(r.value);
       if (gc !== 'f' && gc !== 'u' && gx.q && gx.pu !== '' && gx.pu != null) gx.e = Math.round(gx.q * gx.pu * 100) / 100;
       repinta(); return;
     }   // corregir un importe tocándolo
