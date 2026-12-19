@@ -1168,6 +1168,14 @@ form label.falta input::placeholder{color:#D5281F}
 .emp-udq button[data-udusa]{background:var(--guia,#B4511B);border-color:var(--guia,#B4511B);color:#EDE6DA}
 .emp-rap .emp-udq{font-size:13px}
 
+/* 19/12 · que no se confundan: + / − (café, más gordos) solo abren y recogen; borrar es una papelera gris */
+.emp-d>summary i,.emp-dia>summary i,[data-emp] .sel-b i{--g:#8C6444;width:16px;height:16px;background-size:100% 3.5px,3.5px 100%}
+.emp-d[open]>summary i,.emp-dia[open]>summary i,[data-emp] .sel.ab .sel-b i{background-size:100% 3.5px,3.5px 0}
+.emp-gd .sel-ud .sel-b i{width:10px;height:10px;background-size:100% 2.5px,2.5px 100%}
+.emp-gd .sel-ud.ab .sel-b i{background-size:100% 2.5px,2.5px 0}
+.emp-l button.emp-pap,.emp-par .sel-l li button.emp-pap{display:inline-flex;align-items:center;justify-content:center;width:30px;height:28px;padding:0;margin:0;color:var(--mute);opacity:.75}
+.emp-pap svg{width:17px;height:17px;fill:currentColor}
+
 /* ===== OPCIÓN 2 · beige y taupe hacia tierras: fondo beige, letra café, acento tabaco; sin rojo, sin naranja chillón y sin negro ===== */
 /* 18/12: se probó fondo tabaco con acento beige y Gustavo lo descartó (se veía rojo). NO repetir. */
 .banda-neo{background:#4A3B30}

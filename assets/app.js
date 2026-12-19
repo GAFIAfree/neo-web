@@ -228,9 +228,10 @@
   }
   var DR = { sube: 'Leyendo el tique… unos segundos', ok: 'En Drive ✓', no: 'No ha subido a Drive' };
   var TELI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 2h3.2l1.6 4.6-2.2 1.7a13 13 0 0 0 6.5 6.5l1.7-2.2L22 14.200v3.200c0 2.500-2 4.600-4.600 4.600C9 22 2 15 2 6.600 2 4 4.100 2 6.600 2Z"/></svg>', WAI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.700 14.900L2 22l5.300-1.300A10 10 0 1 0 12 2Zm-4 6.500h8v1.800H8Zm0 3.600h5.500v1.800H8Z" fill-rule="evenodd"/></svg>', AB = {};
-  function quita(clave, attr) {   // el «−» no borra de golpe: pregunta en la misma fila
+  var PAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-3 6h12l-1 12H7L6 9Zm4 2v8h1.6v-8H10Zm2.4 0v8H14v-8h-1.600Z"/></svg>';   // papelera: borrar no se parece a recoger un desplegable
+  function quita(clave, attr) {   // la papelera no borra de golpe: pregunta en la misma fila
     var c = attr === 'data-quita-t' ? 't:' + clave : clave;
-    return AB.conf === c ? '<span class="emp-conf">¿Borrar?<button type="button" data-si="' + c + '">Sí</button><button type="button" data-no>No</button></span>' : '<button type="button" ' + attr + '="' + clave + '" aria-label="Quitar">−</button>';
+    return AB.conf === c ? '<span class="emp-conf">¿Borrar?<button type="button" data-si="' + c + '">Sí</button><button type="button" data-no>No</button></span>' : '<button type="button" ' + attr + '="' + clave + '" aria-label="Borrar" class="emp-pap">' + PAP + '</button>';
   }
   function fila(f, t, e, k, que, leyendo) {
     var edita = que === 'gastos' || que === 'huchas', imp = '';

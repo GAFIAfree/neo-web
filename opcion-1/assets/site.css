@@ -1167,3 +1167,11 @@ form label.falta input::placeholder{color:#D5281F}
 .emp-udq button{border:1.5px solid var(--ink);border-radius:999px;background:transparent;font:700 12.5px Sora,sans-serif;padding:6px 12px;color:var(--ink);line-height:1;cursor:pointer}
 .emp-udq button[data-udusa]{background:var(--guia,#B4511B);border-color:var(--guia,#B4511B);color:#fff}
 .emp-rap .emp-udq{font-size:13px}
+
+/* 19/12 · que no se confundan: + / − (café, más gordos) solo abren y recogen; borrar es una papelera gris */
+.emp-d>summary i,.emp-dia>summary i,[data-emp] .sel-b i{--g:#1F3BFF;width:16px;height:16px;background-size:100% 3.5px,3.5px 100%}
+.emp-d[open]>summary i,.emp-dia[open]>summary i,[data-emp] .sel.ab .sel-b i{background-size:100% 3.5px,3.5px 0}
+.emp-gd .sel-ud .sel-b i{width:10px;height:10px;background-size:100% 2.5px,2.5px 100%}
+.emp-gd .sel-ud.ab .sel-b i{background-size:100% 2.5px,2.5px 0}
+.emp-l button.emp-pap,.emp-par .sel-l li button.emp-pap{display:inline-flex;align-items:center;justify-content:center;width:30px;height:28px;padding:0;margin:0;color:var(--mute);opacity:.75}
+.emp-pap svg{width:17px;height:17px;fill:currentColor}
