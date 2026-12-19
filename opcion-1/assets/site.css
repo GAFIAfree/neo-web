@@ -922,3 +922,11 @@ form label.falta input::placeholder{color:#D5281F}
 .pide-n .mini.pdf{display:grid;place-items:center;background:var(--ink);color:var(--paper);font-weight:700;font-size:13px}
 .pide-n .mini button{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(10,10,10,.8);color:#fff;font-size:13px;line-height:1;cursor:pointer;padding:0}
 .pide-n>span{display:block}
+
+/* móvil (19/12): al llegar a una sección desde un botón, la sección empieza justo bajo la cabecera (sin asomar la línea de la anterior),
+   y Presupuesto queda recogido: título arriba y el formulario cerca de su texto */
+@media (max-width:860px){
+  html:not(:has(.menu.int)){scroll-padding-top:50px}
+  #presupuesto{padding-top:24px;gap:4px}
+  #presupuesto .pide{margin-top:0}
+}
