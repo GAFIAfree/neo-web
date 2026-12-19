@@ -138,21 +138,65 @@
   }
   // PRUEBAS: el tique escaneado se guarda además en Drive (04_PROYECTOS/NEO/01_APP_PRUEBAS/<obra>/01_GASTOS) a través de un script de Google
   var GAS = 'https://script.google.com/macros/s/AKfycbybhb3l13FqdDwnaOU-r8LNN8NLABdb6T3k-ZxE8pLSJQiHsSpVqW_Z6pC2lSVBY6sf/exec';
-  function aDrive(obraId, file, g) {
-    achica(file, function (grande) {
-      fetch(GAS, { method: 'POST', body: JSON.stringify({ clave: 'neo-pruebas-2026', tipo: 'gastos', obra: obraId, datos: grande }) })
-        .then(function (r) { return r.json(); }).then(function (j) { g.dr = j.ok ? 'ok' : 'no'; if (j.nombre) g.dn = j.nombre; if (j.id) g.id = j.id; if (j.importe && g.e == null) g.e = j.importe; if (j.comercio) g.c = j.comercio; repinta(); })   // el tique se lee solo: importe y comercio
-        .catch(function () { g.dr = 'no'; repinta(); });
-    }, 1800, .82);
+  // Recorte del tique (19/12): se mira el color del borde de la foto (la mesa) y se busca la mancha mayor que NO es mesa: el papel.
+  // Se recorta a su caja con un pequeño margen. Si no está claro (mesa clara como el papel, tique que ocupa toda la foto…), se deja la foto entera.
+  function cajaPapel(im) {
+    try {
+      var W = 220, k = W / im.width, H = Math.max(40, Math.round(im.height * k)), c = d.createElement('canvas'); c.width = W; c.height = H;
+      var x = c.getContext('2d'); x.drawImage(im, 0, 0, W, H);
+      var px = x.getImageData(0, 0, W, H).data, g = new Float32Array(W * H), i, j, n = W * H;
+      for (i = 0; i < n; i++) g[i] = .299 * px[i * 4] + .587 * px[i * 4 + 1] + .114 * px[i * 4 + 2];
+      var borde = [], m = Math.max(2, Math.round(W * .03));
+      for (j = 0; j < H; j++) for (i = 0; i < W; i++) if (i < m || j < m || i >= W - m || j >= H - m) borde.push(g[j * W + i]);
+      borde.sort(function (a, b) { return a - b; });
+      var med = borde[borde.length >> 1], dv = 0; borde.forEach(function (v) { dv += Math.abs(v - med); }); dv /= borde.length;
+      var tol = Math.max(20, dv * 3), mk = new Uint8Array(n);
+      for (i = 0; i < n; i++) mk[i] = g[i] - med > tol ? 1 : 0;   // el papel es MÁS claro que la mesa
+      var mejor = null, pila = new Int32Array(n);
+      for (var s0 = 0; s0 < n; s0++) {
+        if (mk[s0] !== 1) continue;
+        var t = 0, cnt = 0, x0 = W, y0 = H, x1 = 0, y1 = 0; pila[t++] = s0; mk[s0] = 2;
+        while (t) {
+          var q = pila[--t], qx = q % W, qy = (q / W) | 0; cnt++;
+          if (qx < x0) x0 = qx; if (qx > x1) x1 = qx; if (qy < y0) y0 = qy; if (qy > y1) y1 = qy;
+          if (qx > 0 && mk[q - 1] === 1) { mk[q - 1] = 2; pila[t++] = q - 1; }
+          if (qx < W - 1 && mk[q + 1] === 1) { mk[q + 1] = 2; pila[t++] = q + 1; }
+          if (qy > 0 && mk[q - W] === 1) { mk[q - W] = 2; pila[t++] = q - W; }
+          if (qy < H - 1 && mk[q + W] === 1) { mk[q + W] = 2; pila[t++] = q + W; }
+        }
+        if (!mejor || cnt > mejor.cnt) mejor = { cnt: cnt, x0: x0, y0: y0, x1: x1, y1: y1 };
+      }
+      if (!mejor) return null;
+      var bw = mejor.x1 - mejor.x0 + 1, bh = mejor.y1 - mejor.y0 + 1, area = bw * bh / n;
+      if (area < .06 || area > .9 || mejor.cnt / (bw * bh) < .5 || bw < W * .15 || bh < H * .15) return null;
+      var mg = Math.round(W * .025), X0 = Math.max(0, mejor.x0 - mg), Y0 = Math.max(0, mejor.y0 - mg), X1 = Math.min(W, mejor.x1 + 1 + mg), Y1 = Math.min(H, mejor.y1 + 1 + mg);
+      return { x: X0 / k, y: Y0 / k, w: (X1 - X0) / k, h: (Y1 - Y0) / k };
+    } catch (e) { return null; }
   }
-  var DR = { sube: 'Leyendo el tique…', ok: 'En Drive ✓', no: 'No ha subido a Drive' };
+  function tique(file, hecho) {   // una sola lectura del archivo: { mini, grande, recortado }
+    var r = new FileReader(); r.onload = function () { var im = new Image(); im.onload = function () {
+      var b = cajaPapel(im) || { x: 0, y: 0, w: im.width, h: im.height }, rec = b.w < im.width - 2 || b.h < im.height - 2;
+      function sale(lado, cal) { var k = Math.min(1, lado / Math.max(b.w, b.h)), c = d.createElement('canvas'); c.width = Math.round(b.w * k); c.height = Math.round(b.h * k); c.getContext('2d').drawImage(im, b.x, b.y, b.w, b.h, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', cal); }
+      hecho({ mini: sale(420, .72), grande: sale(1700, .82), recortado: rec });
+    }; im.onerror = function () { hecho(null); }; im.src = r.result; }; r.onerror = function () { hecho(null); }; r.readAsDataURL(file);
+  }
+  function aDrive(obraId, grande, g) {
+    var corta = window.AbortController ? new AbortController() : null, reloj = setTimeout(function () { if (corta) corta.abort(); }, 45000);
+    fetch(GAS, { method: 'POST', body: JSON.stringify({ clave: 'neo-pruebas-2026', tipo: 'gastos', obra: obraId, datos: grande }), signal: corta ? corta.signal : undefined })
+      .then(function (r) { return r.json(); }).then(function (j) { clearTimeout(reloj); g.dr = j.ok ? 'ok' : 'no'; if (j.nombre) g.dn = j.nombre; if (j.id) g.id = j.id; if (j.importe) g.e = j.importe; if (j.comercio) g.c = j.comercio; repinta(); })   // el tique se lee solo: importe y comercio
+      .catch(function () { clearTimeout(reloj); g.dr = 'no'; repinta(); });
+  }
+  var DR = { sube: 'Leyendo el tique… unos segundos', ok: 'En Drive ✓', no: 'No ha subido a Drive' };
   var TELI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 2h3.2l1.6 4.6-2.2 1.7a13 13 0 0 0 6.5 6.5l1.7-2.2L22 14.200v3.200c0 2.500-2 4.600-4.600 4.600C9 22 2 15 2 6.600 2 4 4.100 2 6.600 2Z"/></svg>', WAI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.700 14.900L2 22l5.300-1.300A10 10 0 1 0 12 2Zm-4 6.500h8v1.800H8Zm0 3.600h5.500v1.800H8Z" fill-rule="evenodd"/></svg>', AB = {};
   function quita(clave, attr) {   // el «−» no borra de golpe: pregunta en la misma fila
     var c = attr === 'data-quita-t' ? 't:' + clave : clave;
     return AB.conf === c ? '<span class="emp-conf">¿Borrar?<button type="button" data-si="' + c + '">Sí</button><button type="button" data-no>No</button></span>' : '<button type="button" ' + attr + '="' + clave + '" aria-label="Quitar">−</button>';
   }
-  function fila(f, t, e, k, que) {
-    var imp = e != null ? '<b>' + eur(e) + '</b>' : que === 'gastos' ? '<input class="emp-pon" data-pon="' + k + '" inputmode="decimal" placeholder="Importe" aria-label="Importe">' : '';
+  function fila(f, t, e, k, que, leyendo) {
+    var edita = que === 'gastos' || que === 'huchas', imp = '';
+    if (leyendo) imp = '<span class="emp-ley">Leyendo…</span>';
+    else if (edita) imp = '<span class="emp-ie"><input class="emp-imp" data-imp="' + que + ':' + k + '" inputmode="decimal" value="' + (e != null ? ncoma(e) : '') + '" placeholder="Importe" aria-label="Importe" size="6"><i>€</i></span>';
+    else if (e != null) imp = '<b>' + eur(e) + '</b>';
     return '<li><span class="mono">' + fecha(f) + '</span><span>' + t + '</span>' + imp + quita(que + ':' + k, 'data-quita') + '</li>';
   }
   function det(k, tit, dato, cuerpo) { return '<details class="emp-d" data-k="' + k + '"' + (AB[k] ? ' open' : '') + '><summary><span>' + tit + '</span><b>' + dato + '</b><i></i></summary><div class="emp-dc">' + cuerpo + '</div></details>'; }
@@ -169,7 +213,7 @@
     var cuantos = Object.keys(gente).length;
     var cGastos = '<p class="emp-dos"><label class="emp-b"><input type="file" accept="image/*" capture="environment" data-escanea>Escanear con cámara</label><button type="button" class="emp-b" data-form="fg" aria-expanded="' + !!AB.fg + '">Apuntar gasto</button></p>' +
       '<form class="emp-f emp-rap" data-mas="gastos"' + (AB.fg ? '' : ' hidden') + '><label>Concepto<input name="c" enterkeyhint="next"></label><label>Importe<input name="e" inputmode="decimal" placeholder="0,00" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>' +
-      '<ul class="emp-l">' + o.gastos.map(function (x, k) { return [x, k]; }).reverse().map(function (a) { var x = a[0]; return fila(x.f, (x.s ? '<img src="' + src(x.s) + '" alt="">' : '') + '<span class="emp-cc">' + esc(x.c) + (x.dr ? '<small class="emp-dr ' + x.dr + '">' + DR[x.dr] + (x.dr === 'ok' && x.e == null ? ' · importe sin leer' + (x.id ? ' <button type="button" class="emp-relee" data-lee="' + a[1] + '">Leer otra vez</button>' : '') : '') + '</small>' : '') + '</span>', x.e, a[1], 'gastos'); }).join('') + '</ul>';
+      '<ul class="emp-l">' + o.gastos.map(function (x, k) { return [x, k]; }).reverse().map(function (a) { var x = a[0]; return fila(x.f, (x.s ? '<img src="' + src(x.s) + '" alt="">' : '') + '<span class="emp-cc"><input class="emp-ed" data-ed="' + a[1] + '" value="' + esc(x.c) + '" aria-label="Concepto">' + (x.dr ? '<small class="emp-dr ' + x.dr + '">' + DR[x.dr] + (x.dr === 'ok' && x.e == null ? ' · importe sin leer' + (x.id ? ' <button type="button" class="emp-relee" data-lee="' + a[1] + '">Leer otra vez</button>' : '') : '') + '</small>' : '') + '</span>', x.e, a[1], 'gastos', x.dr === 'sube' && x.e == null); }).join('') + '</ul>';
     var cPers = dd.map(function (f) {
       var hay = o.personal[f] || [], k = 'd:' + f;
       return '<details class="emp-dia" data-k="' + k + '"' + (AB[k] ? ' open' : '') + '><summary><span>' + fcorta(f) + '</span><b' + (hay.length ? '' : ' class="nadie"') + '>' + (hay.length ? esc(hay.join(', ')) : 'Sin apuntar') + '</b><i></i></summary><ul class="sel-l" role="listbox" aria-multiselectable="true">' +
@@ -204,7 +248,12 @@
       det('q', 'Partidas', o.partidas.length + ' capítulos', cPar);
   }
   function repinta() { guarda(D); abierta ? obra(abierta) : lista(); }
-  function num(t) { return parseFloat(String(t).replace(/\./g, '').replace(',', '.')) || 0; }
+  function num(t) {   // 69,03 · 69.03 (teclado con punto) · 1.500 · 1.500,50
+    t = String(t).replace(/[\s€]/g, '');
+    if (t.indexOf(',') > -1) t = t.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+    return parseFloat(t) || 0;
+  }
+  function ncoma(n) { n = Math.round((n || 0) * 100) / 100; return n.toFixed(n % 1 ? 2 : 0).replace('.', ','); }
   emp.addEventListener('submit', function (e) {
     e.preventDefault(); var f = e.target, v = function (x) { return f.elements[x] ? (f.elements[x].value || '').trim() : ''; };
     if (f.hasAttribute('data-entra')) {
@@ -252,8 +301,9 @@
   });
   emp.addEventListener('change', function (e) {
     var r = e.target, ob = D.obras.filter(function (x) { return x.id === abierta; })[0];
-    if (r.hasAttribute('data-escanea')) { if (r.files[0]) { var arch = r.files[0]; achica(arch, function (s) { var g = { f: HOY, c: 'Tique escaneado', e: null, s: s, dr: 'sube' }; ob.gastos.push(g); AB.g = 1; repinta(); aDrive(ob.id, arch, g); }); } return; }   // foto y listo: entra con la fecha de hoy
-    if (r.dataset.pon != null) { var n = num(r.value); if (n) { ob.gastos[+r.dataset.pon].e = n; repinta(); } return; }
+    if (r.hasAttribute('data-escanea')) { if (r.files[0]) tique(r.files[0], function (t) { if (!t) return; var g = { f: HOY, c: 'Tique escaneado', e: null, s: t.mini, dr: 'sube' }; ob.gastos.push(g); AB.g = 1; repinta(); aDrive(ob.id, t.grande, g); }); return; }   // foto y listo: entra con la fecha de hoy
+    if (r.dataset.imp != null) { var im2 = r.dataset.imp.split(':'), nv = num(r.value); if (nv > 0) ob[im2[0]][+im2[1]].e = nv; repinta(); return; }   // corregir un importe tocándolo
+    if (r.dataset.ed != null) { var tx = r.value.trim(); if (tx) ob.gastos[+r.dataset.ed].c = tx; repinta(); return; }   // corregir el concepto
     if (r.dataset.peso != null) { var pa = r.dataset.peso.split(':'), pq = ob.partidas[+pa[0]]; pq[2][+pa[1]][2] = +r.value; recalcula(pq); repinta(); return; }   // peso de una tarea: reajusta el % de la partida
     if (r.dataset.part == null) { var s = r.closest('.sube'); if (s && r.files[0]) s.querySelector('span').textContent = 'Foto elegida ✓'; return; }
     var o = D.obras.filter(function (x) { return x.id === abierta; })[0]; o.partidas[+r.dataset.part][1] = +r.value; repinta();

@@ -1036,6 +1036,17 @@ form label.falta input::placeholder{color:#D5281F}
 .emp-fila input::placeholder{color:var(--mute);font-weight:400}
 .emp-fila .btn{padding:9px 16px;font-size:14px;margin:0;align-self:center}
 
+/* gastos y cobros: el importe y el concepto se corrigen tocándolos (sin borrar y volver a meter); mientras se lee un tique, se espera */
+.emp-ie{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap}
+.emp-ie i{font-style:normal;font-weight:800;font-size:16px}
+.emp-imp{width:78px;border:0;border-bottom:1.5px solid transparent;background:transparent;font:800 16px Sora,sans-serif;color:var(--ink);text-align:right;padding:2px 0;outline:0;border-radius:0;font-variant-numeric:tabular-nums}
+.emp-imp:focus,.emp-ed:focus{border-bottom-color:var(--guia,var(--acc));background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.emp-imp::placeholder{color:var(--guia,var(--acc));font-weight:400}
+.emp-imp:placeholder-shown{border-bottom-color:var(--guia,var(--acc))}
+.emp-ed{width:100%;min-width:0;border:0;border-bottom:1.5px solid transparent;background:transparent;font:400 16px Sora,sans-serif;color:var(--ink);padding:2px 0;outline:0;border-radius:0;text-overflow:ellipsis}
+.emp-cc{flex:1 1 auto}
+.emp-ley{font-size:13px;font-weight:600;color:var(--guia,var(--acc));white-space:nowrap;animation:reqp 1.4s ease-in-out infinite}
+
 /* ===== OPCIÓN 2 · beige y taupe hacia tierras: fondo beige, letra café, acento tabaco; sin rojo, sin naranja chillón y sin negro ===== */
 /* 18/12: se probó fondo tabaco con acento beige y Gustavo lo descartó (se veía rojo). NO repetir. */
 .banda-neo{background:#4A3B30}
