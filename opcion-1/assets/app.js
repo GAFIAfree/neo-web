@@ -357,7 +357,7 @@
     franja('‹ Obras', true);
     emp.innerHTML = '<p class="emp-nav"><a class="emp-b" href="../clientes/?obra=' + o.id + '" target="_blank" rel="noopener">Ver como cliente</a></p>' +
       '<h2 class="emp-t">' + esc(o.nombre) + '</h2>' +
-      '<ul class="emp-ficha"><li class="quien"><span>' + esc(o.trato || 'Cliente') + '</span><b>' + esc(o.cliente) + '</b>' + (tel ? '<a class="emp-num" href="tel:+34' + tel + '">' + esc(o.tel) + '</a><a class="emp-ic" href="tel:+34' + tel + '" aria-label="Llamar">' + TELI + '</a><a class="emp-ic" href="https://wa.me/34' + tel + '?text=' + encodeURIComponent('¡Buenos días, ' + o.cliente + '!\n') + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + WAI + '</a>' : '') + '</li>' +
+      '<ul class="emp-ficha"><li class="quien"><span>' + esc(o.trato || 'Cliente') + '</span><b>' + esc(o.cliente) + '</b><em class="emp-av" title="Avance de la obra">' + avance(o) + ' %</em>' + (tel ? '<a class="emp-num" href="tel:+34' + tel + '">' + esc(o.tel) + '</a><a class="emp-ic" href="tel:+34' + tel + '" aria-label="Llamar">' + TELI + '</a><a class="emp-ic" href="https://wa.me/34' + tel + '?text=' + encodeURIComponent('¡Buenos días, ' + o.cliente + '!\n') + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + WAI + '</a>' : '') + '</li>' +
       '<li><span>Obra</span><input class="emp-ed fi" data-fi="tipo" value="' + esc(o.tipo || '') + '" placeholder="Por completar: qué obra es" aria-label="Obra"></li>' +
       '<li><span>Lugar</span><input class="emp-ed fi" data-fi="lugar" value="' + esc(o.lugar || '') + '" placeholder="Por completar: dónde" aria-label="Lugar"></li>' +
       '<li class="dosc"><div><span>Inicio</span>' + fe('data-fi="inicio"', o.inicio, 'Por completar') + '</div>' +

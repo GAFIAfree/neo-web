@@ -1193,3 +1193,6 @@ form label.falta input::placeholder{color:#D5281F}
 .emp-cal .emp-cal-d button.el{background:var(--guia,#B4511B);color:#fff;font-weight:700;box-shadow:none}
 
 .emp-ficha li.dosc>.emp-cal{display:block;grid-column:1/-1;text-align:left}
+
+/* 19/12 · avance total de la obra (calculado de sus partidas), junto al nombre del cliente */
+.emp-ficha .emp-av{font-style:normal;font:800 14.5px Sora,sans-serif;color:var(--guia,#B4511B);font-variant-numeric:tabular-nums;white-space:nowrap}

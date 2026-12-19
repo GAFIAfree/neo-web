@@ -1194,6 +1194,9 @@ form label.falta input::placeholder{color:#D5281F}
 
 .emp-ficha li.dosc>.emp-cal{display:block;grid-column:1/-1;text-align:left}
 
+/* 19/12 · avance total de la obra (calculado de sus partidas), junto al nombre del cliente */
+.emp-ficha .emp-av{font-style:normal;font:800 14.5px Sora,sans-serif;color:var(--guia,#B4511B);font-variant-numeric:tabular-nums;white-space:nowrap}
+
 /* ===== OPCIÓN 2 · beige y taupe hacia tierras: fondo beige, letra café, acento tabaco; sin rojo, sin naranja chillón y sin negro ===== */
 /* 18/12: se probó fondo tabaco con acento beige y Gustavo lo descartó (se veía rojo). NO repetir. */
 .banda-neo{background:#4A3B30}
