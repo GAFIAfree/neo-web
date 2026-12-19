@@ -84,7 +84,7 @@
   function dentro() { try { return sessionStorage.getItem('neo-emp') === '1'; } catch (e) { return false; } }
   function entra() {
     emp.innerHTML = '<h2 class="xl">Entra en tu empresa.</h2><form class="emp-f" data-entra><label>Correo<input name="correo" type="email" value="marcos@neocontigo.es" autocomplete="username"></label><label>Clave<input name="clave" type="password" autocomplete="current-password"></label>' +
-      '<p class="arranca"><button class="btn" type="submit">Entrar</button></p><p class="cli-nota" data-aviso><b>Área de prueba.</b> La clave de prueba es <b>contigo</b>. Lo que apuntes se guarda solo en este móvil.</p></form>';
+      '<p class="arranca"><button class="btn" type="submit">Entrar</button></p><p class="cli-nota" data-aviso><b>Área de prueba.</b> La clave de prueba es <b>123</b>. Lo que apuntes se guarda solo en este móvil.</p></form>';
   }
   function tarjeta(o) {
     var g = suma(o.gastos, function (x) { return x.e; }), c = suma(o.huchas, function (x) { return x.e; }), hoy = (o.personal[HOY] || []);
@@ -124,8 +124,8 @@
   emp.addEventListener('submit', function (e) {
     e.preventDefault(); var f = e.target, v = function (x) { return f.elements[x] ? (f.elements[x].value || '').trim() : ''; };
     if (f.hasAttribute('data-entra')) {
-      if (v('correo').toLowerCase() === 'marcos@neocontigo.es' && v('clave') === 'contigo') { try { sessionStorage.setItem('neo-emp', '1'); } catch (x) {} lista(); }
-      else f.querySelector('[data-aviso]').innerHTML = '<b>No coincide.</b> En la prueba: marcos@neocontigo.es y la clave <b>contigo</b>.';
+      if (v('correo').toLowerCase() === 'marcos@neocontigo.es' && v('clave') === '123') { try { sessionStorage.setItem('neo-emp', '1'); } catch (x) {} lista(); }
+      else f.querySelector('[data-aviso]').innerHTML = '<b>No coincide.</b> En la prueba: marcos@neocontigo.es y la clave <b>123</b>.';
       return;
     }
     var que = f.getAttribute('data-mas'), o = D.obras.filter(function (x) { return x.id === abierta; })[0], file = f.elements.s && f.elements.s.files[0];

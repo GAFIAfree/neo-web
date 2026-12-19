@@ -790,8 +790,12 @@ html{touch-action:pan-x pan-y}
 .pide-n,.pide-msg{margin-top:10px;font-size:15px;color:var(--mute)}.pide-msg b{color:var(--ink)}
 .pide .arranca{margin-top:22px}
 /* ---------- área de empresa (prueba) y botón de acceso ---------- */
-.btn.cli.emp{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
-.btn.cli.emp:hover{background:var(--ink);color:var(--paper)}
+.btn.cli.emp{background:var(--acc);color:#EDE6DA;border:0}
+.btn.cli.emp:hover{background:var(--ink);color:#EDE6DA}
+/* «Área clientes» y «Área empresa» siempre juntas, una al lado de la otra */
+.arranca .areas{display:flex;gap:10px;flex-wrap:nowrap;max-width:100%}
+.arranca .areas .btn{white-space:nowrap}
+@media (max-width:520px){.arranca .areas{width:100%}.arranca .areas .btn{flex:1 1 0;min-width:0;justify-content:center;text-align:center;padding-left:10px;padding-right:10px;font-size:clamp(12.5px,3.7vw,15px)}}
 .cli-quien button{border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:5px 13px;margin:0 0 6px 6px;font:600 13px Sora,sans-serif;color:var(--ink);cursor:pointer}
 .cli-quien button[aria-current=true]{background:var(--ink);color:var(--paper)}
 .emp-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:4px 18px;align-items:end;margin-top:10px}
@@ -854,6 +858,8 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 /* «Área clientes»: en el color del corazón */
 .btn.cli,.btn.cli:not(.line){background:#B4511B;color:#EDE6DA}
 .btn.cli:hover{background:#2B211B;color:#EDE6DA}
+.btn.cli.emp,.btn.cli.emp:not(.line){background:#8C6444;color:#fff}
+.btn.cli.emp:hover{background:#2B211B;color:#fff}
 @media (max-width:860px){.menu{grid-template-columns:auto 1fr 1fr}.menu.int{grid-template-columns:auto auto 1fr 1fr}}
 :root{color-scheme:only light}
 @media (prefers-color-scheme:dark){:root{color-scheme:only light;--neo-esquema:propio}html,body{background-color:#DCD1C1;color:#2B211B}}
