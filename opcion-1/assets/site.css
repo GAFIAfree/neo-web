@@ -997,3 +997,6 @@ form label.falta input::placeholder{color:#D5281F}
 /* entrada al área de empresa: solo correo, clave y un «Entrar» más grande, pegado a la clave */
 .emp-f .emp-entra{grid-column:1/-1;margin-top:14px}
 .emp-f .emp-entra .btn{margin-top:0;padding:16px 34px;font-size:18px}
+/* área de empresa: el saludo, pegado a la cabecera de la página */
+.cli-puerta.emp{padding-top:6px}
+.cli-puerta.emp>h2:first-child,.cli-puerta.emp>.emp-nav:first-child{margin-top:0}
