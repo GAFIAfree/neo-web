@@ -36,6 +36,7 @@
   function src(s) { return /^data:/.test(s) ? s : IMG + s; }
   var DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'], MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   function fecha(f, largo) { var p = f.split('-'), x = new Date(+p[0], +p[1] - 1, +p[2]); return DIAS[x.getDay()] + ' ' + x.getDate() + ' de ' + MESES[x.getMonth()] + (largo ? ' de ' + x.getFullYear() : ''); }
+  function fcorta(f) { var p = f.split('-'), x = new Date(+p[0], +p[1] - 1, +p[2]); return DIAS[x.getDay()].slice(0, 3) + ' ' + x.getDate() + ' ' + MESES[x.getMonth()].slice(0, 3); }   // Lun 14 dic
   function suma(a, f) { return a.reduce(function (t, x) { return t + (f ? f(x) : x); }, 0); }
   function avance(o) { return Math.round(suma(o.partidas, function (p) { return p[1]; }) / o.partidas.length); }
   function achica(file, hecho, lado, cal) {   // las fotos se reducen antes de guardarlas
@@ -93,7 +94,8 @@
   }
   function lista() {
     var G = suma(D.obras, function (o) { return suma(o.gastos, function (x) { return x.e || 0; }); }), C = suma(D.obras, function (o) { return suma(o.huchas, function (x) { return x.e; }); }), P = suma(D.obras, function (o) { return o.presupuesto; });
-    emp.innerHTML = '<p class="mono cli-ej">Área de prueba · datos de ejemplo</p><h2 class="xl">Hola, Marcos<span class="acc">.</span></h2><p class="cli-nota">' + fecha(HOY, 1) + ' · ' + D.obras.length + ' obras en marcha</p>' +
+    var hp = HOY.split('-');
+    emp.innerHTML = '<h2 class="xl emp-hola"><span>Hola, Marcos<i class="acc">.</i></span><small>' + (+hp[2]) + '·' + hp[1] + '·' + hp[0].slice(2) + '</small></h2><p class="emp-cuantas">' + D.obras.length + (D.obras.length === 1 ? ' obra' : ' obras') + ' en marcha.</p>' +
       '<dl class="emp-tot"><div><dt>Gastado</dt><dd>' + eur(G, 1) + '</dd></div><div><dt>Cobrado</dt><dd>' + eur(C, 1) + '</dd></div><div><dt>Por cobrar</dt><dd>' + eur(P - C, 1) + '</dd></div></dl>' +
       '<div class="cab mono"><span>Tus obras</span><span>Toca una para apuntar</span></div><div class="emp-obras">' + D.obras.map(tarjeta).join('') + '</div>' +
       '<p class="arranca"><button type="button" class="btn line" data-reinicia>Volver a los datos de ejemplo</button><button type="button" class="btn line" data-sal>Salir</button></p>';
@@ -103,11 +105,11 @@
   function aDrive(obraId, file, g) {
     achica(file, function (grande) {
       fetch(GAS, { method: 'POST', body: JSON.stringify({ clave: 'neo-pruebas-2026', tipo: 'gastos', obra: obraId, datos: grande }) })
-        .then(function (r) { return r.json(); }).then(function (j) { g.dr = j.ok ? 'ok' : 'no'; if (j.nombre) g.dn = j.nombre; repinta(); })
+        .then(function (r) { return r.json(); }).then(function (j) { g.dr = j.ok ? 'ok' : 'no'; if (j.nombre) g.dn = j.nombre; if (j.importe && g.e == null) g.e = j.importe; if (j.comercio) g.c = j.comercio; repinta(); })   // el tique se lee solo: importe y comercio
         .catch(function () { g.dr = 'no'; repinta(); });
     }, 1800, .82);
   }
-  var DR = { sube: 'Subiendo a Drive…', ok: 'En Drive ✓', no: 'No ha subido a Drive' };
+  var DR = { sube: 'Leyendo el tique…', ok: 'En Drive ✓', no: 'No ha subido a Drive' };
   var TELI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 2h3.2l1.6 4.6-2.2 1.7a13 13 0 0 0 6.5 6.5l1.7-2.2L22 14.200v3.200c0 2.500-2 4.600-4.600 4.600C9 22 2 15 2 6.600 2 4 4.100 2 6.600 2Z"/></svg>', WAI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.700 14.900L2 22l5.300-1.300A10 10 0 1 0 12 2Zm-4 6.500h8v1.800H8Zm0 3.600h5.500v1.800H8Z" fill-rule="evenodd"/></svg>', AB = {};
   function fila(f, t, e, k, que) {
     var imp = e != null ? '<b>' + eur(e) + '</b>' : que === 'gastos' ? '<input class="emp-pon" data-pon="' + k + '" inputmode="decimal" placeholder="Importe" aria-label="Importe">' : '';
@@ -130,7 +132,7 @@
       '<ul class="emp-l">' + o.gastos.map(function (x, k) { return [x, k]; }).reverse().map(function (a) { var x = a[0]; return fila(x.f, (x.s ? '<img src="' + src(x.s) + '" alt="">' : '') + '<span class="emp-cc">' + esc(x.c) + (x.dr ? '<small class="emp-dr ' + x.dr + '">' + DR[x.dr] + '</small>' : '') + '</span>', x.e, a[1], 'gastos'); }).join('') + '</ul>';
     var cPers = dd.map(function (f) {
       var hay = o.personal[f] || [], k = 'd:' + f;
-      return '<details class="emp-dia" data-k="' + k + '"' + (AB[k] ? ' open' : '') + '><summary><span>' + fecha(f) + '</span><b' + (hay.length ? '' : ' class="nadie"') + '>' + (hay.length ? esc(hay.join(', ')) : 'Sin apuntar') + '</b><i></i></summary><ul class="sel-l" role="listbox" aria-multiselectable="true">' +
+      return '<details class="emp-dia" data-k="' + k + '"' + (AB[k] ? ' open' : '') + '><summary><span>' + fcorta(f) + '</span><b' + (hay.length ? '' : ' class="nadie"') + '>' + (hay.length ? esc(hay.join(', ')) : 'Sin apuntar') + '</b><i></i></summary><ul class="sel-l" role="listbox" aria-multiselectable="true">' +
         GENTE.map(function (n) { return '<li role="option" tabindex="0" data-dia="' + f + '" data-n="' + n + '" aria-selected="' + (hay.indexOf(n) >= 0) + '">' + n + '</li>'; }).join('') + '</ul></details>';
     }).join('');
     var cDin = '<dl class="emp-tot"><div><dt>Hucha 1</dt><dd>' + eur(h1, 1) + '</dd></div><div><dt>Hucha 2</dt><dd>' + eur(h2, 1) + '</dd></div><div><dt>Por cobrar</dt><dd>' + eur(o.presupuesto - h1 - h2, 1) + '</dd></div></dl>' +

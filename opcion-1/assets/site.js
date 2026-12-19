@@ -48,7 +48,7 @@
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
-  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797666848';
+  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797667199';
   var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- aparición al bajar
@@ -794,29 +794,31 @@
   });
   function telOk(t) { var x = String(t).replace(/[\s().-]/g, ''); return /^(\+34|0034)?[6789]\d{8}$/.test(x) || /^(\+|00)(?!34)\d{8,15}$/.test(x); }   // España: 9 cifras; otro país: con su prefijo
   ['nombre', 'donde'].forEach(function (x) { f.elements[x].addEventListener('input', function () { if (this.value.trim()) this.closest('label').classList.remove('falta'); }); });
+  ['modo', 'cuando'].forEach(function (x) { f.elements[x].addEventListener('change', function () { if (this.value) this.closest('label').classList.remove('falta'); }); });
   f.elements.tel.addEventListener('input', function () { if (telOk(this.value)) this.closest('label').classList.remove('falta'); });
   function mailOk(t) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(t).trim()); }
-  f.elements.email.addEventListener('input', function () { if (mailOk(this.value)) this.closest('label').classList.remove('falta'); });
+  f.elements.email.addEventListener('input', function () { if (!this.value.trim() || mailOk(this.value)) this.closest('label').classList.remove('falta'); });
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     var v = function (x) { return (f.elements[x].value || '').trim(); }, telVacio = !v('tel').replace(/^\+?\d{0,3}$/, ''), faltan = [];
-    if (!v('donde')) faltan.push('donde'); if (!v('nombre')) faltan.push('nombre'); if (!telOk(v('tel'))) faltan.push('tel'); if (!mailOk(v('email'))) faltan.push('email');
-    ['donde', 'nombre', 'tel', 'email'].forEach(function (x) { f.elements[x].closest('label').classList.toggle('falta', faltan.indexOf(x) > -1); });   // lo que falta, en rojo y parpadeando
+    // obligatorio: cómo lo quieres, dónde, para cuándo, nombre y teléfono. «Cuéntanos» y el email, solo si quiere (el email, si lo pone, bien escrito)
+    if (!v('modo')) faltan.push('modo'); if (!v('donde')) faltan.push('donde'); if (!v('cuando')) faltan.push('cuando'); if (!v('nombre')) faltan.push('nombre'); if (!telOk(v('tel'))) faltan.push('tel'); if (v('email') && !mailOk(v('email'))) faltan.push('email');
+    ['modo', 'donde', 'cuando', 'nombre', 'tel', 'email'].forEach(function (x) { f.elements[x].closest('label').classList.toggle('falta', faltan.indexOf(x) > -1); });   // lo que falta, en rojo y parpadeando
     if (faltan.length) {
-      var nom = { donde: 'dónde es la obra', nombre: 'tu nombre', tel: telVacio ? 'tu teléfono' : 'un teléfono válido', email: v('email') ? 'un email válido' : 'tu email' }, lista = faltan.map(function (x) { return nom[x]; });
+      var nom = { modo: 'cómo lo quieres', cuando: 'para cuándo', donde: 'dónde es la obra', nombre: 'tu nombre', tel: telVacio ? 'tu teléfono' : 'un teléfono válido', email: 'un email bien escrito' }, lista = faltan.map(function (x) { return nom[x]; });
       msg.hidden = false;
       msg.textContent = faltan.length === 1 && faltan[0] === 'tel' && !telVacio ? 'Ese teléfono no parece válido. Revísalo: 9 cifras, o con el prefijo de tu país.' : 'Nos falta ' + (lista.length > 1 ? lista.slice(0, -1).join(', ') + ' y ' + lista[lista.length - 1] : lista[0]) + ' para poder contestarte.';
-      f.elements[faltan[0]].scrollIntoView({ block: 'center', behavior: 'smooth' }); return;
+      f.elements[faltan[0]].closest('label').scrollIntoView({ block: 'center', behavior: 'smooth' }); return;
     }
     var k = elegidos.length, arch = elegidos.slice();
     // el mensaje, con el formato de WhatsApp: *negrita* y _cursiva_. La línea de fotos se decide al final (con sus enlaces, si han subido)
     function mensaje(adj) {   // títulos en mayúscula y negrita, con su emoji delante; los adjuntos, al final, tras una línea de puntos
       var t = ['*¡HOLA, EQUIPO NEO!* 👋', 'Quiero un *presupuesto*.', '', '🏠 *¿QUÉ?*'];
       if (v('texto')) t.push(v('texto').replace(/\s*\n+\s*/g, ' '));
-      t.push('Cómo: _' + (v('modo') || 'sin decidir') + '_');
+      t.push('Cómo: _' + v('modo') + '_');
       t.push('', '📍 *¿DÓNDE?*', v('donde'));
-      if (v('cuando')) t.push('', '🗓️ *¿CUÁNDO?*', v('cuando'));
-      t.push('', '🙋 *CLIENTE*', v('nombre'), v('tel'), v('email'));
+      t.push('', '🗓️ *¿CUÁNDO?*', v('cuando'));
+      t.push('', '🙋 *CLIENTE*', v('nombre'), v('tel')); if (v('email')) t.push(v('email'));
       if (adj && adj.length) t = t.concat(['', '- - - - - - - - - - - - - - -', '📎 *ADJUNTOS*'], adj);
       t.push('', '_Enviado desde neocontigo.es_');
       return t.join('\n');

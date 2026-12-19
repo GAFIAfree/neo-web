@@ -930,3 +930,9 @@ form label.falta input::placeholder{color:#D5281F}
   #presupuesto{padding-top:24px;gap:4px}
   #presupuesto .pide{margin-top:0}
 }
+
+/* área de empresa: saludo con la fecha corta al lado, y debajo cuántas obras hay */
+.emp-hola{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.emp-hola i{font-style:normal}
+.emp-hola small{font-weight:300;font-size:clamp(15px,1.6vw,20px);letter-spacing:.02em;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.emp-cuantas{font-weight:800;font-size:clamp(19px,2vw,26px);letter-spacing:-.02em;margin:6px 0 0}
