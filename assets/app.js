@@ -228,6 +228,28 @@
   }
   var DR = { sube: 'Leyendo el tique… unos segundos', ok: 'En Drive ✓', no: 'No ha subido a Drive' };
   var TELI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 2h3.2l1.6 4.6-2.2 1.7a13 13 0 0 0 6.5 6.5l1.7-2.2L22 14.200v3.200c0 2.500-2 4.600-4.600 4.600C9 22 2 15 2 6.600 2 4 4.100 2 6.600 2Z"/></svg>', WAI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.700 14.900L2 22l5.300-1.300A10 10 0 1 0 12 2Zm-4 6.500h8v1.800H8Zm0 3.600h5.500v1.800H8Z" fill-rule="evenodd"/></svg>', AB = {};
+  /* fechas con calendario propio (no el gris del sistema): un botón con la fecha y, al tocarlo, el mes debajo */
+  function fbreve(f) { var p = f.split('-'); return +p[2] + ' ' + MESES[+p[1] - 1].slice(0, 3) + ' ' + p[0]; }   // 4 nov 2026
+  function fe(attrs, f, vacio) { return '<button type="button" class="emp-fe' + (f ? '' : ' sin') + '" data-fe aria-label="Cambiar la fecha">' + (f ? fbreve(f) : vacio) + '</button><input type="hidden" ' + attrs + ' value="' + (f || '') + '">'; }
+  function calendario(bot) {
+    var inp = bot.nextElementSibling, caja = bot.closest('li, form'), ya = caja.querySelector('.emp-cal'), mismo = ya && ya._de === bot;
+    [].forEach.call(emp.querySelectorAll('.emp-cal'), function (c) { c.parentNode.removeChild(c); }); if (mismo) return;
+    var sel = inp.value, base = (sel || HOY).split('-'), an = +base[0], me = +base[1] - 1, c = d.createElement('div'); c.className = 'emp-cal'; c._de = bot;
+    function pinta() {
+      var uno = new Date(an, me, 1), hueco = (uno.getDay() + 6) % 7, n = new Date(an, me + 1, 0).getDate(), h = '<div class="emp-cal-c"><button type="button" data-mes="-1" aria-label="Mes anterior">‹</button><b>' + MESES[me] + ' ' + an + '</b><button type="button" data-mes="1" aria-label="Mes siguiente">›</button></div><div class="emp-cal-d">';
+      'LMXJVSD'.split('').forEach(function (x) { h += '<i>' + x + '</i>'; });
+      for (var k = 0; k < hueco; k++) h += '<span></span>';
+      for (var dd2 = 1; dd2 <= n; dd2++) { var f = an + '-' + ('0' + (me + 1)).slice(-2) + '-' + ('0' + dd2).slice(-2); h += '<button type="button" data-f="' + f + '" class="' + (f === sel ? 'el' : '') + (f === HOY ? ' hoy' : '') + '">' + dd2 + '</button>'; }
+      c.innerHTML = h + '</div>';
+    }
+    c.addEventListener('click', function (e) {
+      e.stopPropagation(); var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.mes) { me += +b.dataset.mes; if (me < 0) { me = 11; an--; } if (me > 11) { me = 0; an++; } pinta(); return; }
+      inp.value = b.dataset.f; bot.textContent = fbreve(b.dataset.f); bot.classList.remove('sin'); c.parentNode.removeChild(c);
+      inp.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    pinta(); caja.appendChild(c);
+  }
   var PAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-3 6h12l-1 12H7L6 9Zm4 2v8h1.6v-8H10Zm2.4 0v8H14v-8h-1.600Z"/></svg>';   // papelera: borrar no se parece a recoger un desplegable
   function quita(clave, attr) {   // la papelera no borra de golpe: pregunta en la misma fila
     var c = attr === 'data-quita-t' ? 't:' + clave : clave;
@@ -239,7 +261,8 @@
     else if (edita) imp = '<span class="emp-ie"><input class="emp-imp" data-imp="' + que + ':' + k + '" inputmode="decimal" value="' + (e != null ? ncoma(e) : '') + '" placeholder="Importe" aria-label="Importe" size="6"><i>€</i></span>';
     else if (e != null) imp = '<b>' + eur(e) + '</b>';
     if (que === 'gastos') { var x = leyendo && leyendo.g ? leyendo.g : {}, gk = 'data-g="' + k + ':';
-      return '<li class="emp-g"><span class="emp-gd"><input type="date" ' + gk + 'f" value="' + (f || '') + '" aria-label="Fecha"' + (f ? '' : ' class="sin"') + '>' +
+      return '<li class="emp-g"><span class="emp-gd">' + fe(gk + 'f"', f, 'fecha') +
+        '' +
         '<input ' + gk + 'q" inputmode="decimal" value="' + (x.q ? ncoma(x.q) : '') + '" placeholder="Cant." aria-label="Cantidad" size="4">' + selUd(gk + 'u"', x.u || '') + '<i>×</i>' +
         '<input ' + gk + 'pu" inputmode="decimal" value="' + (x.pu != null && x.pu !== '' ? ncoma(x.pu) : '') + '" placeholder="Precio ud" aria-label="Precio por unidad" size="6"><i>€</i></span><span>' + t + '</span>' + imp + quita(que + ':' + k, 'data-quita') + '</li>'; }
     return '<li><span class="mono">' + fecha(f) + '</span><span>' + t + '</span>' + imp + quita(que + ':' + k, 'data-quita') + '</li>';
@@ -312,7 +335,7 @@
         todos.map(function (n) { return '<li role="option" tabindex="0" data-dia="' + f + '" data-n="' + esc(n) + '" aria-selected="' + (hay.indexOf(n) >= 0) + '">' + esc(n) + '</li>'; }).join('') + '</ul>' +
         '<form class="emp-f emp-nt" data-mas="otro" data-f="' + f + '"><label>Otra persona<input name="t" placeholder="Nombre" autocapitalize="words" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form></details>';
     }).join('');
-    cPers = '<form class="emp-fila emp-masdia" data-mas="dia"><span class="mono">Otro día</span><input name="f" type="date" value="' + sigue(o) + '" aria-label="Fecha"><button class="btn" type="submit">Añadir</button></form>' + cPers;
+    cPers = '<form class="emp-fila emp-masdia" data-mas="dia"><span class="mono">Otro día</span>' + fe('name="f"', sigue(o), 'fecha') + '<button class="btn" type="submit">Añadir</button></form>' + cPers;
     var cDin = '<dl class="emp-tot"><div><dt>Hucha 1</dt><dd>' + eur(h1, 1) + '</dd></div><div><dt>Hucha 2</dt><dd>' + eur(h2, 1) + '</dd></div><div><dt>Por cobrar</dt><dd>' + eur(Math.max(0, (o.presupuesto || 0) - h1 - h2), 1) + '</dd></div></dl>' +
       '<ul class="emp-l">' + o.huchas.map(function (x, k) { return fila(x.f, 'Hucha ' + x.h, x.e, k, 'huchas'); }).join('') + '</ul>' +
       '<form class="emp-fila" data-mas="huchas"><span class="mono">' + fecha(HOY) + '</span><select name="h" aria-label="Hucha"><option value="1">Hucha 1</option><option value="2">Hucha 2</option></select><input name="e" inputmode="decimal" placeholder="0,00" aria-label="Importe" enterkeyhint="done"><button class="btn" type="submit">Guardar</button></form>';
@@ -337,7 +360,7 @@
       '<ul class="emp-ficha"><li class="quien"><span>' + esc(o.trato || 'Cliente') + '</span><b>' + esc(o.cliente) + '</b>' + (tel ? '<a class="emp-num" href="tel:+34' + tel + '">' + esc(o.tel) + '</a><a class="emp-ic" href="tel:+34' + tel + '" aria-label="Llamar">' + TELI + '</a><a class="emp-ic" href="https://wa.me/34' + tel + '?text=' + encodeURIComponent('¡Buenos días, ' + o.cliente + '!\n') + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + WAI + '</a>' : '') + '</li>' +
       '<li><span>Obra</span><input class="emp-ed fi" data-fi="tipo" value="' + esc(o.tipo || '') + '" placeholder="Por completar: qué obra es" aria-label="Obra"></li>' +
       '<li><span>Lugar</span><input class="emp-ed fi" data-fi="lugar" value="' + esc(o.lugar || '') + '" placeholder="Por completar: dónde" aria-label="Lugar"></li>' +
-      '<li class="dosc"><div><span>Inicio</span><input class="emp-ed fi" type="date" data-fi="inicio" value="' + esc(o.inicio || '') + '" aria-label="Fecha de inicio"></div>' +
+      '<li class="dosc"><div><span>Inicio</span>' + fe('data-fi="inicio"', o.inicio, 'Por completar') + '</div>' +
       '<div><span>Presupuesto acordado</span><span class="emp-ie"><input class="emp-ed fi" data-fi="presupuesto" inputmode="decimal" value="' + (o.presupuesto ? ncoma(o.presupuesto) : '') + '" placeholder="Por completar" aria-label="Presupuesto acordado"><i>€</i></span></div></li></ul>' +
       det('h', 'Dinero recibido', eur(h1 + h2), cDin) +
       det('q', 'Partidas', o.partidas.length + (o.partidas.length === 1 ? ' capítulo' : ' capítulos'), cPar + '<form class="emp-f emp-nt emp-np" data-mas="partida"><label>Añadir partida<input name="t" placeholder="Nombre del capítulo: Demolición, Fontanería…" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>') +
@@ -399,6 +422,7 @@
   });
   emp.addEventListener('click', function (e) {
     var o = D.obras.filter(function (x) { return x.id === abierta; })[0], li = e.target.closest('li[data-dia]');
+    var fb = e.target.closest('[data-fe]'); if (fb) { calendario(fb); return; }
     var ub = e.target.closest('[data-udusa],[data-udnueva]');
     if (ub) {   // respuesta a «ya hay una parecida»
       var uq = ub.parentNode, ui2 = uq.parentNode.querySelector('input.emp-ud'), uv = ub.hasAttribute('data-udusa') ? ub.getAttribute('data-udusa') : ui2.value.trim();

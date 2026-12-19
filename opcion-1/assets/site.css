@@ -1092,9 +1092,9 @@ form label.falta input::placeholder{color:#D5281F}
 .emp-masdia{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:end}.emp-masdia .mono{grid-column:1/-1}.emp-masdia input[type=date]{width:100%;max-width:none}
 
 /* 19/12 · ficha: «Presupuesto acordado» al margen derecho, con la cifra pegada al € */
-.emp-ficha li.dosc>div:last-child{align-items:flex-end;text-align:right}
-.emp-ficha li.dosc>div:last-child .emp-ie{width:100%;justify-content:flex-end;gap:4px;align-items:baseline}
-.emp-ficha li.dosc>div:last-child .fi{flex:1 1 auto;min-width:0;width:100%;text-align:right}
+.emp-ficha li.dosc>div:nth-child(2){align-items:flex-end;text-align:right}
+.emp-ficha li.dosc>div:nth-child(2) .emp-ie{width:100%;justify-content:flex-end;gap:4px;align-items:baseline}
+.emp-ficha li.dosc>div:nth-child(2) .fi{flex:1 1 auto;min-width:0;width:100%;text-align:right}
 
 /* 19/12 · gastos con cantidad, unidad, fecha y precio ud: una línea pequeña bajo el concepto, todo corregible tocando */
 .emp-l li.emp-g{grid-template-columns:1fr auto auto;gap:2px 10px;padding:9px 0}
@@ -1175,3 +1175,21 @@ form label.falta input::placeholder{color:#D5281F}
 .emp-gd .sel-ud.ab .sel-b i{background-size:100% 2.5px,2.5px 0}
 .emp-l button.emp-pap,.emp-par .sel-l li button.emp-pap{display:inline-flex;align-items:center;justify-content:center;width:30px;height:28px;padding:0;margin:0;color:var(--mute);opacity:.75}
 .emp-pap svg{width:17px;height:17px;fill:currentColor}
+
+/* 19/12 · fechas con calendario de la app */
+.emp-fe{border:0;border-bottom:1.5px solid transparent;border-radius:0;background:transparent;font:700 14.5px Sora,sans-serif;color:var(--ink);padding:2px 0;cursor:pointer;text-align:left;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.emp-fe.sin{color:var(--guia,#B4511B);font-weight:400}
+.emp-l li.emp-g .emp-gd .emp-fe,.emp-gd .emp-fe{font:400 12.5px Sora,sans-serif;color:var(--mute);padding:2px 0;flex:none;line-height:inherit}
+.emp-gd .emp-fe.sin{color:var(--guia,#B4511B);border-bottom-color:var(--guia,#B4511B)}
+.emp-masdia .emp-fe{font:400 16px Sora,sans-serif;border-bottom:1.5px solid var(--ink);padding:6px 0;width:100%}
+.emp-cal{grid-column:1/-1;flex:0 0 100%;order:20;width:100%;padding:10px 0 6px;animation:selab .3s ease both}
+.emp-cal-c{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}
+.emp-cal-c b{font:700 15px Sora,sans-serif;text-transform:capitalize;color:var(--ink)}
+.emp-cal .emp-cal-c button{border:0;background:transparent;font:700 26px/1 Sora,sans-serif;color:#1F3BFF;padding:2px 14px;cursor:pointer}
+.emp-cal-d{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.emp-cal-d i{font:600 11px Sora,sans-serif;font-style:normal;color:var(--mute);padding:4px 0;letter-spacing:.06em}
+.emp-cal .emp-cal-d button{border:0;background:transparent;font:400 15px/1 Sora,sans-serif;color:var(--ink);padding:0;height:38px;border-radius:50%;cursor:pointer;justify-self:center;width:38px;opacity:1;margin:0}
+.emp-cal .emp-cal-d button.hoy{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.emp-cal .emp-cal-d button.el{background:var(--guia,#B4511B);color:#fff;font-weight:700;box-shadow:none}
+
+.emp-ficha li.dosc>.emp-cal{display:block;grid-column:1/-1;text-align:left}
