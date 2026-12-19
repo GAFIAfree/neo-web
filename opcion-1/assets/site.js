@@ -48,7 +48,7 @@
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
-  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797666042';
+  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797666168';
   var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- aparición al bajar
@@ -808,21 +808,21 @@
     }
     var k = elegidos.length, arch = elegidos.slice();
     // el mensaje, con el formato de WhatsApp: *negrita* y _cursiva_. La línea de fotos se decide al final (con sus enlaces, si han subido)
-    function mensaje(fot) {
-      var t = ['*¡HOLA, EQUIPO NEO!* 👋', 'Quiero un *presupuesto*.', '', '🏠 *¿Qué quiero?*'];
-      if (v('texto')) t.push('• ' + v('texto').replace(/\s*\n+\s*/g, ' '));
-      t.push('• Cómo: _' + (v('modo') || 'sin decidir') + '_');
-      t.push('', '📍 *¿Dónde?*', '• ' + v('donde'));
-      if (v('cuando')) t.push('', '🗓️ *¿Para cuándo?*', '• ' + v('cuando'));
+    function mensaje(fot) {   // títulos en mayúscula y negrita, con el emoji detrás para que todo lo demás quede alineado con el título
+      var t = ['*¡HOLA, EQUIPO NEO!* 👋', 'Quiero un *presupuesto*.', '', '*¿QUÉ?* 🏠'];
+      if (v('texto')) t.push(v('texto').replace(/\s*\n+\s*/g, ' '));
+      t.push('Cómo: _' + (v('modo') || 'sin decidir') + '_');
       t = t.concat(fot);
-      t.push('', '🙋 *' + v('nombre') + '*', '📞 ' + v('tel'), '', '_Enviado desde neocontigo.es_');
+      t.push('', '*¿DÓNDE?* 📍', v('donde'));
+      if (v('cuando')) t.push('', '*¿CUÁNDO?* 🗓️', v('cuando'));
+      t.push('', '*CLIENTE* 🙋', v('nombre'), '📞 ' + v('tel'), '', '_Enviado desde neocontigo.es_');
       return t.join('\n');
     }
     var base = ((document.querySelector('a[data-wa]') || {}).href || '').split('?')[0];
     msg.hidden = false;
     if (!k) {   // sin fotos: WhatsApp directo, con todo escrito
       msg.innerHTML = '<b>Se abre WhatsApp con todo escrito.</b> Pulsa enviar.';
-      window.open(base + '?text=' + encodeURIComponent(mensaje(['', '📷 *Fotos o planos:* _todavía no_'])), '_blank'); return;
+      window.open(base + '?text=' + encodeURIComponent(mensaje(['Fotos y planos: _todavía no_'])), '_blank'); return;
     }
     // con fotos (19/12): primero suben a la carpeta de presupuestos y el WhatsApp se abre directo, con el enlace de cada una dentro del mensaje.
     // La pestaña se abre YA (con el toque del botón) para que el móvil no la bloquee, y se manda a WhatsApp cuando terminan de subir
@@ -842,7 +842,7 @@
         .then(function (r) { return r.json(); }).catch(function () { return { ok: false }; });
     })).then(function (rs) {
       var urls = rs.filter(function (r) { return r && r.ok && r.url; }).map(function (r) { return r.url; });
-      var fot = urls.length ? ['', '📷 *Fotos o planos (' + urls.length + '):*'].concat(urls.map(function (u) { return '• ' + u; })) : ['', '📷 *Fotos o planos:* _te los mando ahora por aquí_'];
+      var fot = urls.length ? ['Fotos y planos: _' + urls.length + '_'].concat(urls) : ['Fotos y planos: _' + k + ' (te ' + (k === 1 ? 'lo' : 'los') + ' mando ahora por aquí)_'];
       var u = base + '?text=' + encodeURIComponent(mensaje(fot));
       bot.disabled = false;
       msg.innerHTML = urls.length === k ? '<b>Fotos subidas. Se abre WhatsApp con todo escrito.</b> Pulsa enviar.' : '<b>Se abre WhatsApp con todo escrito.</b> ' + (urls.length ? 'Alguna foto no ha subido: ' : 'Las fotos no han podido subir: ') + 'añádela ahí mismo con el clip.';
