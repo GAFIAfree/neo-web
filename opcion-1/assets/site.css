@@ -1000,3 +1000,17 @@ form label.falta input::placeholder{color:#D5281F}
 /* área de empresa: el saludo, pegado a la cabecera de la página */
 .cli-puerta.emp{padding-top:6px}
 .cli-puerta.emp>h2:first-child,.cli-puerta.emp>.emp-nav:first-child{margin-top:0}
+
+/* borrar pide confirmación en la misma fila */
+.emp-conf{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#D5281F;white-space:nowrap}
+.emp-l .emp-conf button,.emp-par .sel-l li .emp-conf button{border:1.5px solid var(--ink);border-radius:999px;background:transparent;font:700 13px Sora,sans-serif;padding:6px 12px;color:var(--ink);line-height:1;cursor:pointer}
+.emp-l .emp-conf button[data-si],.emp-par .sel-l li .emp-conf button[data-si]{background:#D5281F;border-color:#D5281F;color:#fff}
+.emp-l .emp-relee{border:0;background:transparent;font:600 11.5px Sora,sans-serif;color:var(--guia,var(--acc));text-decoration:underline;padding:0;cursor:pointer;line-height:1.2}
+
+/* partidas: cada tarea lleva su barra de peso (cuánto supone dentro de la partida) y, a la derecha, el % que le toca */
+.emp-par .sel-l li{flex-wrap:wrap;row-gap:2px;padding:10px 0}
+.emp-par .sel-l li .emp-parte{font-weight:600;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.emp-par .sel-l li[aria-selected=true] .emp-parte{color:var(--guia,var(--acc))}
+.emp-peso{flex:0 0 100%;display:flex;align-items:center;gap:10px;padding:0 0 0 19px;border:0;margin:0;cursor:default;background:transparent!important}
+.emp-peso small{flex:none;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:400}
+.emp-peso input{flex:1 1 auto;min-width:0;height:26px;accent-color:var(--guia,var(--acc))}

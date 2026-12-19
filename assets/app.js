@@ -21,7 +21,7 @@
         avisos: [{ f: '2026-12-18', q: 'José', t: 'El lunes 21 llega el azulejo que elegiste. Ese día no habrá agua en el baño de 9 a 13 h.' }, { f: '2026-12-14', q: 'NEO', t: 'Empezamos. Protegido el pasillo y avisados los vecinos.' }] },
       { id: 'ines', nombre: 'Cocina de Inés', cliente: 'Inés', trato: 'Clienta', tel: '659 258 276', tipo: 'Cocina abierta al comedor', lugar: 'Boadilla del Monte', inicio: '2026-12-09', presupuesto: 14200,
         partidas: [['Demolición', 100, [['Tirar el tabique del comedor', 1], ['Quitar muebles y azulejo', 1], ['Retirar escombro', 1]]],
-          ['Instalaciones', 100, [['Fontanería nueva', 1], ['Electricidad y cuadro', 1], ['Salida de humos', 1]]],
+          ['Instalaciones', 100, [['Fontanería nueva', 1, 6], ['Electricidad y cuadro', 1, 8], ['Salida de humos', 1, 1]]],
           ['Albañilería y suelo', 80, [['Recibir premarcos', 1], ['Enlucir y alisar', 1], ['Solar', 1], ['Rodapié', 1], ['Pintar', 0]]],
           ['Muebles y encimera', 33, [['Montar muebles bajos', 1], ['Medir y colocar encimera', 0], ['Muebles altos y barra', 0]]],
           ['Electrodomésticos y remates', 0, [['Conectar electrodomésticos', 0], ['Iluminación', 0], ['Limpieza final', 0]]]],
@@ -40,7 +40,27 @@
         avisos: [{ f: '2026-12-15', q: 'Andrés', t: 'Queda el último repaso de pintura. El portal ya se puede usar con normalidad.' }] }
     ] };
   }
-  function lee() { try { var x = JSON.parse(localStorage.getItem(K)); if (x && x.obras) return x; } catch (e) {} return semilla(); }
+  function lee() {
+    try {
+      var x = JSON.parse(localStorage.getItem(K));
+      if (x && x.obras) {
+        if (!x.rep1) {   // 19/12: vuelven las tareas de ejemplo que se borraron sin querer (antes no se pedía confirmación)
+          var sem = semilla().obras;
+          x.obras.forEach(function (o) {
+            var so = sem.filter(function (y) { return y.id === o.id; })[0]; if (!so) return;
+            o.partidas.forEach(function (p) {
+              var sp = so.partidas.filter(function (y) { return y[0] === p[0]; })[0]; if (!sp) return; p[2] = p[2] || [];
+              sp[2].forEach(function (t) { if (!p[2].some(function (u) { return u[0] === t[0]; })) p[2].push([t[0], t[1]]); });
+              recalcula(p);
+            });
+          });
+          x.rep1 = 1; try { localStorage.setItem(K, JSON.stringify(x)); } catch (e2) {}
+        }
+        return x;
+      }
+    } catch (e) {}
+    var n = semilla(); n.rep1 = 1; return n;
+  }
   function guarda(x) { try { localStorage.setItem(K, JSON.stringify(x)); return true; } catch (e) { alert('No cabe más en este navegador de prueba. Borra alguna foto.'); return false; } }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function eur(n, redondo) { n = redondo ? Math.round(n || 0) : Math.round((n || 0) * 100) / 100; var t = n.toFixed(!redondo && n % 1 ? 2 : 0).split('.'); t[0] = t[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.'); return t.join(',') + '\u00a0€'; }
@@ -49,7 +69,11 @@
   function fecha(f, largo) { var p = f.split('-'), x = new Date(+p[0], +p[1] - 1, +p[2]); return DIAS[x.getDay()] + ' ' + x.getDate() + ' de ' + MESES[x.getMonth()] + (largo ? ' de ' + x.getFullYear() : ''); }
   function fcorta(f) { var p = f.split('-'), x = new Date(+p[0], +p[1] - 1, +p[2]); return DIAS[x.getDay()].slice(0, 3) + ' ' + x.getDate() + ' ' + MESES[x.getMonth()].slice(0, 3); }   // Lun 14 dic
   function suma(a, f) { return a.reduce(function (t, x) { return t + (f ? f(x) : x); }, 0); }
-  function recalcula(p) { var ts = p[2] || []; if (ts.length) p[1] = Math.round(ts.filter(function (t) { return t[1]; }).length / ts.length * 100); }
+  function peso(t) { return t[2] || 5; }   // cuánto pesa cada tarea dentro de su partida (1 a 10; por defecto, todas igual)
+  function recalcula(p) {   // % de la partida = peso de las tareas hechas ÷ peso de todas
+    var ts = p[2] || []; if (!ts.length) return;
+    var tot = suma(ts, peso), he = suma(ts, function (t) { return t[1] ? peso(t) : 0; }); p[1] = Math.round(he / tot * 100);
+  }
   function avance(o) { return Math.round(suma(o.partidas, function (p) { return p[1]; }) / o.partidas.length); }
   function achica(file, hecho, lado, cal) {   // las fotos se reducen antes de guardarlas
     var r = new FileReader(); r.onload = function () { var i = new Image(); i.onload = function () {
@@ -117,15 +141,19 @@
   function aDrive(obraId, file, g) {
     achica(file, function (grande) {
       fetch(GAS, { method: 'POST', body: JSON.stringify({ clave: 'neo-pruebas-2026', tipo: 'gastos', obra: obraId, datos: grande }) })
-        .then(function (r) { return r.json(); }).then(function (j) { g.dr = j.ok ? 'ok' : 'no'; if (j.nombre) g.dn = j.nombre; if (j.importe && g.e == null) g.e = j.importe; if (j.comercio) g.c = j.comercio; repinta(); })   // el tique se lee solo: importe y comercio
+        .then(function (r) { return r.json(); }).then(function (j) { g.dr = j.ok ? 'ok' : 'no'; if (j.nombre) g.dn = j.nombre; if (j.id) g.id = j.id; if (j.importe && g.e == null) g.e = j.importe; if (j.comercio) g.c = j.comercio; repinta(); })   // el tique se lee solo: importe y comercio
         .catch(function () { g.dr = 'no'; repinta(); });
     }, 1800, .82);
   }
   var DR = { sube: 'Leyendo el tique…', ok: 'En Drive ✓', no: 'No ha subido a Drive' };
   var TELI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 2h3.2l1.6 4.6-2.2 1.7a13 13 0 0 0 6.5 6.5l1.7-2.2L22 14.200v3.200c0 2.500-2 4.600-4.600 4.600C9 22 2 15 2 6.600 2 4 4.100 2 6.600 2Z"/></svg>', WAI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.700 14.900L2 22l5.300-1.300A10 10 0 1 0 12 2Zm-4 6.500h8v1.800H8Zm0 3.600h5.500v1.800H8Z" fill-rule="evenodd"/></svg>', AB = {};
+  function quita(clave, attr) {   // el «−» no borra de golpe: pregunta en la misma fila
+    var c = attr === 'data-quita-t' ? 't:' + clave : clave;
+    return AB.conf === c ? '<span class="emp-conf">¿Borrar?<button type="button" data-si="' + c + '">Sí</button><button type="button" data-no>No</button></span>' : '<button type="button" ' + attr + '="' + clave + '" aria-label="Quitar">−</button>';
+  }
   function fila(f, t, e, k, que) {
     var imp = e != null ? '<b>' + eur(e) + '</b>' : que === 'gastos' ? '<input class="emp-pon" data-pon="' + k + '" inputmode="decimal" placeholder="Importe" aria-label="Importe">' : '';
-    return '<li><span class="mono">' + fecha(f) + '</span><span>' + t + '</span>' + imp + '<button type="button" data-quita="' + que + ':' + k + '" aria-label="Quitar">−</button></li>';
+    return '<li><span class="mono">' + fecha(f) + '</span><span>' + t + '</span>' + imp + quita(que + ':' + k, 'data-quita') + '</li>';
   }
   function det(k, tit, dato, cuerpo) { return '<details class="emp-d" data-k="' + k + '"' + (AB[k] ? ' open' : '') + '><summary><span>' + tit + '</span><b>' + dato + '</b><i></i></summary><div class="emp-dc">' + cuerpo + '</div></details>'; }
   function dias(o) {   // de la fecha de inicio a hoy, sin domingos
@@ -141,7 +169,7 @@
     var cuantos = Object.keys(gente).length;
     var cGastos = '<p class="emp-dos"><label class="emp-b"><input type="file" accept="image/*" capture="environment" data-escanea>Escanear con cámara</label><button type="button" class="emp-b" data-form="fg" aria-expanded="' + !!AB.fg + '">Apuntar gasto</button></p>' +
       '<form class="emp-f emp-rap" data-mas="gastos"' + (AB.fg ? '' : ' hidden') + '><label>Concepto<input name="c" enterkeyhint="next"></label><label>Importe<input name="e" inputmode="decimal" placeholder="0,00" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>' +
-      '<ul class="emp-l">' + o.gastos.map(function (x, k) { return [x, k]; }).reverse().map(function (a) { var x = a[0]; return fila(x.f, (x.s ? '<img src="' + src(x.s) + '" alt="">' : '') + '<span class="emp-cc">' + esc(x.c) + (x.dr ? '<small class="emp-dr ' + x.dr + '">' + DR[x.dr] + '</small>' : '') + '</span>', x.e, a[1], 'gastos'); }).join('') + '</ul>';
+      '<ul class="emp-l">' + o.gastos.map(function (x, k) { return [x, k]; }).reverse().map(function (a) { var x = a[0]; return fila(x.f, (x.s ? '<img src="' + src(x.s) + '" alt="">' : '') + '<span class="emp-cc">' + esc(x.c) + (x.dr ? '<small class="emp-dr ' + x.dr + '">' + DR[x.dr] + (x.dr === 'ok' && x.e == null ? ' · importe sin leer' + (x.id ? ' <button type="button" class="emp-relee" data-lee="' + a[1] + '">Leer otra vez</button>' : '') : '') + '</small>' : '') + '</span>', x.e, a[1], 'gastos'); }).join('') + '</ul>';
     var cPers = dd.map(function (f) {
       var hay = o.personal[f] || [], k = 'd:' + f;
       return '<details class="emp-dia" data-k="' + k + '"' + (AB[k] ? ' open' : '') + '><summary><span>' + fcorta(f) + '</span><b' + (hay.length ? '' : ' class="nadie"') + '>' + (hay.length ? esc(hay.join(', ')) : 'Sin apuntar') + '</b><i></i></summary><ul class="sel-l" role="listbox" aria-multiselectable="true">' +
@@ -151,9 +179,10 @@
       '<ul class="emp-l">' + o.huchas.map(function (x, k) { return fila(x.f, 'Hucha ' + x.h, x.e, k, 'huchas'); }).join('') + '</ul>' +
       '<form class="emp-f" data-mas="huchas"><label>Hucha<select name="h"><option value="1">Hucha 1</option><option value="2">Hucha 2</option></select></label><label>Importe<input name="e" inputmode="decimal" placeholder="0,00"></label><button class="btn" type="submit">Apuntar cobro</button></form>';
     var cPar = o.partidas.map(function (p, k) {
-      var ts = p[2] || [], hechas = ts.filter(function (t) { return t[1]; }).length, kk = 'q:' + k;
+      var ts = p[2] || [], hechas = ts.filter(function (t) { return t[1]; }).length, kk = 'q:' + k, totp = suma(ts, peso) || 1;
       return '<details class="emp-dia emp-par" data-k="' + kk + '"' + (AB[kk] ? ' open' : '') + '><summary><span>' + esc(p[0]) + '</span><b' + (p[1] >= 100 ? ' class="hecha"' : p[1] ? '' : ' class="nadie"') + '>' + p[1] + ' %</b><i></i></summary>' +
-        '<ul class="sel-l" role="listbox" aria-multiselectable="true">' + ts.map(function (t, j) { return '<li role="option" tabindex="0" data-tarea="' + k + ':' + j + '" aria-selected="' + !!t[1] + '"><span>' + esc(t[0]) + '</span><button type="button" data-quita-t="' + k + ':' + j + '" aria-label="Quitar">−</button></li>'; }).join('') + '</ul>' +
+        '<ul class="sel-l" role="listbox" aria-multiselectable="true">' + ts.map(function (t, j) { return '<li role="option" tabindex="0" data-tarea="' + k + ':' + j + '" aria-selected="' + !!t[1] + '"><span>' + esc(t[0]) + '</span><b class="emp-parte">' + Math.round(peso(t) / totp * 100) + ' %</b>' + quita(k + ':' + j, 'data-quita-t') +
+          '<label class="emp-peso"><small>Cuánto pesa</small><input type="range" min="1" max="10" step="1" value="' + peso(t) + '" data-peso="' + k + ':' + j + '" aria-label="Peso de ' + esc(t[0]) + '"></label></li>'; }).join('') + '</ul>' +
         '<form class="emp-f emp-nt" data-mas="tarea" data-p="' + k + '"><label>Añadir a esta partida<input name="t" placeholder="Qué más hay que hacer" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>' +
         '<p class="emp-pn">' + hechas + ' de ' + ts.length + ' hechas</p></details>';
     }).join('');
@@ -197,7 +226,19 @@
   });
   emp.addEventListener('click', function (e) {
     var o = D.obras.filter(function (x) { return x.id === abierta; })[0], li = e.target.closest('li[data-dia]');
-    var qt = e.target.closest('[data-quita-t]'), lt = e.target.closest('li[data-tarea]');
+    var cb = e.target.closest('[data-si],[data-no],[data-quita],[data-quita-t],[data-lee]');
+    if (cb) {
+      if (cb.hasAttribute('data-no')) { AB.conf = null; repinta(); return; }
+      if (cb.hasAttribute('data-si')) { var sa = cb.getAttribute('data-si').split(':'); if (sa[0] === 't') { var sp = o.partidas[+sa[1]]; sp[2].splice(+sa[2], 1); recalcula(sp); } else o[sa[0]].splice(+sa[1], 1); AB.conf = null; repinta(); return; }
+      if (cb.hasAttribute('data-quita-t')) { AB.conf = 't:' + cb.getAttribute('data-quita-t'); repinta(); return; }
+      if (cb.hasAttribute('data-quita')) { AB.conf = cb.getAttribute('data-quita'); repinta(); return; }
+      if (cb.hasAttribute('data-lee')) {   // volver a leer el importe de un tique que ya está en Drive
+        var gl = o.gastos[+cb.getAttribute('data-lee')]; gl.dr = 'sube'; repinta();
+        fetch(GAS + '?clave=neo-pruebas-2026&lee=' + encodeURIComponent(gl.id)).then(function (r) { return r.json(); }).then(function (j) { gl.dr = 'ok'; if (j.importe) gl.e = j.importe; if (j.comercio) gl.c = j.comercio; repinta(); }).catch(function () { gl.dr = 'ok'; repinta(); });
+        return;
+      }
+    }
+    var qt = null, lt = e.target.closest('.emp-peso') ? null : e.target.closest('li[data-tarea]');
     if (qt) { var a1 = qt.getAttribute('data-quita-t').split(':'), p1 = o.partidas[+a1[0]]; p1[2].splice(+a1[1], 1); recalcula(p1); repinta(); return; }
     if (lt) { var a2 = lt.getAttribute('data-tarea').split(':'), p2 = o.partidas[+a2[0]], t2 = p2[2][+a2[1]]; t2[1] = t2[1] ? 0 : 1; recalcula(p2); repinta(); return; }   // tarea hecha / por hacer: ajusta el % de su partida
     if (li) { var dia = o.personal[li.dataset.dia] = o.personal[li.dataset.dia] || [], kk = dia.indexOf(li.dataset.n); kk < 0 ? dia.push(li.dataset.n) : dia.splice(kk, 1); if (!dia.length) delete o.personal[li.dataset.dia]; repinta(); return; }   // personal de ese día: se guarda al tocar
@@ -213,6 +254,7 @@
     var r = e.target, ob = D.obras.filter(function (x) { return x.id === abierta; })[0];
     if (r.hasAttribute('data-escanea')) { if (r.files[0]) { var arch = r.files[0]; achica(arch, function (s) { var g = { f: HOY, c: 'Tique escaneado', e: null, s: s, dr: 'sube' }; ob.gastos.push(g); AB.g = 1; repinta(); aDrive(ob.id, arch, g); }); } return; }   // foto y listo: entra con la fecha de hoy
     if (r.dataset.pon != null) { var n = num(r.value); if (n) { ob.gastos[+r.dataset.pon].e = n; repinta(); } return; }
+    if (r.dataset.peso != null) { var pa = r.dataset.peso.split(':'), pq = ob.partidas[+pa[0]]; pq[2][+pa[1]][2] = +r.value; recalcula(pq); repinta(); return; }   // peso de una tarea: reajusta el % de la partida
     if (r.dataset.part == null) { var s = r.closest('.sube'); if (s && r.files[0]) s.querySelector('span').textContent = 'Foto elegida ✓'; return; }
     var o = D.obras.filter(function (x) { return x.id === abierta; })[0]; o.partidas[+r.dataset.part][1] = +r.value; repinta();
   });
