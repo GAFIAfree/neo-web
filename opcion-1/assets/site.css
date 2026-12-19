@@ -942,3 +942,9 @@ form label.falta input::placeholder{color:#D5281F}
   .titular h1{font-size:clamp(24px,6.7vw,31px);line-height:1.17;padding:6px 0 78px}
   .titular h1 .gr{display:block;font-size:clamp(43px,12.6vw,60px);line-height:.94;letter-spacing:-.055em;margin:0 0 .36em -.02em}
 }
+
+/* lema: «contigo ;)» cierra abajo, más grande y en el naranja del corazón */
+.titular h1 .cont{display:block;font-size:1.7em;line-height:1;letter-spacing:-.05em;color:var(--guia,var(--acc));margin-top:.16em}
+.titular h1 .cont .guino{color:inherit}
+@media (max-width:860px){.titular h1 .cont{font-size:clamp(40px,11.6vw,54px)}.titular h1 .gr{margin-bottom:.3em}}
+@media (max-width:860px) and (max-height:700px){.titular h1{padding:4px 0 74px}.titular h1 .gr{font-size:clamp(38px,11.4vw,54px)}.titular h1 .cont{font-size:clamp(36px,10.4vw,48px)}}
