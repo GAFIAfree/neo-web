@@ -1,7 +1,7 @@
 /* NEO · interacción. Sin librerías. */
 (function () {
   // EN_PRUEBAS = true: ni el formulario ni WhatsApp envían nada (versión provisional).
-  var EN_PRUEBAS = true;
+  var EN_PRUEBAS = false;   // 19/12: llamar y WhatsApp ya funcionan (con el número de pruebas) para poder probarlo todo
   var NPARES = 38;
   // mismos nombres que NOMBRES en build.py
   var NOMBRES = { 1: 'Reforma de baño', 2: 'Reforma de cocina', 3: 'Salón comedor', 4: 'Baño con bañera exenta', 5: 'Portal de comunidad', 6: 'Fachada de adosado', 7: 'Porche y exterior', 8: 'Jardín con piscina', 9: 'Salón en madera', 10: 'Baño con ducha azul', 11: 'Salón con chimenea', 12: 'Escalera de comunidad', 13: 'Solo los muebles de la cocina', 14: 'Habitación: pintura y papel', 15: 'Salón con pared azul', 16: 'Cocina abierta al comedor', 17: 'Porche con cocina de exterior', 18: 'Salón abierto al jardín', 19: 'Salón de doble altura', 20: 'Baño convertido en spa', 21: 'Salón con cocina y color', 22: 'Cocina con isla', 23: 'Gotera en el techo', 24: 'Azulejos del baño', 25: 'Imperial 295', 26: 'Ibiza 72', 27: 'Plaza Mayor', 28: 'Bañera por ducha', 29: 'Suelo del pasillo', 30: 'Puerta de entrada', 31: 'Chalet convertido en loft', 32: 'Salón con vigas de madera', 33: 'Casa nueva en la parcela', 34: 'Ventana de la habitación', 35: 'Suelo de la terraza', 36: 'Dormitorio principal', 37: 'Habitación de Nico', 38: 'Portal sin escalones' };
@@ -48,7 +48,7 @@
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
-  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797663017';
+  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797663958';
   var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- aparición al bajar
@@ -774,17 +774,33 @@
     var k = fotos.files.length; n.hidden = !k;
     n.textContent = k ? (k === 1 ? '1 archivo elegido' : k + ' archivos elegidos') + '. Se adjuntan en el WhatsApp al enviarlo.' : '';
   });
-  ['nombre', 'tel'].forEach(function (x) { f.elements[x].addEventListener('input', function () { if (this.value.trim()) this.closest('label').classList.remove('falta'); }); });
+  function telOk(t) { var x = String(t).replace(/[\s().-]/g, ''); return /^(\+34|0034)?[6789]\d{8}$/.test(x) || /^(\+|00)(?!34)\d{8,15}$/.test(x); }   // España: 9 cifras; otro país: con su prefijo
+  f.elements.nombre.addEventListener('input', function () { if (this.value.trim()) this.closest('label').classList.remove('falta'); });
+  f.elements.tel.addEventListener('input', function () { if (telOk(this.value)) this.closest('label').classList.remove('falta'); });
   f.addEventListener('submit', function (e) {
     e.preventDefault();
-    var v = function (x) { return (f.elements[x].value || '').trim(); }, faltan = ['nombre', 'tel'].filter(function (x) { return !v(x); });
+    var v = function (x) { return (f.elements[x].value || '').trim(); }, telVacio = !v('tel').replace(/^\+?\d{0,3}$/, ''), faltan = [];
+    if (!v('nombre')) faltan.push('nombre'); if (!telOk(v('tel'))) faltan.push('tel');
     ['nombre', 'tel'].forEach(function (x) { f.elements[x].closest('label').classList.toggle('falta', faltan.indexOf(x) > -1); });   // lo que falta, en rojo y parpadeando
-    if (faltan.length) { msg.hidden = false; msg.textContent = 'Nos falta tu ' + (faltan.length === 2 ? 'nombre y tu teléfono' : faltan[0] === 'tel' ? 'teléfono' : 'nombre') + ' para poder contestarte.'; f.elements[faltan[0]].scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-    var dis = f.querySelector('[data-tengo]').getAttribute('aria-pressed') === 'true', k = fotos.files.length;
-    var t = ['Hola, quiero un presupuesto.', '', '· Cómo lo quiero: ' + (v('modo') || 'sin decidir'), '· Diseño: ' + (dis ? 'ya lo tengo' : 'no lo tengo'),
-      '· Fotos o planos: ' + (k ? 'te mando ' + k + ' a continuación' : 'todavía no'), v('texto') ? '· ' + v('texto') : '', '', v('nombre') + ' · ' + v('tel')].filter(function (x, i) { return x !== '' || i === 1 || i === 6; }).join('\n');
-    var wa = (document.querySelector('a[data-wa]') || {}).href || '';
+    if (faltan.length) {
+      msg.hidden = false;
+      msg.textContent = faltan.length === 2 ? 'Nos falta tu nombre y un teléfono válido para poder contestarte.' : faltan[0] === 'nombre' ? 'Nos falta tu nombre para poder contestarte.' : telVacio ? 'Nos falta tu teléfono para poder contestarte.' : 'Ese teléfono no parece válido. Revísalo: 9 cifras, o con el prefijo de tu país.';
+      f.elements[faltan[0]].scrollIntoView({ block: 'center', behavior: 'smooth' }); return;
+    }
+    var dis = f.querySelector('[data-tengo]').getAttribute('aria-pressed') === 'true', k = fotos.files.length, arch = [].slice.call(fotos.files);
+    // el mensaje, con el formato de WhatsApp: *negrita* y _cursiva_
+    var t = ['*¡HOLA, EQUIPO NEO!* 👋', 'Quiero un *presupuesto*.', '', '🏠 *¿Qué quiero?*'];
+    if (v('texto')) t.push('• ' + v('texto').replace(/\s*\n+\s*/g, ' '));
+    t.push('• Cómo: _' + (v('modo') || 'sin decidir') + '_', '• Diseño: _' + (dis ? 'ya lo tengo' : 'todavía no') + '_', '• Fotos o planos: _' + (k ? (k === 1 ? 'te mando 1' : 'te mando ' + k) + ' con este mensaje' : 'todavía no') + '_');
+    if (v('cuando')) t.push('', '🗓️ *¿Para cuándo?*', '• ' + v('cuando'));
+    t.push('', '🙋 *' + v('nombre') + '*', '📞 ' + v('tel'), '', '_Enviado desde neocontigo.es_');
+    t = t.join('\n');
+    var wa = (document.querySelector('a[data-wa]') || {}).href || '', paq = { files: arch, text: t };
     msg.hidden = false;
+    if (k && navigator.canShare && navigator.canShare(paq)) {   // con fotos: se abre «Compartir» del móvil y viajan el texto y las fotos juntos
+      msg.innerHTML = '<b>Elige WhatsApp y el chat de NEO.</b> Van el mensaje y ' + (k === 1 ? 'la foto' : 'las ' + k + ' fotos') + ' juntos.';
+      navigator.share(paq).catch(function () {}); return;
+    }
     msg.innerHTML = '<b>Se abre WhatsApp con todo escrito.</b> Pulsa enviar' + (k ? ' y añade ahí mismo las ' + k + ' fotos o planos con el clip.' : '.');
     window.open(wa.split('?')[0] + '?text=' + encodeURIComponent(t), '_blank');
   });
@@ -818,18 +834,19 @@
 /* desplegables propios: cada <select> se queda dentro (guarda el valor y sigue valiendo para el formulario) y lo que se ve y se toca es nuestro */
 (function () {
   var d = document;
+  function cora(o) { return '<svg class="cora-i" viewBox="-10 -10 128 128" aria-hidden="true"><path d="' + o.getAttribute('data-cora') + '" transform="rotate(14 54 50)"/></svg>'; }   // el corazón de CONTIGO, con su misma inclinación
   function viste(s) {
     if (s.getAttribute('data-ok') || s.multiple) return; s.setAttribute('data-ok', '1'); s.tabIndex = -1;
     var c = d.createElement('div'); c.className = 'sel';
     var b = d.createElement('button'); b.type = 'button'; b.className = 'sel-b'; b.setAttribute('aria-haspopup', 'listbox'); b.setAttribute('aria-expanded', 'false'); b.innerHTML = '<span></span><i></i>';
     var l = d.createElement('ul'); l.className = 'sel-l'; l.setAttribute('role', 'listbox'); l.hidden = true;
     function pinta() {
-      var o = s.options[s.selectedIndex]; b.firstChild.textContent = o ? o.text : ''; b.classList.toggle('vacio', !o || o.value === '');
+      var o = s.options[s.selectedIndex]; b.firstChild.textContent = o ? o.text : ''; if (o && o.getAttribute('data-cora')) b.firstChild.insertAdjacentHTML('beforeend', cora(o)); b.classList.toggle('vacio', !o || o.value === '');
       [].forEach.call(l.children, function (li) { li.setAttribute('aria-selected', String(+li.getAttribute('data-i') === s.selectedIndex)); });
     }
     [].forEach.call(s.options, function (o, i) {
       if (o.value === '' && i === 0 && s.options.length > 1 && /elige/i.test(o.text)) return;   // la invitación no es una opción
-      var li = d.createElement('li'); li.setAttribute('role', 'option'); li.tabIndex = -1; li.setAttribute('data-i', i); li.textContent = o.text; l.appendChild(li);
+      var li = d.createElement('li'); li.setAttribute('role', 'option'); li.tabIndex = -1; li.setAttribute('data-i', i); li.textContent = o.text; if (o.getAttribute('data-cora')) li.insertAdjacentHTML('beforeend', cora(o)); l.appendChild(li);
     });
     function abre(si) { l.hidden = !si; c.classList.toggle('ab', si); b.setAttribute('aria-expanded', String(si)); }
     b.addEventListener('click', function (e) { e.preventDefault(); abre(l.hidden); });

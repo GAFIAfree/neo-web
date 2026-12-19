@@ -900,3 +900,7 @@ form label.falta input::placeholder{color:#D5281F}
   .llamada{margin-top:40px}
   .otros{padding-bottom:0}
 }
+
+/* el corazoncito de «Ni idea, necesito asesoría»: café, con la inclinación del de CONTIGO */
+.cora-i{flex:none;width:.95em;height:.95em;fill:var(--ink);margin-left:.4em;vertical-align:-.14em}
+.sel-l li .cora-i{margin-left:-.2em}
