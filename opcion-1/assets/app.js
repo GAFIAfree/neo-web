@@ -86,8 +86,7 @@
   function pintaCliente(caja, o, todas) {
     var dias = {}; o.fotos.forEach(function (f) { (dias[f.f] = dias[f.f] || []).push(f); });
     var orden = Object.keys(dias).sort().reverse(), h = '';
-    h += '<p class="mono cli-ej">Ejemplo · obra de muestra</p>';
-    if (todas.length > 1) h += '<p class="cli-nota cli-quien">Ver como: ' + todas.map(function (x) { return '<button type="button" data-ver="' + x.id + '"' + (x.id === o.id ? ' aria-current="true"' : '') + '>' + esc(x.cliente) + '</button>'; }).join('') + '</p>';
+    // 19/12: fuera «Ejemplo · obra de muestra» y «Ver como…»: la clienta solo ve su obra
     h += '<h2 class="xl">Hola, ' + esc(o.cliente) + '<span class="acc">.</span></h2><p class="cli-nota">' + esc(o.nombre) + ' · ' + esc(o.tipo) + ' · ' + esc(o.lugar) + '</p><p class="cli-nota"><b>Empezamos el ' + fecha(o.inicio, 1).toLowerCase() + '.</b></p>';
     h += '<div class="cab mono"><span>En qué punto está</span><span>' + avance(o) + ' % de la obra</span></div><ul class="cli-fases">' + o.partidas.map(function (p) {
       return '<li class="' + (p[1] >= 100 ? 'hecha' : p[1] ? 'curso' : '') + '"><div><span>' + esc(p[0]) + '</span><b>' + p[1] + ' %</b></div><div class="barra-total"><i style="width:' + p[1] + '%"></i></div></li>'; }).join('') + '</ul>';

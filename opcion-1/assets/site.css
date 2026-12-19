@@ -1056,3 +1056,6 @@ form label.falta input::placeholder{color:#D5281F}
   .titular h1 .cont{margin-top:.02em}
 }
 @media (max-width:860px) and (max-height:700px){.titular h1 .gr2{font-size:clamp(38px,11.4vw,54px)}}
+
+/* móvil: el botón «Presupuesto CONTIGO» de la portada, de margen a margen; debajo, las dos áreas */
+@media (max-width:860px){.titular .arranca .btn.pres{flex:0 0 100%;justify-content:center;padding-block:17px;font-size:18px}}
