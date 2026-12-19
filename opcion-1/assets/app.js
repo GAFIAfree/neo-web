@@ -265,6 +265,7 @@
         '' +
         '<input ' + gk + 'q" inputmode="decimal" value="' + (x.q ? ncoma(x.q) : '') + '" placeholder="Cant." aria-label="Cantidad" size="4">' + selUd(gk + 'u"', x.u || '') + '<i>×</i>' +
         '<input ' + gk + 'pu" inputmode="decimal" value="' + (x.pu != null && x.pu !== '' ? ncoma(x.pu) : '') + '" placeholder="Precio ud" aria-label="Precio por unidad" size="6"><i>€</i></span><span>' + t + '</span>' + imp + quita(que + ':' + k, 'data-quita') + '</li>'; }
+    if (que === 'huchas') return '<li class="emp-h"><span class="mono">' + fe('data-h="' + k + ':f"', f, 'fecha') + '</span><span><select data-h="' + k + ':h" aria-label="Hucha"><option value="1"' + (leyendo.h == 1 ? ' selected' : '') + '>Hucha 1</option><option value="2"' + (leyendo.h == 2 ? ' selected' : '') + '>Hucha 2</option></select></span>' + imp + quita(que + ':' + k, 'data-quita') + '</li>';
     return '<li><span class="mono">' + fecha(f) + '</span><span>' + t + '</span>' + imp + quita(que + ':' + k, 'data-quita') + '</li>';
   }
   var UDS = ['ud', 'saca', 'saco', 'palet', 'm', 'm²', 'm³', 'kg', 'l', 'rollo', 'trozo', 'pieza', 'perfil', 'caja', 'viaje', 'hora', 'día'];
@@ -337,15 +338,16 @@
     }).join('');
     cPers = '<form class="emp-fila emp-masdia" data-mas="dia"><span class="mono">Otro día</span>' + fe('name="f"', sigue(o), 'fecha') + '<button class="btn" type="submit">Añadir</button></form>' + cPers;
     var cDin = '<dl class="emp-tot"><div><dt>Hucha 1</dt><dd>' + eur(h1, 1) + '</dd></div><div><dt>Hucha 2</dt><dd>' + eur(h2, 1) + '</dd></div><div><dt>Por cobrar</dt><dd>' + eur(Math.max(0, (o.presupuesto || 0) - h1 - h2), 1) + '</dd></div></dl>' +
-      '<ul class="emp-l">' + o.huchas.map(function (x, k) { return fila(x.f, 'Hucha ' + x.h, x.e, k, 'huchas'); }).join('') + '</ul>' +
+      '<ul class="emp-l">' + o.huchas.map(function (x, k) { return fila(x.f, 'Hucha ' + x.h, x.e, k, 'huchas', { h: x.h }); }).join('') + '</ul>' +
       '<form class="emp-fila" data-mas="huchas"><span class="mono">' + fecha(HOY) + '</span><select name="h" aria-label="Hucha"><option value="1">Hucha 1</option><option value="2">Hucha 2</option></select><input name="e" inputmode="decimal" placeholder="0,00" aria-label="Importe" enterkeyhint="done"><button class="btn" type="submit">Guardar</button></form>';
     var cPar = o.partidas.map(function (p, k) {
       var ts = p[2] || [], hechas = ts.filter(function (t) { return t[1] >= 1; }).length, medias = ts.filter(function (t) { return t[1] > 0 && t[1] < 1; }).length, kk = 'q:' + k, totp = suma(ts, peso) || 1;
       return '<details class="emp-dia emp-par" data-k="' + kk + '"' + (AB[kk] ? ' open' : '') + '><summary><span>' + esc(p[0]) + '</span><b' + (p[1] >= 100 ? ' class="hecha"' : p[1] ? '' : ' class="nadie"') + '>' + p[1] + ' %</b><i></i></summary>' +
-        '<ul class="sel-l" role="listbox" aria-multiselectable="true">' + ts.map(function (t, j) { return '<li role="option" tabindex="0" data-tarea="' + k + ':' + j + '" aria-selected="' + (t[1] >= 1) + '"' + ' style="--pc:' + Math.round((+t[1] || 0) * 100) + '%"><span>' + esc(t[0]) + '</span><label class="emp-pcl"><input class="emp-pc" inputmode="numeric" maxlength="3" value="' + Math.round((+t[1] || 0) * 100) + '" data-pc="' + k + ':' + j + '" aria-label="Porcentaje hecho de ' + esc(t[0]) + '"><i>%</i></label><b class="emp-parte">' + (o.real ? eur(peso(t), 1) : Math.round(peso(t) / totp * 100) + ' %') + '</b>' + quita(k + ':' + j, 'data-quita-t') + (o.real ? '</li>' :
+        '<ul class="sel-l" role="listbox" aria-multiselectable="true">' + ts.map(function (t, j) { return '<li role="option" tabindex="0" data-tarea="' + k + ':' + j + '" aria-selected="' + (t[1] >= 1) + '"' + ' style="--pc:' + Math.round((+t[1] || 0) * 100) + '%"><span class="emp-tx" contenteditable="plaintext-only" spellcheck="false" data-tn="' + k + ':' + j + '" aria-label="Nombre de la partida">' + esc(t[0]) + '</span><label class="emp-pcl"><input class="emp-pc" inputmode="numeric" maxlength="3" value="' + Math.round((+t[1] || 0) * 100) + '" data-pc="' + k + ':' + j + '" aria-label="Porcentaje hecho de ' + esc(t[0]) + '"><i>%</i></label>' + (o.real ? '<span class="emp-parte emp-ie"><input class="emp-tp" inputmode="decimal" value="' + ncoma(peso(t)) + '" data-tp="' + k + ':' + j + '" aria-label="Importe de ' + esc(t[0]) + '" size="6"><i>€</i></span>' : '<b class="emp-parte">' + Math.round(peso(t) / totp * 100) + ' %</b>') + quita(k + ':' + j, 'data-quita-t') + (o.real ? '</li>' :
           '<label class="emp-peso"><small>Cuánto pesa</small><input type="range" min="1" max="10" step="1" value="' + peso(t) + '" data-peso="' + k + ':' + j + '" aria-label="Peso de ' + esc(t[0]) + '"></label></li>'); }).join('') + '</ul>' +
         '<form class="emp-f emp-nt" data-mas="tarea" data-p="' + k + '"><label>Añadir a esta partida<input name="t" placeholder="Qué más hay que hacer" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>' +
-        '<p class="emp-pn">' + hechas + ' de ' + ts.length + ' hechas' + (o.real && p[3] ? ' · ' + eur(p[3], 1) : '') + '</p></details>';
+        '<p class="emp-pn">' + hechas + ' de ' + ts.length + ' hechas' + (o.real ? ' · ' + eur(suma(ts, peso), 1) : '') + '</p>' +
+        '<div class="emp-cn"><label>Nombre del capítulo<input data-cn="' + k + '" value="' + esc(p[0]) + '" aria-label="Nombre del capítulo"></label>' + quita('partidas:' + k, 'data-quita') + '</div></details>';
     }).join('');
     var cCli = '<ul class="cli-fases emp-res">' + o.partidas.map(function (p) { return '<li class="' + (p[1] >= 100 ? 'hecha' : p[1] ? 'curso' : '') + '"><div><span>' + esc(p[0]) + '</span><b>' + p[1] + ' %</b></div><div class="barra-total"><i style="width:' + p[1] + '%"></i></div></li>'; }).join('') + '</ul><p class="emp-pn">El avance sale de lo que marques en Partidas.</p>' +
       '<p class="eti mono">Fotos</p><ul class="emp-l fotos">' + o.fotos.map(function (x, k) { return fila(x.f, '<img src="' + src(x.s) + '" alt="">' + esc(x.p), null, k, 'fotos'); }).join('') + '</ul>' +
@@ -356,12 +358,12 @@
       '<form class="emp-f" data-mas="avisos"><label>Aviso al cliente<input name="t" placeholder="Lo que quieres contarle"></label><button class="btn" type="submit">Enviar aviso</button></form>';
     franja('‹ Obras', true);
     emp.innerHTML = '<p class="emp-nav"><a class="emp-b" href="../clientes/?obra=' + o.id + '" target="_blank" rel="noopener">Ver como cliente</a></p>' +
-      '<h2 class="emp-t">' + esc(o.nombre) + '</h2>' +
-      '<ul class="emp-ficha"><li class="quien"><span>' + esc(o.trato || 'Cliente') + '</span><b>' + esc(o.cliente) + '</b><em class="emp-av" title="Avance de la obra">' + avance(o) + ' %</em>' + (tel ? '<a class="emp-num" href="tel:+34' + tel + '">' + esc(o.tel) + '</a><a class="emp-ic" href="tel:+34' + tel + '" aria-label="Llamar">' + TELI + '</a><a class="emp-ic" href="https://wa.me/34' + tel + '?text=' + encodeURIComponent('¡Buenos días, ' + o.cliente + '!\n') + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + WAI + '</a>' : '') + '</li>' +
+      '<h2 class="emp-t"><input class="emp-tn" data-fi="nombre" value="' + esc(o.nombre) + '" aria-label="Nombre de la obra"><em class="emp-av" title="Avance de la obra">' + avance(o) + ' %</em></h2>' +
+      '<ul class="emp-ficha"><li class="quien"><span>' + esc(o.trato || 'Cliente') + '</span><input class="emp-ed fi emp-cl" data-fi="cliente" value="' + esc(o.cliente) + '" aria-label="Nombre del cliente"><input class="emp-num" data-fi="tel" type="tel" inputmode="tel" value="' + esc(o.tel || '') + '" placeholder="Teléfono" aria-label="Teléfono" size="11">' + (tel ? '<a class="emp-ic" href="tel:+34' + tel + '" aria-label="Llamar">' + TELI + '</a><a class="emp-ic" href="https://wa.me/34' + tel + '?text=' + encodeURIComponent('¡Buenos días, ' + o.cliente + '!\n') + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + WAI + '</a>' : '') + '</li>' +
       '<li><span>Obra</span><input class="emp-ed fi" data-fi="tipo" value="' + esc(o.tipo || '') + '" placeholder="Por completar: qué obra es" aria-label="Obra"></li>' +
       '<li><span>Lugar</span><input class="emp-ed fi" data-fi="lugar" value="' + esc(o.lugar || '') + '" placeholder="Por completar: dónde" aria-label="Lugar"></li>' +
       '<li class="dosc"><div><span>Inicio</span>' + fe('data-fi="inicio"', o.inicio, 'Por completar') + '</div>' +
-      '<div><span>Presupuesto acordado</span><span class="emp-ie"><input class="emp-ed fi" data-fi="presupuesto" inputmode="decimal" value="' + (o.presupuesto ? ncoma(o.presupuesto) : '') + '" placeholder="Por completar" aria-label="Presupuesto acordado"><i>€</i></span></div></li></ul>' +
+      '<div><span>Presupuesto</span><span class="emp-ie"><input class="emp-ed fi" data-fi="presupuesto" inputmode="decimal" value="' + (o.presupuesto ? ncoma(o.presupuesto) : '') + '" placeholder="Por completar" aria-label="Presupuesto acordado"><i>€</i></span></div></li></ul>' +
       det('h', 'Dinero recibido', eur(h1 + h2), cDin) +
       det('q', 'Partidas', o.partidas.length + (o.partidas.length === 1 ? ' capítulo' : ' capítulos'), cPar + '<form class="emp-f emp-nt emp-np" data-mas="partida"><label>Añadir partida<input name="t" placeholder="Nombre del capítulo: Demolición, Fontanería…" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>') +
       det('g', 'Gastos', eur(g), cGastos) +
@@ -470,16 +472,26 @@
     }   // corregir un importe tocándolo
     if (r.dataset.fi != null) {   // la ficha de la obra se corrige tocando cada dato
       var fi = r.dataset.fi, fv = r.value.trim();
+      if ((fi === 'nombre' || fi === 'cliente') && !fv) { repinta(); return; }
       if (fi === 'presupuesto') ob.presupuesto = num(fv); else if (fi === 'inicio') ob.inicio = /^\d{4}-\d{2}-\d{2}$/.test(fv) ? fv : null; else ob[fi] = fv;
       repinta(); return;
     }
     if (r.dataset.ed != null) { var tx = r.value.trim(); if (tx) ob.gastos[+r.dataset.ed].c = tx; repinta(); return; }   // corregir el concepto
+    if (r.dataset.h != null) { var ha = r.dataset.h.split(':'), hx = ob.huchas[+ha[0]]; if (ha[1] === 'f') { if (/^\d{4}-\d{2}-\d{2}$/.test(r.value)) hx.f = r.value; } else hx.h = +r.value === 2 ? 2 : 1; repinta(); return; }   // dinero recibido: fecha y hucha
+    if (r.dataset.cn != null) { var cn = r.value.trim(); if (cn) ob.partidas[+r.dataset.cn][0] = cn; repinta(); return; }   // nombre del capítulo
+    if (r.dataset.tp != null) { var tp = r.dataset.tp.split(':'), pt = ob.partidas[+tp[0]], tv = num(r.value); if (tv > 0) { pt[2][+tp[1]][2] = tv; pt[3] = Math.round(suma(pt[2], peso) * 100) / 100; recalcula(pt); } repinta(); return; }   // importe de una partida
     if (r.dataset.pc != null) { var pc = r.dataset.pc.split(':'), pp2 = ob.partidas[+pc[0]], pv = Math.max(0, Math.min(100, Math.round(num(r.value)))); pp2[2][+pc[1]][1] = pv / 100; recalcula(pp2); repinta(); return; }   // % hecho de una partida, a mano
     if (r.dataset.peso != null) { var pa = r.dataset.peso.split(':'), pq = ob.partidas[+pa[0]]; pq[2][+pa[1]][2] = +r.value; recalcula(pq); repinta(); return; }   // peso de una tarea: reajusta el % de la partida
     if (r.dataset.part == null) { var s = r.closest('.sube'); if (s && r.files[0]) s.querySelector('span').textContent = 'Foto elegida ✓'; return; }
     var o = D.obras.filter(function (x) { return x.id === abierta; })[0]; o.partidas[+r.dataset.part][1] = +r.value; repinta();
   });
   emp.addEventListener('toggle', function (e) { var k = e.target.getAttribute && e.target.getAttribute('data-k'); if (k) AB[k] = e.target.open; }, true);   // lo que está desplegado sigue desplegado al apuntar
+  emp.addEventListener('focusout', function (e) {
+    var t = e.target; if (!t.dataset || t.dataset.tn == null) return; var a = t.dataset.tn.split(':'), ob = D.obras.filter(function (x) { return x.id === abierta; })[0], tx = t.textContent.replace(/\s+/g, ' ').trim();
+    if (!ob) return; var it = ob.partidas[+a[0]][2][+a[1]]; if (tx && tx !== it[0]) { it[0] = tx; guarda(D); } else if (!tx) t.textContent = it[0];
+  });
+  emp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.tn != null) { e.preventDefault(); e.target.blur(); return; }
+  });
   emp.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('li[data-dia],li[data-tarea]')) { e.preventDefault(); e.target.click(); } });
   if (barra) {
     bAtr.addEventListener('click', function (e) { if (bAtr.getAttribute('data-area-atras') === 'obras') { e.preventDefault(); abierta = null; AB = {}; lista(); window.scrollTo(0, 0); } });

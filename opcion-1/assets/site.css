@@ -1196,3 +1196,28 @@ form label.falta input::placeholder{color:#D5281F}
 
 /* 19/12 · avance total de la obra (calculado de sus partidas), junto al nombre del cliente */
 .emp-ficha .emp-av{font-style:normal;font:800 14.5px Sora,sans-serif;color:var(--guia,#B4511B);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* 19/12 · todo se corrige tocando: nombre de la obra, cliente, teléfono, dinero recibido, partidas y capítulos */
+.emp-t{display:flex;align-items:baseline;gap:12px}
+.emp-t .emp-tn{flex:1 1 auto;min-width:0;border:0;border-bottom:1.5px solid transparent;border-radius:0;background:transparent;font:inherit;letter-spacing:inherit;color:var(--ink);padding:0;outline:0}
+.emp-t .emp-tn:focus,.emp-ficha .emp-cl:focus,.emp-ficha input.emp-num:focus,.emp-tx:focus,.emp-tp:focus,.emp-cn input:focus{border-bottom-color:var(--guia,#B4511B)}
+.emp-t .emp-av{flex:none;font-style:normal;font:800 clamp(19px,2.4vw,26px) Sora,sans-serif;color:var(--guia,#B4511B);font-variant-numeric:tabular-nums;white-space:nowrap}
+.emp-ficha li.quien .emp-cl{flex:1 1 60px;min-width:0;width:auto;font-weight:700}
+.emp-ficha input.emp-num{border:0;border-bottom:1.5px solid transparent;border-radius:0;background:transparent;font:400 14.5px Sora,sans-serif;color:var(--ink);text-align:right;width:112px;padding:2px 0;outline:0;margin-left:auto}
+.emp-l li.emp-h .mono .emp-fe{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit}
+.emp-l li.emp-h .sel-b{padding:2px 0;font-size:inherit;width:auto;gap:8px}
+.emp-l li.emp-h .sel-b i{width:11px;height:11px;background-size:100% 2.5px,2.5px 100%}
+.emp-l li.emp-h .sel.ab .sel-b i{background-size:100% 2.5px,2.5px 0}
+.emp-tx{outline:0;border-bottom:1.5px solid transparent;cursor:text;-webkit-user-select:text;user-select:text}
+.emp-par .sel-l li .emp-parte.emp-ie{display:inline-flex;align-items:baseline;gap:2px;justify-content:flex-end}
+.emp-tp{width:58px;border:0;border-bottom:1.5px solid transparent;border-radius:0;background:transparent;font:600 13.5px Sora,sans-serif;color:inherit;text-align:right;padding:0;outline:0;font-variant-numeric:tabular-nums}
+.emp-parte.emp-ie i{font-style:normal}
+.emp-cn{display:flex;align-items:flex-end;gap:10px;margin:10px 0 4px}
+.emp-cn label{flex:1;display:flex;flex-direction:column;gap:2px;font:500 11px Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.emp-cn input{border:0;border-bottom:1.5px solid var(--line);border-radius:0;background:transparent;font:600 15px Sora,sans-serif;color:var(--ink);padding:4px 0;outline:0;text-transform:none;letter-spacing:0}
+.emp-cn button.emp-pap{display:inline-flex;align-items:center;justify-content:center;width:30px;height:28px;border:0;background:transparent;color:var(--mute);opacity:.75;padding:0;cursor:pointer}
+.emp-cn .emp-conf{font-size:13px}
+.emp-l li.emp-h .mono .emp-fe{padding:0;margin:0}
+.emp-par .sel-l li{column-gap:6px;font-size:14.5px}
+.emp-par .sel-l li .emp-parte{min-width:0}.emp-tp{width:54px;font-size:13px}.emp-pc{width:26px}
+.emp-par .sel-l li button.emp-pap{width:24px}
