@@ -48,7 +48,7 @@
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
-  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797681197';
+  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797682381';
   var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- aparición al bajar
@@ -895,7 +895,7 @@
   function viste(s) {
     if (s.getAttribute('data-ok') || s.multiple || s.hasAttribute('data-nativo')) return;   // data-nativo: se queda como desplegable del sistema (unidad de un gasto)
     s.setAttribute('data-ok', '1'); s.tabIndex = -1;
-    var c = d.createElement('div'); c.className = 'sel';
+    var c = d.createElement('div'); c.className = 'sel' + (s.classList.contains('emp-ud') ? ' sel-ud' : '');
     var b = d.createElement('button'); b.type = 'button'; b.className = 'sel-b'; b.setAttribute('aria-haspopup', 'listbox'); b.setAttribute('aria-expanded', 'false'); b.innerHTML = '<span></span><i></i>';
     var l = d.createElement('ul'); l.className = 'sel-l'; l.setAttribute('role', 'listbox'); l.hidden = true;
     function pinta() {

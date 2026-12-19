@@ -1145,3 +1145,19 @@ form label.falta input::placeholder{color:#D5281F}
 .emp-rap select.emp-ud,.emp-rap input.emp-ud{width:100%;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;background:transparent;font:300 20px Sora,sans-serif;color:var(--ink);padding:8px 0;outline:0;-webkit-appearance:none;appearance:none}
 .emp-rap select.emp-ud.sin{color:var(--mute)}
 .emp-rap select.emp-ud,.emp-rap input.emp-ud{border-bottom:0;font:300 22px Sora,sans-serif;padding:4px 0;height:auto;line-height:normal}
+
+/* 19/12 · unidad del gasto con el desplegable propio de la app (no el gris del sistema) */
+.emp-gd{flex-wrap:wrap}
+.emp-gd .sel-ud{display:contents}
+.emp-gd .sel-ud .sel-b{width:auto;flex:0 1 auto;min-width:0;font:400 12.5px Sora,sans-serif;color:var(--mute);padding:2px 0;gap:5px}
+.emp-gd .sel-ud .sel-b i{width:9px;height:9px;margin:0;background-size:100% 1.5px,1.5px 100%}
+.emp-gd .sel-ud.ab .sel-b i{background-size:100% 1.5px,1.5px 0}
+.emp-gd .sel-ud .sel-b.vacio span{color:var(--guia,#B4511B)}
+.sel-ud .sel-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px}
+.sel-ud .sel-l[hidden]{display:none}
+.sel-ud .sel-l li{font-size:14px;padding:10px 0;gap:8px;border-bottom:1px solid var(--line)}
+.sel-ud .sel-l li:hover,.sel-ud .sel-l li:focus-visible{padding-left:0;background:transparent}
+.emp-gd .sel-ud .sel-l{order:9;flex:0 0 100%;margin:6px 0 4px}
+.emp-rap .sel-ud .sel-b{font:300 22px Sora,sans-serif;padding:4px 0}
+.emp-rap .sel-ud .sel-l{grid-template-columns:repeat(2,minmax(0,1fr))}
+.emp-rap{align-items:start}.sel-ud .sel-l li{white-space:nowrap}

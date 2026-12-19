@@ -246,11 +246,12 @@
   var UDS = ['ud', 'saca', 'saco', 'palet', 'm', 'm²', 'm³', 'kg', 'l', 'rollo', 'trozo', 'pieza', 'perfil', 'caja', 'viaje', 'hora', 'día'];
   function unidades() { var a = UDS.concat(D.unidades || []); D.obras.forEach(function (o) { o.gastos.forEach(function (g) { if (g.u && a.indexOf(g.u) < 0) a.push(g.u); }); }); return a; }
   function selUd(attr, u) {   // desplegable de unidad: siempre las mismas, y «Otra…» para meter una nueva, que se queda en la lista
-    return '<select ' + attr + ' data-nativo class="emp-ud' + (u ? '' : ' sin') + '" aria-label="Unidad"><option value="">unidad</option>' + unidades().map(function (x) { return '<option' + (x === u ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '<option value="+">＋ Otra…</option></select>';
+    return '<select ' + attr + ' class="emp-ud' + (u ? '' : ' sin') + '" aria-label="Unidad"><option value="">elige</option>' + unidades().map(function (x) { return '<option' + (x === u ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '<option value="+">＋ Otra</option></select>';
   }
   function otraUd(sel) {   // «Otra…»: el desplegable pasa a ser una casilla para escribirla
     var i = d.createElement('input'); i.className = 'emp-ud nueva'; i.placeholder = 'nueva unidad'; i.setAttribute('autocapitalize', 'off'); i.setAttribute('aria-label', 'Nueva unidad'); i.size = 9;
-    if (sel.name) i.name = sel.name; if (sel.dataset.g) i.dataset.g = sel.dataset.g; sel.parentNode.replaceChild(i, sel); i.focus();
+    if (sel.name) i.name = sel.name; if (sel.dataset.g) i.dataset.g = sel.dataset.g; var w = sel.previousElementSibling; if (w && w.classList.contains('sel')) w.parentNode.removeChild(w);   // fuera también el desplegable vestido
+    sel.parentNode.replaceChild(i, sel); i.focus();
   }
   function apuntaUd(u) { if (u && unidades().indexOf(u) < 0) (D.unidades = D.unidades || []).push(u); }
   function det(k, tit, dato, cuerpo) { return '<details class="emp-d" data-k="' + k + '"' + (AB[k] ? ' open' : '') + '><summary><span>' + tit + '</span><b>' + dato + '</b><i></i></summary><div class="emp-dc">' + cuerpo + '</div></details>'; }
