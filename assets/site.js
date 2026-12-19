@@ -675,14 +675,23 @@
     var vis = [].filter.call(d.querySelectorAll('.portada .collage .tira i'), function (b) { var r = b.getBoundingClientRect(); b._r = r; return r.width > 0 && r.right > 0 && r.left < W; });
     var esc = getComputedStyle(caja).transform; if (deriva) deriva.cancel();
     caja.animate([{ transform: esc }, { transform: 'none' }], { duration: 1050, easing: 'cubic-bezier(.55,0,.15,1)', fill: 'forwards' });
-    var porFoto = {}; vis.forEach(function (b) { (porFoto[b.dataset.n] = porFoto[b.dataset.n] || []).push(b); });
+    // reparto (19/12): NINGÚN ladrillo visible se queda sin foto que le llegue. Primero cada foto va a un ladrillo suyo que esté libre;
+    // los ladrillos que sobran se los lleva una foto sin destino, que cambia a la imagen de ese ladrillo antes de salir (está atenuada tras el logo, no se nota)
+    var porFoto = {}; vis.forEach(function (b) { (porFoto[b.dataset.n] = porFoto[b.dataset.n] || []).push(b); b._t = 0; });
+    var libres = [];
+    tiles.forEach(function (o) { var suyos = porFoto[o.n] || [], b = suyos.filter(function (x) { return !x._t; })[0]; if (b) { b._t = 1; o.b = b; } else libres.push(o); });
+    vis.forEach(function (b) {
+      if (b._t || !libres.length) return; var o = libres.shift(), n = +b.dataset.n; b._t = 1; o.b = b; o.n = n;
+      o.el.style.backgroundPosition = ((n % C) / (C - 1) * 100) + '% ' + (R > 1 ? Math.floor(n / C) / (R - 1) * 100 : 0) + '%';
+    });
+    h.setAttribute('data-intro-sin', vis.filter(function (b) { return !b._t; }).length);
     tiles.forEach(function (o, i) {
-      var suyos = porFoto[o.n], b = suyos ? suyos[i % suyos.length] : vis[i % (vis.length || 1)];
+      var b = o.b, llega = !!b; if (!b) b = vis[i % (vis.length || 1)];
       if (!b) { o.el.animate([{ opacity: 0 }], { duration: 400, fill: 'forwards' }); return; }
       var r = b._r, s = Math.max(r.width / o.w, r.height / o.h), ix = Math.max(0, (o.w * s - r.width) / 2 / s), iy = Math.max(0, (o.h * s - r.height) / 2 / s);
-      if (suyos) o.el.style.zIndex = 2;
-      o.el.animate([{ transform: 'translate(' + (r.left + r.width / 2 - o.x) + 'px,' + (r.top + r.height / 2 - o.y) + 'px) scale(' + s + ')', clipPath: 'inset(' + iy + 'px ' + ix + 'px)', opacity: suyos ? 1 : 0 }],
-        { duration: 1050, delay: Math.random() * 160, easing: 'cubic-bezier(.55,0,.15,1)', fill: 'forwards' });
+      if (llega) o.el.style.zIndex = 2;
+      o.el.animate([{ transform: 'translate(' + (r.left + r.width / 2 - o.x) + 'px,' + (r.top + r.height / 2 - o.y) + 'px) scale(' + s + ')', clipPath: 'inset(' + iy + 'px ' + ix + 'px)', opacity: llega ? 1 : 0 }],
+        { duration: 1050, delay: llega ? 0 : Math.random() * 160, easing: 'cubic-bezier(.55,0,.15,1)', fill: 'forwards' });   // las que llegan, todas a la vez
     });
     h.classList.add('in-llega');   // el NEO de la cabecera, quieto, aparece por encima de las fotos que van llegando
     el.classList.add('sube'); el.classList.add('fondo');
