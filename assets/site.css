@@ -1083,6 +1083,9 @@ form label.falta input::placeholder{color:#D5281F}
 /* lema: «también,» con la misma letra y tamaño que el texto pequeño de arriba */
 @media (max-width:860px){.titular h1 .tb{font-size:inherit;font-weight:200;letter-spacing:inherit}}
 
+/* 19/12 · obra real: tarea a medias (ni hecha ni por hacer) */
+.emp-par .sel-l li .emp-med{font-style:normal;font-size:12px;font-weight:600;color:var(--guia,#B4511B);white-space:nowrap}
+
 /* ===== OPCIÓN 2 · beige y taupe hacia tierras: fondo beige, letra café, acento tabaco; sin rojo, sin naranja chillón y sin negro ===== */
 /* 18/12: se probó fondo tabaco con acento beige y Gustavo lo descartó (se veía rojo). NO repetir. */
 .banda-neo{background:#4A3B30}

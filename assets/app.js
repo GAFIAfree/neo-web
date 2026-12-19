@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var d = document, SRC = (d.currentScript || {}).src || '', BASE = SRC.replace(/[^/]*$/, ''), IMG = BASE + 'img/', K = 'neo-app-4';
-  var GENTE = ['José', 'René', 'Oscar', 'Javi', 'Luis', 'Andrés', 'Miguel', 'Dani'];
+  var GENTE = ['Marcos', 'José', 'René', 'Javi', 'Oscar', 'David', 'Luis', 'Andrés', 'Miguel', 'Dani'];
   function iso(x) { x = x || new Date(); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); }
   function semilla() {
     return { obras: [
@@ -79,9 +79,10 @@
   function peso(t) { return t[2] || 5; }   // cuánto pesa cada tarea dentro de su partida (1 a 10; por defecto, todas igual)
   function recalcula(p) {   // % de la partida = peso de las tareas hechas ÷ peso de todas
     var ts = p[2] || []; if (!ts.length) return;
-    var tot = suma(ts, peso), he = suma(ts, function (t) { return t[1] ? peso(t) : 0; }); p[1] = Math.round(he / tot * 100);
+    var tot = suma(ts, peso), he = suma(ts, function (t) { return (+t[1] || 0) * peso(t); }); p[1] = Math.round(he / tot * 100);   // t[1]: 0, 1 o a medias (0,5)
   }
-  function avance(o) { return o.partidas.length ? Math.round(suma(o.partidas, function (p) { return p[1]; }) / o.partidas.length) : 0; }
+  function avance(o) {   // media de las partidas; si traen su importe (p[3], obra real), cada una pesa lo que vale
+    var w = function (p) { return p[3] || 1; }; return o.partidas.length ? Math.round(suma(o.partidas, function (p) { return p[1] * w(p); }) / suma(o.partidas, w)) : 0; }
   function une(a) { return a.filter(function (x) { return x; }).join(' · '); }
   function achica(file, hecho, lado, cal) {   // las fotos se reducen antes de guardarlas
     var r = new FileReader(); r.onload = function () { var i = new Image(); i.onload = function () {
@@ -242,12 +243,12 @@
       '<ul class="emp-l">' + o.huchas.map(function (x, k) { return fila(x.f, 'Hucha ' + x.h, x.e, k, 'huchas'); }).join('') + '</ul>' +
       '<form class="emp-fila" data-mas="huchas"><span class="mono">' + fecha(HOY) + '</span><select name="h" aria-label="Hucha"><option value="1">Hucha 1</option><option value="2">Hucha 2</option></select><input name="e" inputmode="decimal" placeholder="0,00" aria-label="Importe" enterkeyhint="done"><button class="btn" type="submit">Guardar</button></form>';
     var cPar = o.partidas.map(function (p, k) {
-      var ts = p[2] || [], hechas = ts.filter(function (t) { return t[1]; }).length, kk = 'q:' + k, totp = suma(ts, peso) || 1;
+      var ts = p[2] || [], hechas = ts.filter(function (t) { return t[1] >= 1; }).length, medias = ts.filter(function (t) { return t[1] > 0 && t[1] < 1; }).length, kk = 'q:' + k, totp = suma(ts, peso) || 1;
       return '<details class="emp-dia emp-par" data-k="' + kk + '"' + (AB[kk] ? ' open' : '') + '><summary><span>' + esc(p[0]) + '</span><b' + (p[1] >= 100 ? ' class="hecha"' : p[1] ? '' : ' class="nadie"') + '>' + p[1] + ' %</b><i></i></summary>' +
-        '<ul class="sel-l" role="listbox" aria-multiselectable="true">' + ts.map(function (t, j) { return '<li role="option" tabindex="0" data-tarea="' + k + ':' + j + '" aria-selected="' + !!t[1] + '"><span>' + esc(t[0]) + '</span><b class="emp-parte">' + Math.round(peso(t) / totp * 100) + ' %</b>' + quita(k + ':' + j, 'data-quita-t') +
-          '<label class="emp-peso"><small>Cuánto pesa</small><input type="range" min="1" max="10" step="1" value="' + peso(t) + '" data-peso="' + k + ':' + j + '" aria-label="Peso de ' + esc(t[0]) + '"></label></li>'; }).join('') + '</ul>' +
+        '<ul class="sel-l" role="listbox" aria-multiselectable="true">' + ts.map(function (t, j) { return '<li role="option" tabindex="0" data-tarea="' + k + ':' + j + '" aria-selected="' + (t[1] >= 1) + '"' + (t[1] > 0 && t[1] < 1 ? ' class="amedias"' : '') + '><span>' + esc(t[0]) + (t[1] > 0 && t[1] < 1 ? ' <em class="emp-med">a medias · ' + Math.round(t[1] * 100) + ' %</em>' : '') + '</span><b class="emp-parte">' + (o.real ? eur(peso(t), 1) : Math.round(peso(t) / totp * 100) + ' %') + '</b>' + quita(k + ':' + j, 'data-quita-t') + (o.real ? '</li>' :
+          '<label class="emp-peso"><small>Cuánto pesa</small><input type="range" min="1" max="10" step="1" value="' + peso(t) + '" data-peso="' + k + ':' + j + '" aria-label="Peso de ' + esc(t[0]) + '"></label></li>'); }).join('') + '</ul>' +
         '<form class="emp-f emp-nt" data-mas="tarea" data-p="' + k + '"><label>Añadir a esta partida<input name="t" placeholder="Qué más hay que hacer" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>' +
-        '<p class="emp-pn">' + hechas + ' de ' + ts.length + ' hechas</p></details>';
+        '<p class="emp-pn">' + hechas + ' de ' + ts.length + ' hechas' + (medias ? ' · ' + medias + ' a medias' : '') + (o.real && p[3] ? ' · ' + eur(p[3], 1) : '') + '</p></details>';
     }).join('');
     var cCli = '<ul class="cli-fases emp-res">' + o.partidas.map(function (p) { return '<li class="' + (p[1] >= 100 ? 'hecha' : p[1] ? 'curso' : '') + '"><div><span>' + esc(p[0]) + '</span><b>' + p[1] + ' %</b></div><div class="barra-total"><i style="width:' + p[1] + '%"></i></div></li>'; }).join('') + '</ul><p class="emp-pn">El avance sale de lo que marques en Partidas.</p>' +
       '<p class="eti mono">Fotos</p><ul class="emp-l fotos">' + o.fotos.map(function (x, k) { return fila(x.f, '<img src="' + src(x.s) + '" alt="">' + esc(x.p), null, k, 'fotos'); }).join('') + '</ul>' +
@@ -281,6 +282,16 @@
     e.preventDefault(); var f = e.target, v = function (x) { return f.elements[x] ? (f.elements[x].value || '').trim() : ''; };
     if (f.hasAttribute('data-entra')) {
       if (v('correo').toLowerCase() === 'marcos@neocontigo.es' && v('clave') === '123') { try { sessionStorage.setItem('neo-emp', '1'); } catch (x) {} lista(); }
+      else if (v('correo').toLowerCase() === 'marcos@neocontigo.es' && v('clave').length > 5) {   // clave de una obra real: sus datos no van en la web, se piden a Drive con esa clave
+        var av2 = f.querySelector('[data-aviso]'), bt = f.querySelector('button'); av2.hidden = false; av2.innerHTML = 'Comprobando…'; bt.disabled = true;
+        fetch(GAS + '?lee=obra&obra=gustavo&pin=' + encodeURIComponent(v('clave'))).then(function (r) { return r.json(); }).then(function (j) {
+          if (!j.ok) throw 0;
+          var i = -1; D.obras.forEach(function (x, k) { if (x.id === 'gustavo') i = k; });
+          if (i < 0) D.obras.unshift(j.obra);
+          else if (!D.obras[i].real) { var v0 = D.obras[i]; ['gastos', 'fotos', 'inci', 'avisos'].forEach(function (c) { if (v0[c] && v0[c].length) j.obra[c] = v0[c]; }); D.obras[i] = j.obra; }   // lo ya apuntado a mano se conserva
+          guarda(D); try { sessionStorage.setItem('neo-emp', '1'); } catch (x) {} lista();
+        }).catch(function () { bt.disabled = false; av2.innerHTML = '<b>No coincide.</b> Revisa el correo y la clave.'; });
+      }
       else { var av = f.querySelector('[data-aviso]'); av.hidden = false; av.innerHTML = '<b>No coincide.</b> Revisa el correo y la clave.'; }
       return;
     }
@@ -313,7 +324,7 @@
     }
     var qt = null, lt = e.target.closest('.emp-peso') ? null : e.target.closest('li[data-tarea]');
     if (qt) { var a1 = qt.getAttribute('data-quita-t').split(':'), p1 = o.partidas[+a1[0]]; p1[2].splice(+a1[1], 1); recalcula(p1); repinta(); return; }
-    if (lt) { var a2 = lt.getAttribute('data-tarea').split(':'), p2 = o.partidas[+a2[0]], t2 = p2[2][+a2[1]]; t2[1] = t2[1] ? 0 : 1; recalcula(p2); repinta(); return; }   // tarea hecha / por hacer: ajusta el % de su partida
+    if (lt) { var a2 = lt.getAttribute('data-tarea').split(':'), p2 = o.partidas[+a2[0]], t2 = p2[2][+a2[1]]; t2[1] = t2[1] >= 1 ? 0 : 1; recalcula(p2); repinta(); return; }   // tarea hecha / por hacer: ajusta el % de su partida
     if (li) { var dia = o.personal[li.dataset.dia] = o.personal[li.dataset.dia] || [], kk = dia.indexOf(li.dataset.n); kk < 0 ? dia.push(li.dataset.n) : dia.splice(kk, 1); if (!dia.length) delete o.personal[li.dataset.dia]; repinta(); return; }   // personal de ese día: se guarda al tocar
     var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.form) { AB[b.dataset.form] = !AB[b.dataset.form]; repinta(); var c0 = emp.querySelector('.emp-rap [name=c]'); if (c0 && AB.fg) c0.focus(); }
