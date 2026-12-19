@@ -1023,3 +1023,15 @@ form label.falta input::placeholder{color:#D5281F}
 /* email: no es obligatorio, pero se anima a ponerlo; el letrero se va cuando ya está bien escrito */
 .pide .sug{margin-left:auto;font:400 11px Sora,sans-serif;font-style:normal;color:var(--acc);letter-spacing:.02em;white-space:nowrap}
 .pide label.ok .sug,.pide label.falta .sug{display:none}
+
+/* dinero recibido: el apunte nuevo es una fila más, igual que las de arriba (fecha de hoy ya puesta, hucha, importe y Guardar a la derecha) */
+.emp-dc .emp-tot{margin-top:2px}
+.emp-fila{position:relative;display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;align-items:center;padding:10px 0 12px;border-bottom:1px solid var(--line)}
+.emp-fila .mono{grid-column:1/-1;font-size:11px}
+.emp-fila .sel{min-width:0}
+.emp-fila .sel-b{font:400 16px Sora,sans-serif;padding:4px 0;gap:8px;justify-content:flex-start}
+.emp-fila .sel-b i{width:12px;height:12px}
+.emp-fila .sel-l{margin-top:4px}.emp-fila .sel-l li{font-size:15px;padding:10px 0}
+.emp-fila input{width:92px;border:0;border-bottom:1.5px solid var(--ink);background:transparent;font:700 16px Sora,sans-serif;color:var(--ink);text-align:right;padding:4px 0;outline:0;border-radius:0;font-variant-numeric:tabular-nums}
+.emp-fila input::placeholder{color:var(--mute);font-weight:400}
+.emp-fila .btn{padding:9px 16px;font-size:14px;margin:0;align-self:center}

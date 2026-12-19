@@ -177,7 +177,7 @@
     }).join('');
     var cDin = '<dl class="emp-tot"><div><dt>Hucha 1</dt><dd>' + eur(h1, 1) + '</dd></div><div><dt>Hucha 2</dt><dd>' + eur(h2, 1) + '</dd></div><div><dt>Por cobrar</dt><dd>' + eur(o.presupuesto - h1 - h2, 1) + '</dd></div></dl>' +
       '<ul class="emp-l">' + o.huchas.map(function (x, k) { return fila(x.f, 'Hucha ' + x.h, x.e, k, 'huchas'); }).join('') + '</ul>' +
-      '<form class="emp-f" data-mas="huchas"><label>Hucha<select name="h"><option value="1">Hucha 1</option><option value="2">Hucha 2</option></select></label><label>Importe<input name="e" inputmode="decimal" placeholder="0,00"></label><button class="btn" type="submit">Apuntar cobro</button></form>';
+      '<form class="emp-fila" data-mas="huchas"><span class="mono">' + fecha(HOY) + '</span><select name="h" aria-label="Hucha"><option value="1">Hucha 1</option><option value="2">Hucha 2</option></select><input name="e" inputmode="decimal" placeholder="0,00" aria-label="Importe" enterkeyhint="done"><button class="btn" type="submit">Guardar</button></form>';
     var cPar = o.partidas.map(function (p, k) {
       var ts = p[2] || [], hechas = ts.filter(function (t) { return t[1]; }).length, kk = 'q:' + k, totp = suma(ts, peso) || 1;
       return '<details class="emp-dia emp-par" data-k="' + kk + '"' + (AB[kk] ? ' open' : '') + '><summary><span>' + esc(p[0]) + '</span><b' + (p[1] >= 100 ? ' class="hecha"' : p[1] ? '' : ' class="nadie"') + '>' + p[1] + ' %</b><i></i></summary>' +
