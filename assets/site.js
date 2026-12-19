@@ -48,7 +48,7 @@
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
-  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = (SRC.match(/\?v=\d+/) || [''])[0];
+  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797665168';
   var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- aparición al bajar
@@ -733,7 +733,7 @@
         var d = Math.abs((r.left + r.right) / 2 - c) / r.width, t = 1 - (d - .18) / .5;
         t = t < 0 ? 0 : t > 1 ? 1 : t; t = t * t * (3 - 2 * t);
         if (t > 0) {
-          as[i].style.color = 'rgb(' + Math.round(255 - 176 * t) + ',' + Math.round(255 - 151 * t) + ',255)';
+          as[i].style.color = 'rgb(' + Math.round(237 - 6 * t) + ',' + Math.round(230 - 48 * t) + ',' + Math.round(218 - 111 * t) + ')';
           as[i].style.transform = 'scale(' + (1 + .2 * t).toFixed(3) + ')'; as[i].classList.toggle('on', t > .5); ahora.push(as[i]);
         }
       }
