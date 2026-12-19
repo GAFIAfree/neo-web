@@ -970,6 +970,30 @@ form label.falta input::placeholder{color:#D5281F}
 /* área de empresa: «Tus obras» como rótulo simple, sin raya, pegado a las tarjetas */
 .emp-tus{margin:22px 0 10px;color:var(--mute)}
 
+/* obra (19/12): ficha más recogida, sin raya final; capítulos Dinero · Gastos · Personal · Lo que ve el cliente (en naranja) · Partidas */
+.emp-t{font-size:clamp(21px,2.6vw,30px);margin-bottom:4px}
+.emp-ficha{margin-bottom:10px}
+.emp-ficha li{padding:6px 0;font-size:14.5px;gap:1px 10px}
+.emp-ficha li>span{font-size:10px}
+.emp-ficha li:last-child{border-bottom:0}
+.emp-ficha .emp-num{font-size:14.5px}
+.emp-ic{width:34px;height:34px}.emp-ic svg{width:16px;height:16px}
+.emp-d.cli>summary span{color:var(--guia,var(--acc))}
+.emp-par>summary span{font-weight:700;flex:1 1 auto;min-width:0}
+.emp-par>summary b.hecha{color:var(--guia,var(--acc))}
+.emp-par .sel-l{grid-template-columns:1fr}
+.emp-par .sel-l li{justify-content:flex-start}.emp-par .sel-l li span{flex:1 1 auto}
+.emp-par .sel-l li:nth-last-child(2){border-bottom:1px solid var(--line)}
+.emp-par .sel-l li button{border:0;background:transparent;font:800 20px Sora,sans-serif;color:var(--mute);cursor:pointer;padding:0 6px;line-height:1}
+.emp-par .sel-l li[aria-selected=true] span{font-weight:600}
+.emp-nt{grid-template-columns:1fr auto;gap:0 12px;margin:0 0 6px}.emp-nt .btn{margin:0 0 8px;align-self:end;padding:10px 16px;font-size:14px}
+.emp-nt label{font-size:12px;color:var(--mute)}.emp-nt input{font:300 16px Sora,sans-serif}
+.emp-pn{font-size:12.5px;color:var(--mute);margin:4px 0 12px}
+.emp-res{margin-top:4px}
+.emp-dia{--g:var(--guia,var(--acc))}
+.emp-par .sel-l li span{font-weight:400}
+.emp-par .sel-l li[aria-selected=true] span{font-weight:700;color:var(--ink)}
+
 /* ===== OPCIÓN 2 · beige y taupe hacia tierras: fondo beige, letra café, acento tabaco; sin rojo, sin naranja chillón y sin negro ===== */
 /* 18/12: se probó fondo tabaco con acento beige y Gustavo lo descartó (se veía rojo). NO repetir. */
 .banda-neo{background:#4A3B30}

@@ -3,26 +3,37 @@
    Lo que el dueño apunta en el área de empresa (avance, fotos, incidencias, avisos) es lo que ve el cliente en la suya. */
 (function () {
   'use strict';
-  var d = document, SRC = (d.currentScript || {}).src || '', BASE = SRC.replace(/[^/]*$/, ''), IMG = BASE + '../../assets/img/', K = 'neo-app-3';
+  var d = document, SRC = (d.currentScript || {}).src || '', BASE = SRC.replace(/[^/]*$/, ''), IMG = BASE + '../../assets/img/', K = 'neo-app-4';
   var GENTE = ['José', 'René', 'Oscar', 'Javi', 'Luis', 'Andrés', 'Miguel', 'Dani'];
   function iso(x) { x = x || new Date(); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); }
   function semilla() {
     return { obras: [
       { id: 'carmen', nombre: 'Baño de Carmen', cliente: 'Carmen', trato: 'Clienta', tel: '659 258 276', tipo: 'Cambio de bañera por ducha', lugar: 'Leganés', inicio: '2026-12-14', presupuesto: 4800,
-        partidas: [['Demolición y retirada', 100], ['Fontanería y electricidad', 100], ['Alicatado y suelo', 60], ['Sanitarios y mampara', 0], ['Remates y limpieza', 0]],
+        partidas: [['Demolición y retirada', 100, [['Quitar bañera y sanitarios', 1], ['Picar azulejo viejo', 1], ['Levantar el suelo', 1], ['Bajar escombro y contenedor', 1]]],
+          ['Fontanería y electricidad', 100, [['Tomas de agua nuevas', 1], ['Desagüe del plato de ducha', 1], ['Puntos de luz y enchufes', 1], ['Prueba de presión', 1]]],
+          ['Alicatado y suelo', 60, [['Impermeabilizar la zona de ducha', 1], ['Alicatar paredes', 1], ['Colocar el suelo', 1], ['Rejuntar', 0], ['Sellar encuentros', 0]]],
+          ['Sanitarios y mampara', 0, [['Colocar el plato de ducha', 0], ['Inodoro y lavabo', 0], ['Grifería', 0], ['Mampara', 0]]],
+          ['Remates y limpieza', 0, [['Pintar el techo', 0], ['Colocar accesorios', 0], ['Limpieza final', 0]]]],
         gastos: [{ f: '2026-12-14', c: 'Contenedor de escombros', e: 180 }, { f: '2026-12-16', c: 'Fontanería: tubo y llaves', e: 236.4 }, { f: '2026-12-17', c: 'Azulejo 20×60, 18 m²', e: 412 }],
         personal: { '2026-12-14': ['José', 'René'], '2026-12-15': ['José', 'René'], '2026-12-16': ['José'], '2026-12-17': ['José', 'Javi'], '2026-12-18': ['José', 'René'] }, huchas: [{ f: '2026-12-14', h: 1, e: 1500 }, { f: '2026-12-17', h: 2, e: 500 }],
         fotos: [{ f: '2026-12-18', s: 'par-28-despues.jpg', p: 'Plato y mampara colocados' }, { f: '2026-12-18', s: 'par-24-despues.jpg', p: 'Alicatado terminado' }, { f: '2026-12-16', s: 'par-28-antes.jpg', p: 'Antes de quitar la bañera' }, { f: '2026-12-16', s: 'par-24-antes.jpg', p: 'Pared saneada' }, { f: '2026-12-14', s: 'par-01-antes.jpg', p: 'Así estaba el primer día' }],
         inci: [{ f: '2026-12-16', e: 'Resuelta', t: 'Bajante vieja detrás de la bañera', x: 'Al quitar la bañera apareció una bajante antigua en mal estado. La cambiamos el mismo día.', c: 'No cambia el presupuesto', s: 'par-24-antes.jpg' }],
         avisos: [{ f: '2026-12-18', q: 'José', t: 'El lunes 21 llega el azulejo que elegiste. Ese día no habrá agua en el baño de 9 a 13 h.' }, { f: '2026-12-14', q: 'NEO', t: 'Empezamos. Protegido el pasillo y avisados los vecinos.' }] },
       { id: 'ines', nombre: 'Cocina de Inés', cliente: 'Inés', trato: 'Clienta', tel: '659 258 276', tipo: 'Cocina abierta al comedor', lugar: 'Boadilla del Monte', inicio: '2026-12-09', presupuesto: 14200,
-        partidas: [['Demolición', 100], ['Instalaciones', 100], ['Albañilería y suelo', 80], ['Muebles y encimera', 30], ['Electrodomésticos y remates', 0]],
+        partidas: [['Demolición', 100, [['Tirar el tabique del comedor', 1], ['Quitar muebles y azulejo', 1], ['Retirar escombro', 1]]],
+          ['Instalaciones', 100, [['Fontanería nueva', 1], ['Electricidad y cuadro', 1], ['Salida de humos', 1]]],
+          ['Albañilería y suelo', 80, [['Recibir premarcos', 1], ['Enlucir y alisar', 1], ['Solar', 1], ['Rodapié', 1], ['Pintar', 0]]],
+          ['Muebles y encimera', 33, [['Montar muebles bajos', 1], ['Medir y colocar encimera', 0], ['Muebles altos y barra', 0]]],
+          ['Electrodomésticos y remates', 0, [['Conectar electrodomésticos', 0], ['Iluminación', 0], ['Limpieza final', 0]]]],
         gastos: [{ f: '2026-12-09', c: 'Contenedor y sacas', e: 240 }, { f: '2026-12-11', c: 'Electricidad: cuadro y cable', e: 618.5 }, { f: '2026-12-15', c: 'Suelo porcelánico', e: 1320 }, { f: '2026-12-17', c: 'Señal de muebles de cocina', e: 2100 }],
         personal: { '2026-12-09': ['Oscar', 'Luis'], '2026-12-10': ['Oscar', 'Luis'], '2026-12-11': ['Oscar', 'Javi', 'Luis'], '2026-12-14': ['Oscar', 'Javi'], '2026-12-15': ['Oscar', 'Javi', 'Luis'], '2026-12-16': ['Oscar', 'Luis'], '2026-12-17': ['Oscar', 'Javi', 'Luis'], '2026-12-18': ['Oscar', 'Javi', 'Luis'] }, huchas: [{ f: '2026-12-09', h: 1, e: 5000 }, { f: '2026-12-16', h: 1, e: 3000 }, { f: '2026-12-16', h: 2, e: 1000 }],
         fotos: [{ f: '2026-12-17', s: 'par-16-despues.jpg', p: 'La barra ya montada' }, { f: '2026-12-09', s: 'par-16-antes.jpg', p: 'El primer día' }], inci: [],
         avisos: [{ f: '2026-12-17', q: 'Oscar', t: 'La encimera se mide el jueves. Necesitamos que alguien esté en casa por la mañana.' }] },
       { id: 'portal', nombre: 'Portal de la calle Olmo', cliente: 'Comunidad Olmo 12', trato: 'Cliente', tel: '659 258 276', tipo: 'Portal sin escalones', lugar: 'Madrid', inicio: '2026-12-01', presupuesto: 9600,
-        partidas: [['Demolición de escalones', 100], ['Rampa y solado', 100], ['Buzones y barandilla', 100], ['Pintura y luz', 90]],
+        partidas: [['Demolición de escalones', 100, [['Picar los tres escalones', 1], ['Retirar escombro', 1]]],
+          ['Rampa y solado', 100, [['Formar la rampa', 1], ['Solar portal y rampa', 1], ['Antideslizante', 1]]],
+          ['Buzones y barandilla', 100, [['Colocar 12 buzones', 1], ['Barandilla de acero', 1]]],
+          ['Pintura y luz', 75, [['Pintar paredes', 1], ['Pintar techo', 1], ['Luminarias', 1], ['Último repaso', 0]]]],
         gastos: [{ f: '2026-12-02', c: 'Solado y cemento', e: 890 }, { f: '2026-12-10', c: 'Buzones (12)', e: 540 }, { f: '2026-12-12', c: 'Barandilla de acero', e: 760 }],
         personal: { '2026-12-18': ['Andrés'] }, huchas: [{ f: '2026-12-01', h: 1, e: 4800 }, { f: '2026-12-15', h: 1, e: 2400 }],
         fotos: [{ f: '2026-12-15', s: 'par-38-despues.jpg', p: 'Rampa, buzones y barandilla' }, { f: '2026-12-01', s: 'par-38-antes.jpg', p: 'Antes de empezar' }], inci: [],
@@ -38,6 +49,7 @@
   function fecha(f, largo) { var p = f.split('-'), x = new Date(+p[0], +p[1] - 1, +p[2]); return DIAS[x.getDay()] + ' ' + x.getDate() + ' de ' + MESES[x.getMonth()] + (largo ? ' de ' + x.getFullYear() : ''); }
   function fcorta(f) { var p = f.split('-'), x = new Date(+p[0], +p[1] - 1, +p[2]); return DIAS[x.getDay()].slice(0, 3) + ' ' + x.getDate() + ' ' + MESES[x.getMonth()].slice(0, 3); }   // Lun 14 dic
   function suma(a, f) { return a.reduce(function (t, x) { return t + (f ? f(x) : x); }, 0); }
+  function recalcula(p) { var ts = p[2] || []; if (ts.length) p[1] = Math.round(ts.filter(function (t) { return t[1]; }).length / ts.length * 100); }
   function avance(o) { return Math.round(suma(o.partidas, function (p) { return p[1]; }) / o.partidas.length); }
   function achica(file, hecho, lado, cal) {   // las fotos se reducen antes de guardarlas
     var r = new FileReader(); r.onload = function () { var i = new Image(); i.onload = function () {
@@ -138,7 +150,14 @@
     var cDin = '<dl class="emp-tot"><div><dt>Hucha 1</dt><dd>' + eur(h1, 1) + '</dd></div><div><dt>Hucha 2</dt><dd>' + eur(h2, 1) + '</dd></div><div><dt>Por cobrar</dt><dd>' + eur(o.presupuesto - h1 - h2, 1) + '</dd></div></dl>' +
       '<ul class="emp-l">' + o.huchas.map(function (x, k) { return fila(x.f, 'Hucha ' + x.h, x.e, k, 'huchas'); }).join('') + '</ul>' +
       '<form class="emp-f" data-mas="huchas"><label>Hucha<select name="h"><option value="1">Hucha 1</option><option value="2">Hucha 2</option></select></label><label>Importe<input name="e" inputmode="decimal" placeholder="0,00"></label><button class="btn" type="submit">Apuntar cobro</button></form>';
-    var cCli = '<ul class="emp-av">' + o.partidas.map(function (p, k) { return '<li><label><span>' + esc(p[0]) + '</span><b>' + p[1] + ' %</b><input type="range" min="0" max="100" step="10" value="' + p[1] + '" data-part="' + k + '"></label></li>'; }).join('') + '</ul>' +
+    var cPar = o.partidas.map(function (p, k) {
+      var ts = p[2] || [], hechas = ts.filter(function (t) { return t[1]; }).length, kk = 'q:' + k;
+      return '<details class="emp-dia emp-par" data-k="' + kk + '"' + (AB[kk] ? ' open' : '') + '><summary><span>' + esc(p[0]) + '</span><b' + (p[1] >= 100 ? ' class="hecha"' : p[1] ? '' : ' class="nadie"') + '>' + p[1] + ' %</b><i></i></summary>' +
+        '<ul class="sel-l" role="listbox" aria-multiselectable="true">' + ts.map(function (t, j) { return '<li role="option" tabindex="0" data-tarea="' + k + ':' + j + '" aria-selected="' + !!t[1] + '"><span>' + esc(t[0]) + '</span><button type="button" data-quita-t="' + k + ':' + j + '" aria-label="Quitar">−</button></li>'; }).join('') + '</ul>' +
+        '<form class="emp-f emp-nt" data-mas="tarea" data-p="' + k + '"><label>Añadir a esta partida<input name="t" placeholder="Qué más hay que hacer" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>' +
+        '<p class="emp-pn">' + hechas + ' de ' + ts.length + ' hechas</p></details>';
+    }).join('');
+    var cCli = '<ul class="cli-fases emp-res">' + o.partidas.map(function (p) { return '<li class="' + (p[1] >= 100 ? 'hecha' : p[1] ? 'curso' : '') + '"><div><span>' + esc(p[0]) + '</span><b>' + p[1] + ' %</b></div><div class="barra-total"><i style="width:' + p[1] + '%"></i></div></li>'; }).join('') + '</ul><p class="emp-pn">El avance sale de lo que marques en Partidas.</p>' +
       '<p class="eti mono">Fotos</p><ul class="emp-l fotos">' + o.fotos.map(function (x, k) { return fila(x.f, '<img src="' + src(x.s) + '" alt="">' + esc(x.p), null, k, 'fotos'); }).join('') + '</ul>' +
       '<form class="emp-f" data-mas="fotos"><label class="sube"><input type="file" name="s" accept="image/*"><span>Foto de la obra</span></label><label>Pie de foto<input name="p" placeholder="Qué se ve"></label><button class="btn" type="submit">Subir foto</button></form>' +
       '<p class="eti mono">Incidencias</p><ul class="emp-l">' + o.inci.map(function (x, k) { return fila(x.f, '<b>' + esc(x.e) + '</b> · ' + esc(x.t), null, k, 'inci'); }).join('') + '</ul>' +
@@ -149,10 +168,11 @@
       '<h2 class="emp-t">' + esc(o.nombre) + '</h2>' +
       '<ul class="emp-ficha"><li class="quien"><span>' + esc(o.trato || 'Cliente') + '</span><b>' + esc(o.cliente) + '</b>' + (tel ? '<a class="emp-num" href="tel:+34' + tel + '">' + esc(o.tel) + '</a><a class="emp-ic" href="tel:+34' + tel + '" aria-label="Llamar">' + TELI + '</a><a class="emp-ic" href="https://wa.me/34' + tel + '?text=' + encodeURIComponent('¡Buenos días, ' + o.cliente + '!\n') + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + WAI + '</a>' : '') + '</li>' +
       '<li><span>Obra</span><b>' + esc(o.tipo) + ' · ' + esc(o.lugar) + '</b></li><li><span>Inicio</span><b>' + fecha(o.inicio, 1) + '</b></li><li><span>Presupuesto acordado</span><b>' + eur(o.presupuesto) + '</b></li></ul>' +
+      det('h', 'Dinero recibido', eur(h1 + h2), cDin) +
       det('g', 'Gastos', eur(g), cGastos) +
       det('p', 'Personal', cuantos + (cuantos === 1 ? ' persona' : ' personas') + ' · ' + dd.length + (dd.length === 1 ? ' día' : ' días'), cPers) +
-      det('h', 'Dinero recibido', eur(h1 + h2), cDin) +
-      det('c', 'Lo que ve el cliente', avance(o) + ' %', cCli);
+      det('c', 'Lo que ve el cliente', avance(o) + ' %', cCli).replace('class="emp-d"', 'class="emp-d cli"') +
+      det('q', 'Partidas', o.partidas.length + ' capítulos', cPar);
   }
   function repinta() { guarda(D); abierta ? obra(abierta) : lista(); }
   function num(t) { return parseFloat(String(t).replace(/\./g, '').replace(',', '.')) || 0; }
@@ -169,6 +189,7 @@
       if (que === 'huchas') { if (!num(v('e'))) return; o.huchas.push({ f: HOY, h: +v('h'), e: num(v('e')) }); }
       if (que === 'fotos') { if (!s) return; o.fotos.unshift({ f: HOY, s: s, p: v('p') || 'Hoy' }); }
       if (que === 'inci') { if (!v('t')) return; o.inci.unshift({ f: HOY, e: v('e'), t: v('t'), x: v('x'), c: v('c'), s: s }); }
+      if (que === 'tarea') { if (!v('t')) return; var pp = o.partidas[+f.getAttribute('data-p')]; (pp[2] = pp[2] || []).push([v('t'), 0]); recalcula(pp); repinta(); var nt = emp.querySelector('.emp-nt[data-p="' + f.getAttribute('data-p') + '"] [name=t]'); if (nt) nt.focus(); return; }
       if (que === 'avisos') { if (!v('t')) return; o.avisos.unshift({ f: HOY, q: 'Marcos', t: v('t') }); }
       repinta();
     }
@@ -176,6 +197,9 @@
   });
   emp.addEventListener('click', function (e) {
     var o = D.obras.filter(function (x) { return x.id === abierta; })[0], li = e.target.closest('li[data-dia]');
+    var qt = e.target.closest('[data-quita-t]'), lt = e.target.closest('li[data-tarea]');
+    if (qt) { var a1 = qt.getAttribute('data-quita-t').split(':'), p1 = o.partidas[+a1[0]]; p1[2].splice(+a1[1], 1); recalcula(p1); repinta(); return; }
+    if (lt) { var a2 = lt.getAttribute('data-tarea').split(':'), p2 = o.partidas[+a2[0]], t2 = p2[2][+a2[1]]; t2[1] = t2[1] ? 0 : 1; recalcula(p2); repinta(); return; }   // tarea hecha / por hacer: ajusta el % de su partida
     if (li) { var dia = o.personal[li.dataset.dia] = o.personal[li.dataset.dia] || [], kk = dia.indexOf(li.dataset.n); kk < 0 ? dia.push(li.dataset.n) : dia.splice(kk, 1); if (!dia.length) delete o.personal[li.dataset.dia]; repinta(); return; }   // personal de ese día: se guarda al tocar
     var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.form) { AB[b.dataset.form] = !AB[b.dataset.form]; repinta(); var c0 = emp.querySelector('.emp-rap [name=c]'); if (c0 && AB.fg) c0.focus(); }
@@ -193,6 +217,6 @@
     var o = D.obras.filter(function (x) { return x.id === abierta; })[0]; o.partidas[+r.dataset.part][1] = +r.value; repinta();
   });
   emp.addEventListener('toggle', function (e) { var k = e.target.getAttribute && e.target.getAttribute('data-k'); if (k) AB[k] = e.target.open; }, true);   // lo que está desplegado sigue desplegado al apuntar
-  emp.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('li[data-dia]')) { e.preventDefault(); e.target.click(); } });
+  emp.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('li[data-dia],li[data-tarea]')) { e.preventDefault(); e.target.click(); } });
   dentro() ? lista() : entra();
 })();
