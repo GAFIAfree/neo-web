@@ -882,6 +882,8 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 /* «Área clientes»: en el color del corazón */
 .btn.cli,.btn.cli:not(.line){background:#B4511B;color:#EDE6DA}
 .btn.cli:hover{background:#2B211B;color:#EDE6DA}
+/* el corazón es SIEMPRE naranja, también en el logo largo del menú de ordenador */
+svg.largo>path:last-child{fill:#B4511B!important}
 .btn.cli.emp,.btn.cli.emp:not(.line){background:#8C6444;color:#fff}
 .btn.cli.emp:hover{background:#2B211B;color:#fff}
 @media (max-width:860px){.menu{grid-template-columns:auto 1fr 1fr}.menu.int{grid-template-columns:auto auto 1fr 1fr}}
