@@ -342,12 +342,11 @@
       '<form class="emp-fila" data-mas="huchas"><span class="mono">' + fecha(HOY) + '</span><select name="h" aria-label="Hucha"><option value="1">Hucha 1</option><option value="2">Hucha 2</option></select><input name="e" inputmode="decimal" placeholder="0,00" aria-label="Importe" enterkeyhint="done"><button class="btn" type="submit">Guardar</button></form>';
     var cPar = o.partidas.map(function (p, k) {
       var ts = p[2] || [], hechas = ts.filter(function (t) { return t[1] >= 1; }).length, medias = ts.filter(function (t) { return t[1] > 0 && t[1] < 1; }).length, kk = 'q:' + k, totp = suma(ts, peso) || 1;
-      return '<details class="emp-dia emp-par" data-k="' + kk + '"' + (AB[kk] ? ' open' : '') + '><summary><span>' + esc(p[0]) + '</span><b' + (p[1] >= 100 ? ' class="hecha"' : p[1] ? '' : ' class="nadie"') + '>' + p[1] + ' %</b><i></i></summary>' +
+      return '<details class="emp-dia emp-par" data-k="' + kk + '"' + (AB[kk] ? ' open' : '') + '><summary><span class="emp-tx" spellcheck="false" data-cnn="' + k + '"' + (AB[kk] ? ' contenteditable="plaintext-only"' : '') + '>' + esc(p[0]) + '</span><b' + (p[1] >= 100 ? ' class="hecha"' : p[1] ? '' : ' class="nadie"') + '>' + p[1] + ' %</b><i></i></summary>' +
         '<ul class="sel-l" role="listbox" aria-multiselectable="true">' + ts.map(function (t, j) { return '<li role="option" tabindex="0" data-tarea="' + k + ':' + j + '" aria-selected="' + (t[1] >= 1) + '"' + ' style="--pc:' + Math.round((+t[1] || 0) * 100) + '%"><span class="emp-tx" contenteditable="plaintext-only" spellcheck="false" data-tn="' + k + ':' + j + '" aria-label="Nombre de la partida">' + esc(t[0]) + '</span><label class="emp-pcl"><input class="emp-pc" inputmode="numeric" maxlength="3" value="' + Math.round((+t[1] || 0) * 100) + '" data-pc="' + k + ':' + j + '" aria-label="Porcentaje hecho de ' + esc(t[0]) + '"><i>%</i></label>' + (o.real ? '<span class="emp-parte emp-ie"><input class="emp-tp" inputmode="decimal" value="' + ncoma(peso(t)) + '" data-tp="' + k + ':' + j + '" aria-label="Importe de ' + esc(t[0]) + '" size="6"><i>€</i></span>' : '<b class="emp-parte">' + Math.round(peso(t) / totp * 100) + ' %</b>') + quita(k + ':' + j, 'data-quita-t') + (o.real ? '</li>' :
           '<label class="emp-peso"><small>Cuánto pesa</small><input type="range" min="1" max="10" step="1" value="' + peso(t) + '" data-peso="' + k + ':' + j + '" aria-label="Peso de ' + esc(t[0]) + '"></label></li>'); }).join('') + '</ul>' +
-        '<form class="emp-f emp-nt" data-mas="tarea" data-p="' + k + '"><label>Añadir a esta partida<input name="t" placeholder="Qué más hay que hacer" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>' +
-        '<p class="emp-pn">' + hechas + ' de ' + ts.length + ' hechas' + (o.real ? ' · ' + eur(suma(ts, peso), 1) : '') + '</p>' +
-        '<div class="emp-cn"><label>Nombre del capítulo<input data-cn="' + k + '" value="' + esc(p[0]) + '" aria-label="Nombre del capítulo"></label>' + quita('partidas:' + k, 'data-quita') + '</div></details>';
+        '<form class="emp-f emp-nt" data-mas="tarea" data-p="' + k + '"><label>Añadir a esta partida<input name="t" placeholder="Qué más hay que hacer" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button><span class="emp-bc">' + (AB.conf === 'partidas:' + k ? '' : '<small>Borrar capítulo</small>') + quita('partidas:' + k, 'data-quita') + '</span></form>' +
+        '</details>';
     }).join('');
     var cCli = '<ul class="cli-fases emp-res">' + o.partidas.map(function (p) { return '<li class="' + (p[1] >= 100 ? 'hecha' : p[1] ? 'curso' : '') + '"><div><span>' + esc(p[0]) + '</span><b>' + p[1] + ' %</b></div><div class="barra-total"><i style="width:' + p[1] + '%"></i></div></li>'; }).join('') + '</ul><p class="emp-pn">El avance sale de lo que marques en Partidas.</p>' +
       '<p class="eti mono">Fotos</p><ul class="emp-l fotos">' + o.fotos.map(function (x, k) { return fila(x.f, '<img src="' + src(x.s) + '" alt="">' + esc(x.p), null, k, 'fotos'); }).join('') + '</ul>' +
@@ -424,6 +423,7 @@
   });
   emp.addEventListener('click', function (e) {
     var o = D.obras.filter(function (x) { return x.id === abierta; })[0], li = e.target.closest('li[data-dia]');
+    var cs = e.target.closest('summary [data-cnn]'); if (cs && cs.closest('details').open) { e.preventDefault(); return; }   // capítulo abierto: tocar su nombre es para corregirlo, no para plegarlo
     var fb = e.target.closest('[data-fe]'); if (fb) { calendario(fb); return; }
     var ub = e.target.closest('[data-udusa],[data-udnueva]');
     if (ub) {   // respuesta a «ya hay una parecida»
@@ -478,7 +478,6 @@
     }
     if (r.dataset.ed != null) { var tx = r.value.trim(); if (tx) ob.gastos[+r.dataset.ed].c = tx; repinta(); return; }   // corregir el concepto
     if (r.dataset.h != null) { var ha = r.dataset.h.split(':'), hx = ob.huchas[+ha[0]]; if (ha[1] === 'f') { if (/^\d{4}-\d{2}-\d{2}$/.test(r.value)) hx.f = r.value; } else hx.h = +r.value === 2 ? 2 : 1; repinta(); return; }   // dinero recibido: fecha y hucha
-    if (r.dataset.cn != null) { var cn = r.value.trim(); if (cn) ob.partidas[+r.dataset.cn][0] = cn; repinta(); return; }   // nombre del capítulo
     if (r.dataset.tp != null) { var tp = r.dataset.tp.split(':'), pt = ob.partidas[+tp[0]], tv = num(r.value); if (tv > 0) { pt[2][+tp[1]][2] = tv; pt[3] = Math.round(suma(pt[2], peso) * 100) / 100; recalcula(pt); } repinta(); return; }   // importe de una partida
     if (r.dataset.pc != null) { var pc = r.dataset.pc.split(':'), pp2 = ob.partidas[+pc[0]], pv = Math.max(0, Math.min(100, Math.round(num(r.value)))); pp2[2][+pc[1]][1] = pv / 100; recalcula(pp2); repinta(); return; }   // % hecho de una partida, a mano
     if (r.dataset.peso != null) { var pa = r.dataset.peso.split(':'), pq = ob.partidas[+pa[0]]; pq[2][+pa[1]][2] = +r.value; recalcula(pq); repinta(); return; }   // peso de una tarea: reajusta el % de la partida
@@ -486,11 +485,18 @@
     var o = D.obras.filter(function (x) { return x.id === abierta; })[0]; o.partidas[+r.dataset.part][1] = +r.value; repinta();
   });
   emp.addEventListener('toggle', function (e) { var k = e.target.getAttribute && e.target.getAttribute('data-k'); if (k) AB[k] = e.target.open; }, true);   // lo que está desplegado sigue desplegado al apuntar
+  emp.addEventListener('toggle', function (e) {   // el nombre del capítulo solo se puede escribir con el capítulo abierto
+    var n = e.target.matches && e.target.matches('details.emp-par') && e.target.querySelector('summary [data-cnn]'); if (!n) return;
+    if (e.target.open) n.setAttribute('contenteditable', 'plaintext-only'); else { n.removeAttribute('contenteditable'); n.blur(); }
+  }, true);
   emp.addEventListener('focusout', function (e) {
-    var t = e.target; if (!t.dataset || t.dataset.tn == null) return; var a = t.dataset.tn.split(':'), ob = D.obras.filter(function (x) { return x.id === abierta; })[0], tx = t.textContent.replace(/\s+/g, ' ').trim();
+    var t = e.target; if (!t.dataset) return;
+    if (t.dataset.cnn != null) { var oc = D.obras.filter(function (x) { return x.id === abierta; })[0], cx = t.textContent.replace(/\s+/g, ' ').trim(); if (!oc) return; var cp = oc.partidas[+t.dataset.cnn]; if (cx && cx !== cp[0]) { cp[0] = cx; guarda(D); } else if (!cx) t.textContent = cp[0]; return; }   // nombre del capítulo, sobre el propio título
+    if (t.dataset.tn == null) return; var a = t.dataset.tn.split(':'), ob = D.obras.filter(function (x) { return x.id === abierta; })[0], tx = t.textContent.replace(/\s+/g, ' ').trim();
     if (!ob) return; var it = ob.partidas[+a[0]][2][+a[1]]; if (tx && tx !== it[0]) { it[0] = tx; guarda(D); } else if (!tx) t.textContent = it[0];
   });
-  emp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.tn != null) { e.preventDefault(); e.target.blur(); return; }
+  emp.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.cnn != null) { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } else { e.preventDefault(); d.execCommand('insertText', false, ' '); } return; }   // en un título de capítulo, Intro guarda y el espacio escribe (no pliega)
+    if (e.key === 'Enter' && e.target.dataset && e.target.dataset.tn != null) { e.preventDefault(); e.target.blur(); return; }
   });
   emp.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('li[data-dia],li[data-tarea]')) { e.preventDefault(); e.target.click(); } });
   if (barra) {

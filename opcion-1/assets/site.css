@@ -1221,3 +1221,13 @@ form label.falta input::placeholder{color:#D5281F}
 .emp-par .sel-l li{column-gap:6px;font-size:14.5px}
 .emp-par .sel-l li .emp-parte{min-width:0}.emp-tp{width:54px;font-size:13px}.emp-pc{width:26px}
 .emp-par .sel-l li button.emp-pap{width:24px}
+
+/* 19/12 · partida abierta sin huecos ni líneas de más: «Añadir» pegado a la última, y «Borrar capítulo» en esa misma fila */
+.emp-par .sel-l{margin-bottom:0}
+.emp-par .emp-nt{position:relative;padding-top:0;margin:2px 0 10px}
+.emp-par .emp-nt label{padding-top:8px}
+.emp-par .emp-nt .emp-bc{position:absolute;right:0;top:4px;display:inline-flex;align-items:center;gap:2px;font-size:12px;color:var(--mute)}
+.emp-bc small{font-size:12px}
+.emp-bc button.emp-pap{display:inline-flex;align-items:center;justify-content:center;width:26px;height:24px;border:0;background:transparent;color:var(--mute);opacity:.75;padding:0;cursor:pointer}
+.emp-bc .emp-conf{font-size:12.5px}
+.emp-par>summary .emp-tx[contenteditable]{cursor:text}
