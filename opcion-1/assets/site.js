@@ -2,9 +2,9 @@
 (function () {
   // EN_PRUEBAS = true: ni el formulario ni WhatsApp envían nada (versión provisional).
   var EN_PRUEBAS = false;   // 19/12: llamar y WhatsApp ya funcionan (con el número de pruebas) para poder probarlo todo
-  var NPARES = 39;
+  var NPARES = 40;
   // mismos nombres que NOMBRES en build.py
-  var NOMBRES = { 1: 'Reforma de baño', 2: 'Reforma de cocina', 3: 'Salón comedor', 4: 'Baño con bañera exenta', 5: 'Portal de comunidad', 6: 'Fachada de adosado', 7: 'Porche y exterior', 8: 'Jardín con piscina', 9: 'Salón en madera', 10: 'Baño con ducha azul', 11: 'Salón con chimenea', 12: 'Escalera de comunidad', 13: 'Solo los muebles de la cocina', 14: 'Habitación: pintura y papel', 15: 'Salón con pared azul', 16: 'Cocina abierta al comedor', 17: 'Porche con cocina de exterior', 18: 'Salón abierto al jardín', 19: 'Salón de doble altura', 20: 'Baño convertido en spa', 21: 'Salón con cocina y color', 22: 'Cocina con isla', 23: 'Gotera en el techo', 24: 'Azulejos del baño', 25: 'Imperial 295', 26: 'Ibiza 72', 27: 'Plaza Mayor', 28: 'Bañera por ducha', 29: 'Suelo del pasillo', 30: 'Puerta de entrada', 31: 'Chalet convertido en loft', 32: 'Salón con vigas de madera', 33: 'Casa nueva en la parcela', 34: 'Ventana de la habitación', 35: 'Suelo de la terraza', 36: 'Dormitorio principal', 37: 'Habitación de Nico', 38: 'Portal sin escalones', 39: 'Patio de comunidad' };
+  var NOMBRES = { 1: 'Reforma de baño', 2: 'Reforma de cocina', 3: 'Salón comedor', 4: 'Baño con bañera exenta', 5: 'Portal de comunidad', 6: 'Fachada de adosado', 7: 'Porche y exterior', 8: 'Jardín con piscina', 9: 'Salón en madera', 10: 'Baño con ducha azul', 11: 'Salón con chimenea', 12: 'Escalera de comunidad', 13: 'Solo los muebles de la cocina', 14: 'Habitación: pintura y papel', 15: 'Salón con pared azul', 16: 'Cocina abierta al comedor', 17: 'Porche con cocina de exterior', 18: 'Salón abierto al jardín', 19: 'Salón de doble altura', 20: 'Baño convertido en spa', 21: 'Salón con cocina y color', 22: 'Cocina con isla', 23: 'Gotera en el techo', 24: 'Azulejos del baño', 25: 'Imperial 295', 26: 'Ibiza 72', 27: 'Plaza Mayor', 28: 'Bañera por ducha', 29: 'Suelo del pasillo', 30: 'Puerta de entrada', 31: 'Chalet convertido en loft', 32: 'Salón con vigas de madera', 33: 'Casa nueva en la parcela', 34: 'Ventana de la habitación', 35: 'Suelo de la terraza', 36: 'Dormitorio principal', 37: 'Habitación de Nico', 38: 'Portal sin escalones', 39: 'Patio de comunidad', 40: 'Patio trasero con jardín' };
   // qué pidió el cliente y qué hicimos, foto a foto (se lee en la foto ampliada)
   var DESC = {
     1: '<b>Carmen</b> <em>quería entrar y salir de la ducha sin miedo.</em> Lleva cuarenta años en esa casa y no pensaba irse. Fuera la bañera: ducha a ras de suelo y fontanería nueva.',
@@ -45,11 +45,12 @@
     36: 'Treinta años con el mismo papel pintado. <b>Charo y Emilio</b> <em>querían un dormitorio para descansar de verdad.</em> Armario de suelo a techo, cabecero a medida, tarima y un verde suave.',
     37: '<em>Sitio para estudiar, para jugar y para guardarlo todo.</em> <b>Nico</b> tiene doce años y la habitación se le había quedado pequeña. Cama con cajones, mesa bajo la ventana y armario hasta el techo.',
     38: 'Tres escalones separaban el portal de la calle. <b>La comunidad</b> <em>quería que pudiera entrar todo el mundo: el carrito, la compra y la silla de Julián, el del segundo.</em> Rampa con barandilla, buzones nuevos, suelo, luz y pintura.',
-    39: 'Nadie abría las ventanas que daban al patio. <b>La comunidad</b> <em>llevaba años con desconchones, humedades y bajantes viejas.</em> Saneamos las cuatro fachadas, cambiamos las bajantes, pintamos y pusimos suelo nuevo.'
+    39: 'Nadie abría las ventanas que daban al patio. <b>La comunidad</b> <em>llevaba años con desconchones, humedades y bajantes viejas.</em> Saneamos las cuatro fachadas, cambiamos las bajantes, pintamos y pusimos suelo nuevo.',
+    40: 'El patio de atrás era tierra, palés y un muro de bloque visto. <b>Marta y Dani</b> <em>querían salir a cenar fuera sin pisar barro.</em> Enfoscamos y pintamos el muro, pusimos tarima, césped y un rincón para sentarse. La higuera y el limonero se quedaron.'
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
-  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797761203';
+  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797770065';
   var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- aparición al bajar
