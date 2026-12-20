@@ -50,7 +50,7 @@
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
-  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797792253';
+  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797793471';
   var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- aparición al bajar
@@ -785,7 +785,7 @@
 /* petición de presupuesto: lo que el cliente rellena se convierte en un WhatsApp ya escrito */
 (function () {
   var f = document.querySelector('[data-pide]'); if (!f) return;
-  var GAS = 'https://script.google.com/macros/s/AKfycbybhb3l13FqdDwnaOU-r8LNN8NLABdb6T3k-ZxE8pLSJQiHsSpVqW_Z6pC2lSVBY6sf/exec';   // PRUEBAS: guarda las fotos del presupuesto en Drive (01_APP_PRUEBAS/00_PRESUPUESTOS_RECIBIDOS)
+  var GAS = 'https://script.google.com/macros/s/AKfycbyFaoc93znxgTEaiG9G5zVHDb7zYga9LZnqjXT3wDm_q9KAUZkBOqxoLnE75VB4B4UNFw/exec';   // PRUEBAS: guarda las fotos del presupuesto en Drive (D_COMERCIAL/D4_PRESUPUESTOS_RECIBIDOS, cuenta NEO)
   var n = f.querySelector('[data-pide-n]'), msg = f.querySelector('[data-pide-msg]'), fotos = f.elements.fotos;
   // fotos y planos elegidos: se ven en miniatura, se pueden quitar y se pueden ir añadiendo en varias veces
   var elegidos = [], MAXF = 8;

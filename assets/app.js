@@ -204,8 +204,8 @@
       '<p class="arranca emp-entra"><button class="btn line" type="submit">Guardar</button></p><p class="cli-nota" data-aviso>Ahí te llega el enlace si olvidas la clave. Si lo dejas vacío, va al correo general de NEO.</p></form></div></details>' +
       '<p class="arranca"><button type="button" class="btn line" data-reinicia>Volver a los datos de ejemplo</button></p>';
   }
-  // PRUEBAS: el tique escaneado se guarda además en Drive (04_PROYECTOS/NEO/01_APP_PRUEBAS/<obra>/01_GASTOS) a través de un script de Google
-  var GAS = 'https://script.google.com/macros/s/AKfycbybhb3l13FqdDwnaOU-r8LNN8NLABdb6T3k-ZxE8pLSJQiHsSpVqW_Z6pC2lSVBY6sf/exec';
+  // PRUEBAS: el tique escaneado se guarda además en Drive (la carpeta de tiques de su obra, en la cuenta NEO) a través de un script de Google
+  var GAS = 'https://script.google.com/macros/s/AKfycbyFaoc93znxgTEaiG9G5zVHDb7zYga9LZnqjXT3wDm_q9KAUZkBOqxoLnE75VB4B4UNFw/exec';
   // Recorte del tique (19/12): se mira el color del borde de la foto (la mesa) y se busca la mancha mayor que NO es mesa: el papel.
   // Se recorta a su caja con un pequeño margen. Si no está claro (mesa clara como el papel, tique que ocupa toda la foto…), se deja la foto entera.
   function cajaPapel(im) {
