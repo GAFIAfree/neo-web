@@ -362,10 +362,10 @@
     dd.forEach(function (f) { (o.personal[f] || []).forEach(function (n) { gente[n] = 1; }); });
     var cuantos = Object.keys(gente).length;
     var jornadas = 0, dtrab = 0; dd.forEach(function (f) { var n = (o.personal[f] || []).length; if (n) { jornadas += n; dtrab++; } });   // media de personas por día trabajado (los días sin nadie no cuentan)
-    var cGastos = '<p class="emp-dos"><label class="emp-b"><input type="file" accept="image/*" capture="environment" data-escanea>Escanear con cámara</label><button type="button" class="emp-b" data-form="fg" aria-expanded="' + !!AB.fg + '">Apuntar material</button></p>' +
+    var cGastos = '<p class="emp-dos emp-fsube"><button type="button" class="emp-b" data-form="fg" aria-expanded="' + !!AB.fg + '">Apuntar material</button></p>' +
       '<form class="emp-f emp-rap" data-mas="gastos"' + (AB.fg ? '' : ' hidden') + '><label class="ancho">Concepto<input name="c" enterkeyhint="next"></label><label>Cantidad<input name="q" inputmode="decimal" placeholder="1" enterkeyhint="next"></label><label>Unidad' + selUd('name="u"', '') + '</label><label>Precio ud<input name="pu" inputmode="decimal" placeholder="0,00" enterkeyhint="next"></label><label>Total<input name="e" inputmode="decimal" placeholder="se calcula solo" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>' +
       '<ul class="emp-l">' + o.gastos.map(function (x, k) { return [x, k]; }).sort(function (a, b) { var fa = a[0].f || '', fb = b[0].f || ''; return fa === fb ? b[1] - a[1] : fa < fb ? 1 : -1; }).map(function (a) {   // lo último, arriba; sin fecha, al final
-         var x = a[0]; return fila(x.f, (x.s ? '<img src="' + src(x.s) + '" alt="">' : '') + '<span class="emp-cc"><span class="emp-tx emp-gc" contenteditable="plaintext-only" spellcheck="false" data-edt="' + a[1] + '" aria-label="Concepto">' + esc(x.c) + '</span>' + (x.dr ? '<small class="emp-dr ' + x.dr + '">' + DR[x.dr] + (x.dr === 'ok' && x.e == null ? ' · importe sin leer' + (x.id ? ' <button type="button" class="emp-relee" data-lee="' + a[1] + '">Leer otra vez</button>' : '') : '') + '</small>' : '') + '</span>', x.e, a[1], 'gastos', { g: x, lee: x.dr === 'sube' && x.e == null }); }).join('') + '</ul>';
+         var x = a[0]; return fila(x.f, (x.s ? '<img src="' + src(x.s) + '" alt="">' : '') + '<span class="emp-cc"><span class="emp-tx emp-gc" contenteditable="plaintext-only" spellcheck="false" data-edt="' + a[1] + '" aria-label="Concepto">' + esc(x.c) + '</span>' + (x.dr ? '<small class="emp-dr ' + x.dr + '">' + DR[x.dr] + (x.dr === 'ok' && x.e == null ? ' · importe sin leer' + (x.id ? ' <button type="button" class="emp-relee" data-lee="' + a[1] + '">Leer otra vez</button>' : '') : '') + '</small>' : '') + (x.rev ? '<small class="emp-rev">Leído de ' + esc(x.de || 'factura') + ' · <button type="button" class="emp-relee" data-revok="' + a[1] + '">Está bien</button></small>' : '') + '</span>', x.e, a[1], 'gastos', { g: x, lee: x.dr === 'sube' && x.e == null }); }).join('') + '</ul>';
     var todos = GENTE.concat(Object.keys(gente).concat(o.otros || []).filter(function (n, k, a) { return GENTE.indexOf(n) < 0 && a.indexOf(n) === k; }));   // el equipo, más quien haya venido alguna vez de fuera
     var cPers = dd.map(function (f) {
       var hay = o.personal[f] || [], k = 'd:' + f, sab = new Date(f + 'T12:00').getDay() === 6, nin = !hay.length && (!!o.personal[f] || sab);   // «Ninguno»: apuntado así, o sábado sin apuntar (no se trabaja)
@@ -393,6 +393,12 @@
       '<form class="emp-f" data-mas="inci"><label>Qué ha pasado<input name="t" placeholder="Título"></label><label>Explicación<input name="x" placeholder="Qué hacemos"></label><label>Estado<select name="e"><option>Abierta</option><option>Resuelta</option></select></label><label>Presupuesto<select name="c"><option>No cambia el presupuesto</option><option>Cambia el presupuesto: te llamamos</option></select></label><label class="sube"><input type="file" name="s" accept="image/*"><span>Foto</span></label><button class="btn" type="submit">Añadir incidencia</button></form>' +
       '<p class="eti mono">Avisos relevantes</p><ul class="emp-l">' + o.avisos.map(function (x, k) { return filaX('avisos', k, x); }).join('') + '</ul>' +
       '<form class="emp-f" data-mas="avisos"><label>Aviso al cliente<input name="t" placeholder="Lo que quieres contarle"></label><button class="btn" type="submit">Enviar aviso</button></form>';
+    var dcs = o.docs || [], provs = dcs.map(function (x) { return x.p; }).filter(function (x, k, a) { return x && a.indexOf(x) === k; }).sort();
+    var cDoc = '<form class="emp-f emp-docf" data-docf><label>Proveedor<input name="p" list="emp-provs" placeholder="Gresa, Azulejos Galapagar…" autocapitalize="words" enterkeyhint="done"></label><datalist id="emp-provs">' + provs.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>' +
+      '<label>Qué es<select name="k"><option>Factura</option><option>Albarán</option></select></label><label class="emp-b emp-docb"><input type="file" accept="image/*" capture="environment" data-docscan>Escanear con cámara</label><p class="cli-nota" data-aviso hidden></p></form>' +
+      (dcs.length ? '' : '<p class="emp-pn">Cada factura o albarán se guarda en Drive, en la carpeta de su proveedor.</p>') +
+      '<ul class="emp-l">' + dcs.map(function (x, k) { return [x, k]; }).sort(function (a, b) { var fa = a[0].f || '', fb = b[0].f || ''; return fa === fb ? b[1] - a[1] : fa < fb ? 1 : -1; }).map(function (a) { var x = a[0], k = a[1];
+        return '<li class="emp-x"><span class="mono">' + fe('data-x="docs:' + k + ':f"', x.f, 'fecha') + '</span><span>' + (x.s ? '<img src="' + src(x.s) + '" alt="">' : '') + '<span class="emp-xc">' + txt('docs', k, 'p', x.p, 'Proveedor') + '<span class="emp-xo">' + ops('docs', k, 'k', x.k, ['Factura', 'Albarán']) + '<small class="emp-dr ' + (x.dr || '') + '">' + ({ sube: 'Subiendo a Drive…', ok: 'En Drive ✓', no: 'No ha subido a Drive' }[x.dr] || '') + '</small>' + (x.url ? '<a class="emp-ver" href="' + esc(x.url) + '" target="_blank" rel="noopener">Ver</a>' : '') + '</span></span></span>' + quita('docs:' + k, 'data-quita') + '</li>'; }).join('') + '</ul>';
     var dz = o.diario || {}, fdd = Object.keys(dz).filter(function (f) { return dz[f].f && dz[f].f.length; }).sort().reverse(), nfo = suma(fdd, function (f) { return dz[f].f.length; });
     var cFot = '<p class="emp-dos emp-fsube"><label class="emp-b"><input type="file" accept="image/*" multiple data-fotosdia>Subir fotos de hoy</label></p>' +
       (fdd.length ? '' : '<p class="emp-pn">Aquí se guardan las fotos del día a día de la obra, ordenadas por fecha.</p>') +
@@ -411,6 +417,7 @@
       det('h', 'Dinero recibido', eur(h1 + h2), cDin) +
       det('q', 'Partidas', o.partidas.length + (o.partidas.length === 1 ? ' capítulo' : ' capítulos'), cajaSync(o) + cPar + '<form class="emp-f emp-nt emp-np" data-mas="partida"><label>Añadir partida<input name="t" placeholder="Nombre del capítulo: Demolición, Fontanería…" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>') +
       det('g', 'Materiales', g ? eur(g) : o.gastos.length + (o.gastos.length === 1 ? ' apunte' : ' apuntes'), cGastos) +
+      det('d', 'Facturas y albaranes', dcs.length + (dcs.length === 1 ? ' documento' : ' documentos') + (provs.length ? ' · ' + provs.length + (provs.length === 1 ? ' proveedor' : ' proveedores') : ''), cDoc) +
       det('p', 'Personal', (dtrab ? String(Math.round(jornadas / dtrab * 10) / 10).replace('.', ',') : '0') + ' p/día · ' + dtrab + (dtrab === 1 ? ' día' : ' días'), cPers) +
       det('f', 'Fotos de obra', nfo + (nfo === 1 ? ' foto' : ' fotos') + (fdd.length ? ' · ' + fdd.length + (fdd.length === 1 ? ' día' : ' días') : ''), cFot) +
       det('c', 'Lo que ve el cliente', avance(o) + ' %', cCli).replace('class="emp-d"', 'class="emp-d cli"');
@@ -575,7 +582,7 @@
       if (ui2.dataset.g != null) { apuntaUd(uv); o.gastos[+ui2.dataset.g.split(':')[0]].u = uv; repinta(); }
       return;
     }
-    var cb = e.target.closest('[data-si],[data-no],[data-quita],[data-quita-t],[data-lee]');
+    var cb = e.target.closest('[data-si],[data-no],[data-quita],[data-quita-t],[data-lee],[data-revok]');
     if (cb) {
       if (cb.hasAttribute('data-no')) { AB.conf = null; repinta(); return; }
       if (cb.hasAttribute('data-si')) { var sa = cb.getAttribute('data-si').split(':'); if (sa[0] === 't') { var sp = o.partidas[+sa[1]]; sp[2].splice(+sa[2], 1); recalcula(sp); }
@@ -584,6 +591,7 @@
         else o[sa[0]].splice(+sa[1], 1); AB.conf = null; repinta(); return; }
       if (cb.hasAttribute('data-quita-t')) { AB.conf = 't:' + cb.getAttribute('data-quita-t'); repinta(); return; }
       if (cb.hasAttribute('data-quita')) { AB.conf = cb.getAttribute('data-quita'); repinta(); return; }
+      if (cb.hasAttribute('data-revok')) { delete o.gastos[+cb.getAttribute('data-revok')].rev; repinta(); return; }
       if (cb.hasAttribute('data-lee')) {   // volver a leer el importe de un tique que ya está en Drive
         var gl = o.gastos[+cb.getAttribute('data-lee')]; gl.dr = 'sube'; repinta();
         fetch(GAS + '?clave=neo-pruebas-2026&lee=' + encodeURIComponent(gl.id)).then(function (r) { return r.json(); }).then(function (j) { gl.dr = 'ok'; if (j.importe) gl.e = j.importe; if (j.comercio) gl.c = j.comercio; repinta(); }).catch(function () { gl.dr = 'ok'; repinta(); });
@@ -621,6 +629,16 @@
       if ((fi === 'nombre' || fi === 'cliente') && !fv) { repinta(); return; }
       if (fi === 'presupuesto') ob.presupuesto = num(fv); else if (fi === 'inicio') ob.inicio = /^\d{4}-\d{2}-\d{2}$/.test(fv) ? fv : null; else ob[fi] = fv;
       repinta(); return;
+    }
+    if (r.hasAttribute('data-docscan')) {   // factura o albarán: foto, y a Drive en la carpeta de su proveedor
+      var df = r.closest('form'), dp = (df.elements.p.value || '').replace(/\s+/g, ' ').trim(), dk = df.elements.k.value === 'Albarán' ? 'Albarán' : 'Factura', dav = df.querySelector('[data-aviso]');
+      if (!dp) { r.value = ''; dav.hidden = false; dav.innerHTML = '<b>Falta el proveedor.</b> Escríbelo y vuelve a escanear.'; df.elements.p.focus(); return; }
+      if (r.files[0]) tique(r.files[0], function (t) { if (!t) return; var dd = { f: HOY, p: dp, k: dk, s: t.mini, dr: 'sube' }; (ob.docs = ob.docs || []).unshift(dd); AB.d = true; repinta();
+        var corta = window.AbortController ? new AbortController() : null, reloj = setTimeout(function () { if (corta) corta.abort(); }, 60000);
+        fetch(GAS, { method: 'POST', body: JSON.stringify({ clave: 'neo-pruebas-2026', tipo: 'docs', obra: ob.id, proveedor: dp, clase: dk, datos: t.grande }), signal: corta ? corta.signal : undefined })
+          .then(function (q) { return q.json(); }).then(function (j) { clearTimeout(reloj); dd.dr = j.ok ? 'ok' : 'no'; if (j.id) dd.id = j.id; if (j.url) dd.url = j.url; if (j.nombre) dd.dn = j.nombre; (j.lineas || []).forEach(function (l) { if (!l || !l.c) return; var c = String(l.c); try { c = decodeURIComponent(escape(c)); } catch (z) {} c = c.slice(0, 80); if (ob.gastos.some(function (g) { return g.f === dd.f && String(g.c).toLowerCase() === c.toLowerCase(); })) return; ob.gastos.push({ f: dd.f, c: c, q: +l.q || '', u: String(l.u || '').slice(0, 12), pu: '', e: null, rev: 1, de: dd.p }); }); dd.nl = (j.lineas || []).length; repinta(); })
+          .catch(function () { clearTimeout(reloj); dd.dr = 'no'; repinta(); }); });
+      return;
     }
     if (r.hasAttribute('data-fotosdia')) {   // fotos del día: se reducen y entran en la fecha de hoy, firmadas por quien las sube
       var fs = [].slice.call(r.files || []), dia = (ob.diario = ob.diario || {})[HOY] = ob.diario[HOY] || { t: '', f: [] }, eti = r.parentNode.lastChild;
