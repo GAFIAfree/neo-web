@@ -1246,6 +1246,26 @@ form label.falta input::placeholder{color:#D5281F}
 .emp-sy li{display:grid;grid-template-columns:1fr auto auto;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
 .emp-sy li b{font-weight:600;white-space:nowrap}
 
+/* 20/12 · todo se corrige: quitar un día de personal; fotos, incidencias y avisos con fecha, textos y estado editables en la fila */
+.emp-dia:not(.emp-par) .emp-nt{position:relative}
+.emp-dia:not(.emp-par) .emp-nt .emp-bc{position:absolute;right:0;top:-2px;display:inline-flex;align-items:center;gap:2px;font-size:12px;color:var(--mute)}
+.emp-l li.emp-x{grid-template-columns:auto 1fr auto;align-items:start}
+.emp-l li.emp-x>span:nth-child(2){grid-column:1/3;align-items:flex-start}
+.emp-l li.emp-x .mono .emp-fe{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;padding:0;margin:0}
+.emp-xc{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.emp-xt{display:block;min-width:40px;flex:1;line-height:1.35;overflow-wrap:anywhere}
+.emp-xt:empty:before{content:attr(data-vacio);color:var(--mute)}
+.emp-xc .emp-xt:first-child{font-weight:600}
+.emp-xo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:13.5px;color:var(--mute)}
+.emp-xo .emp-xt{flex:0 1 auto;display:inline-block}
+.emp-xs{border:0;border-bottom:1.5px solid transparent;background:transparent;font:500 13.5px Sora,sans-serif;color:var(--mute);padding:2px 0;max-width:100%}
+.emp-xs:focus{outline:0;border-bottom-color:var(--guia,#B4511B)}
+.emp-l li.emp-x .sel{width:auto}
+.emp-l li.emp-x .sel-b{padding:2px 0;font:500 13.5px Sora,sans-serif;letter-spacing:0;color:var(--mute);width:auto;gap:8px;text-align:left}
+.emp-l li.emp-x .sel-b i{width:11px;height:11px;background-size:100% 2.5px,2.5px 100%}
+.emp-l li.emp-x .sel.ab .sel-b i{background-size:100% 2.5px,2.5px 0}
+.emp-l li.emp-x .sel-l li{font-size:14px;padding:9px 0}
+
 /* ===== OPCIÓN 2 · beige y taupe hacia tierras: fondo beige, letra café, acento tabaco; sin rojo, sin naranja chillón y sin negro ===== */
 /* 18/12: se probó fondo tabaco con acento beige y Gustavo lo descartó (se veía rojo). NO repetir. */
 .banda-neo{background:#4A3B30}

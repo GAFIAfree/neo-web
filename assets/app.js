@@ -278,6 +278,14 @@
     var c = attr === 'data-quita-t' ? 't:' + clave : clave;
     return AB.conf === c ? '<span class="emp-conf">¿Borrar?<button type="button" data-si="' + c + '">Sí</button><button type="button" data-no>No</button></span>' : '<button type="button" ' + attr + '="' + clave + '" aria-label="Borrar" class="emp-pap">' + PAP + '</button>';
   }
+  function txt(que, k, campo, v, eti) { return '<span class="emp-tx emp-xt" contenteditable="plaintext-only" spellcheck="false" data-xt="' + que + ':' + k + ':' + campo + '" aria-label="' + eti + '" data-vacio="' + eti + '">' + esc(v || '') + '</span>'; }
+  function ops(que, k, campo, v, lista) { return '<select class="emp-xs" data-x="' + que + ':' + k + ':' + campo + '">' + lista.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>'; }
+  function filaX(que, k, x) {   // foto, incidencia o aviso: fecha, textos y estado se cambian en la propia fila
+    var c = que === 'fotos' ? '<img src="' + src(x.s) + '" alt="">' + txt(que, k, 'p', x.p, 'Pie de foto')
+      : que === 'inci' ? (x.s ? '<img src="' + src(x.s) + '" alt="">' : '') + '<span class="emp-xc">' + txt(que, k, 't', x.t, 'Qué ha pasado') + txt(que, k, 'x', x.x, 'Explicación') + '<span class="emp-xo">' + ops(que, k, 'e', x.e, ['Abierta', 'Resuelta']) + ops(que, k, 'c', x.c, ['No cambia el presupuesto', 'Cambia el presupuesto: te llamamos']) + '</span></span>'
+      : '<span class="emp-xc">' + txt(que, k, 't', x.t, 'Aviso') + '<span class="emp-xo"><small>Lo firma</small>' + txt(que, k, 'q', x.q, 'Quién avisa') + '</span></span>';
+    return '<li class="emp-x"><span class="mono">' + fe('data-x="' + que + ':' + k + ':f"', x.f, 'fecha') + '</span><span>' + c + '</span>' + quita(que + ':' + k, 'data-quita') + '</li>';
+  }
   function fila(f, t, e, k, que, leyendo) {
     var edita = que === 'gastos' || que === 'huchas', imp = '';
     if (leyendo && leyendo.lee) imp = '<span class="emp-ley">Leyendo…</span>';
@@ -333,6 +341,7 @@
     var a = [iso()];
     if (o.inicio) { var p = o.inicio.split('-'), x = new Date(+p[0], +p[1] - 1, +p[2]), fin = new Date(); a = [];
       do { if (x.getDay()) a.push(iso(x)); x.setDate(x.getDate() + 1); } while (x <= fin && a.length < 400); }
+    var sd = o.sindias || []; a = a.filter(function (f) { return sd.indexOf(f) < 0; });   // los días quitados a mano no vuelven solos
     Object.keys(o.personal).concat(o.masdias || []).forEach(function (f) { if (a.indexOf(f) < 0) a.push(f); });
     return a.sort().reverse();
   }
@@ -357,7 +366,7 @@
       return '<details class="emp-dia" data-k="' + k + '"' + (AB[k] ? ' open' : '') + '><summary><span>' + fcorta(f) + '</span><b' + (hay.length ? '' : ' class="nadie"') + '>' + (hay.length ? esc(hay.join(', ')) : nin ? 'Ninguno' : 'Sin apuntar') + '</b><i></i></summary><ul class="sel-l" role="listbox" aria-multiselectable="true">' +
         '<li role="option" tabindex="0" data-dia="' + f + '" data-n="" aria-selected="' + nin + '">Ninguno</li>' +
         todos.map(function (n) { return '<li role="option" tabindex="0" data-dia="' + f + '" data-n="' + esc(n) + '" aria-selected="' + (hay.indexOf(n) >= 0) + '">' + esc(n) + '</li>'; }).join('') + '</ul>' +
-        '<form class="emp-f emp-nt" data-mas="otro" data-f="' + f + '"><label>Otra persona<input name="t" placeholder="Nombre" autocapitalize="words" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form></details>';
+        '<form class="emp-f emp-nt" data-mas="otro" data-f="' + f + '"><label>Otra persona<input name="t" placeholder="Nombre" autocapitalize="words" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button><span class="emp-bc">' + (AB.conf === 'dia:' + f ? '' : '<small>Quitar día</small>') + quita('dia:' + f, 'data-quita') + '</span></form></details>';
     }).join('');
     cPers = '<form class="emp-fila emp-masdia" data-mas="dia"><span class="mono">Otro día</span>' + fe('name="f"', sigue(o), 'fecha') + '<button class="btn" type="submit">Añadir</button></form>' + cPers;
     var cDin = '<dl class="emp-tot"><div><dt>Hucha 1</dt><dd>' + eur(h1, 1) + '</dd></div><div><dt>Hucha 2</dt><dd>' + eur(h2, 1) + '</dd></div><div><dt>Por cobrar</dt><dd>' + eur(Math.max(0, (o.presupuesto || 0) - h1 - h2), 1) + '</dd></div></dl>' +
@@ -372,11 +381,11 @@
         '</details>';
     }).join('');
     var cCli = '<ul class="cli-fases emp-res">' + o.partidas.map(function (p) { return '<li class="' + (p[1] >= 100 ? 'hecha' : p[1] ? 'curso' : '') + '"><div><span>' + esc(p[0]) + '</span><b>' + p[1] + ' %</b></div><div class="barra-total"><i style="width:' + p[1] + '%"></i></div></li>'; }).join('') + '</ul><p class="emp-pn">El avance sale de lo que marques en Partidas.</p>' +
-      '<p class="eti mono">Fotos</p><ul class="emp-l fotos">' + o.fotos.map(function (x, k) { return fila(x.f, '<img src="' + src(x.s) + '" alt="">' + esc(x.p), null, k, 'fotos'); }).join('') + '</ul>' +
+      '<p class="eti mono">Fotos</p><ul class="emp-l fotos">' + o.fotos.map(function (x, k) { return filaX('fotos', k, x); }).join('') + '</ul>' +
       '<form class="emp-f" data-mas="fotos"><label class="sube"><input type="file" name="s" accept="image/*"><span>Foto de la obra</span></label><label>Pie de foto<input name="p" placeholder="Qué se ve"></label><button class="btn" type="submit">Subir foto</button></form>' +
-      '<p class="eti mono">Incidencias</p><ul class="emp-l">' + o.inci.map(function (x, k) { return fila(x.f, '<b>' + esc(x.e) + '</b> · ' + esc(x.t), null, k, 'inci'); }).join('') + '</ul>' +
+      '<p class="eti mono">Incidencias</p><ul class="emp-l">' + o.inci.map(function (x, k) { return filaX('inci', k, x); }).join('') + '</ul>' +
       '<form class="emp-f" data-mas="inci"><label>Qué ha pasado<input name="t" placeholder="Título"></label><label>Explicación<input name="x" placeholder="Qué hacemos"></label><label>Estado<select name="e"><option>Abierta</option><option>Resuelta</option></select></label><label>Presupuesto<select name="c"><option>No cambia el presupuesto</option><option>Cambia el presupuesto: te llamamos</option></select></label><label class="sube"><input type="file" name="s" accept="image/*"><span>Foto</span></label><button class="btn" type="submit">Añadir incidencia</button></form>' +
-      '<p class="eti mono">Avisos relevantes</p><ul class="emp-l">' + o.avisos.map(function (x, k) { return fila(x.f, esc(x.q) + ': ' + esc(x.t), null, k, 'avisos'); }).join('') + '</ul>' +
+      '<p class="eti mono">Avisos relevantes</p><ul class="emp-l">' + o.avisos.map(function (x, k) { return filaX('avisos', k, x); }).join('') + '</ul>' +
       '<form class="emp-f" data-mas="avisos"><label>Aviso al cliente<input name="t" placeholder="Lo que quieres contarle"></label><button class="btn" type="submit">Enviar aviso</button></form>';
     franja('‹ Obras', true);
     emp.innerHTML = '<p class="emp-nav"><a class="emp-b" href="../clientes/?obra=' + o.id + '" target="_blank" rel="noopener">Ver como cliente</a></p>' +
@@ -529,11 +538,11 @@
       if (que === 'huchas') { if (!num(v('e'))) return; o.huchas.push({ f: HOY, h: +v('h'), e: num(v('e')) }); }
       if (que === 'fotos') { if (!s) return; o.fotos.unshift({ f: HOY, s: s, p: v('p') || 'Hoy' }); }
       if (que === 'inci') { if (!v('t')) return; o.inci.unshift({ f: HOY, e: v('e'), t: v('t'), x: v('x'), c: v('c'), s: s }); }
-      if (que === 'dia') { var nf = v('f'); if (!/^\d{4}-\d\d-\d\d$/.test(nf)) return; o.masdias = o.masdias || []; if (o.masdias.indexOf(nf) < 0) o.masdias.push(nf); AB['d:' + nf] = true; repinta(); return; }
+      if (que === 'dia') { var nf = v('f'); if (!/^\d{4}-\d\d-\d\d$/.test(nf)) return; o.masdias = o.masdias || []; if (o.masdias.indexOf(nf) < 0) o.masdias.push(nf); if (o.sindias) o.sindias = o.sindias.filter(function (z) { return z !== nf; }); AB['d:' + nf] = true; repinta(); return; }
       if (que === 'otro') { var nn = v('t'), fo = f.getAttribute('data-f'); if (!nn) return; o.otros = o.otros || []; if (o.otros.indexOf(nn) < 0 && GENTE.indexOf(nn) < 0) o.otros.push(nn); var dq = o.personal[fo] = o.personal[fo] || []; if (dq.indexOf(nn) < 0) dq.push(nn); repinta(); return; }
       if (que === 'partida') { if (!v('t')) return; o.partidas.push([v('t'), 0, []]); AB['q:' + (o.partidas.length - 1)] = true; repinta(); return; }
       if (que === 'tarea') { if (!v('t')) return; var pp = o.partidas[+f.getAttribute('data-p')]; (pp[2] = pp[2] || []).push([v('t'), 0]); recalcula(pp); repinta(); var nt = emp.querySelector('.emp-nt[data-p="' + f.getAttribute('data-p') + '"] [name=t]'); if (nt) nt.focus(); return; }
-      if (que === 'avisos') { if (!v('t')) return; o.avisos.unshift({ f: HOY, q: 'Marcos', t: v('t') }); }
+      if (que === 'avisos') { if (!v('t')) return; o.avisos.unshift({ f: HOY, q: quien(), t: v('t') }); }
       repinta();
     }
     file ? achica(file, mete) : mete('');
@@ -552,7 +561,9 @@
     var cb = e.target.closest('[data-si],[data-no],[data-quita],[data-quita-t],[data-lee]');
     if (cb) {
       if (cb.hasAttribute('data-no')) { AB.conf = null; repinta(); return; }
-      if (cb.hasAttribute('data-si')) { var sa = cb.getAttribute('data-si').split(':'); if (sa[0] === 't') { var sp = o.partidas[+sa[1]]; sp[2].splice(+sa[2], 1); recalcula(sp); } else o[sa[0]].splice(+sa[1], 1); AB.conf = null; repinta(); return; }
+      if (cb.hasAttribute('data-si')) { var sa = cb.getAttribute('data-si').split(':'); if (sa[0] === 't') { var sp = o.partidas[+sa[1]]; sp[2].splice(+sa[2], 1); recalcula(sp); }
+        else if (sa[0] === 'dia') { delete o.personal[sa[1]]; o.masdias = (o.masdias || []).filter(function (z) { return z !== sa[1]; }); o.sindias = o.sindias || []; if (o.sindias.indexOf(sa[1]) < 0) o.sindias.push(sa[1]); delete AB['d:' + sa[1]]; }   // quitar un día de la lista de personal
+        else o[sa[0]].splice(+sa[1], 1); AB.conf = null; repinta(); return; }
       if (cb.hasAttribute('data-quita-t')) { AB.conf = 't:' + cb.getAttribute('data-quita-t'); repinta(); return; }
       if (cb.hasAttribute('data-quita')) { AB.conf = cb.getAttribute('data-quita'); repinta(); return; }
       if (cb.hasAttribute('data-lee')) {   // volver a leer el importe de un tique que ya está en Drive
@@ -593,6 +604,7 @@
       if (fi === 'presupuesto') ob.presupuesto = num(fv); else if (fi === 'inicio') ob.inicio = /^\d{4}-\d{2}-\d{2}$/.test(fv) ? fv : null; else ob[fi] = fv;
       repinta(); return;
     }
+    if (r.dataset.x != null) { var xa = r.dataset.x.split(':'), xo = ob[xa[0]][+xa[1]]; if (xa[2] === 'f') { if (/^\d{4}-\d{2}-\d{2}$/.test(r.value)) xo.f = r.value; } else xo[xa[2]] = r.value; repinta(); return; }   // fecha o estado de una foto, incidencia o aviso
     if (r.dataset.ed != null) { var tx = r.value.trim(); if (tx) ob.gastos[+r.dataset.ed].c = tx; repinta(); return; }   // corregir el concepto
     if (r.dataset.h != null) { var ha = r.dataset.h.split(':'), hx = ob.huchas[+ha[0]]; if (ha[1] === 'f') { if (/^\d{4}-\d{2}-\d{2}$/.test(r.value)) hx.f = r.value; } else hx.h = +r.value === 2 ? 2 : 1; repinta(); return; }   // dinero recibido: fecha y hucha
     if (r.dataset.tp != null) { var tp = r.dataset.tp.split(':'), pt = ob.partidas[+tp[0]], tv = num(r.value); if (tv > 0) { pt[2][+tp[1]][2] = tv; pt[3] = Math.round(suma(pt[2], peso) * 100) / 100; recalcula(pt); } repinta(); return; }   // importe de una partida
@@ -609,11 +621,13 @@
   emp.addEventListener('focusout', function (e) {
     var t = e.target; if (!t.dataset) return;
     if (t.dataset.cnn != null) { var oc = D.obras.filter(function (x) { return x.id === abierta; })[0], cx = t.textContent.replace(/\s+/g, ' ').trim(); if (!oc) return; var cp = oc.partidas[+t.dataset.cnn]; if (cx && cx !== cp[0]) { cp[0] = cx; guarda(D); } else if (!cx) t.textContent = cp[0]; return; }   // nombre del capítulo, sobre el propio título
+    if (t.dataset.xt != null) { var ox = D.obras.filter(function (x) { return x.id === abierta; })[0], xb = t.dataset.xt.split(':'), xv = t.textContent.replace(/\s+/g, ' ').trim(); if (!ox || !ox[xb[0]][+xb[1]]) return; var xi = ox[xb[0]][+xb[1]], oblig = xb[2] === 't' || xb[2] === 'q';
+      if (!xv && oblig) t.textContent = xi[xb[2]] || ''; else if (xv !== (xi[xb[2]] || '')) { xi[xb[2]] = xv; guarda(D); } return; }   // textos de fotos, incidencias y avisos
     if (t.dataset.tn == null) return; var a = t.dataset.tn.split(':'), ob = D.obras.filter(function (x) { return x.id === abierta; })[0], tx = t.textContent.replace(/\s+/g, ' ').trim();
     if (!ob) return; var it = ob.partidas[+a[0]][2][+a[1]]; if (tx && tx !== it[0]) { it[0] = tx; guarda(D); } else if (!tx) t.textContent = it[0];
   });
   emp.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.cnn != null) { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } else { e.preventDefault(); d.execCommand('insertText', false, ' '); } return; }   // en un título de capítulo, Intro guarda y el espacio escribe (no pliega)
-    if (e.key === 'Enter' && e.target.dataset && e.target.dataset.tn != null) { e.preventDefault(); e.target.blur(); return; }
+    if (e.key === 'Enter' && e.target.dataset && (e.target.dataset.tn != null || e.target.dataset.xt != null)) { e.preventDefault(); e.target.blur(); return; }
   });
   emp.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('li[data-dia],li[data-tarea]')) { e.preventDefault(); e.target.click(); } });
   if (barra) {
