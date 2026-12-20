@@ -167,10 +167,21 @@
   var emp = d.querySelector('[data-emp]'); if (!emp) return;
   var D = lee(), abierta = null, HOY = iso();
   function dentro() { try { return sessionStorage.getItem('neo-emp') === '1'; } catch (e) { return false; } }
+  // PRUEBA (20/12): quién puede entrar al área de empresa (rol Dueño de NEO_PERSONAS). La clave es la inicial de pruebas; cuando el script lea la hoja, se comprobará allí.
+  var USUARIOS = { 'marcos@neocontigo.es': 'Marcos', 'gustavo@neocontigo.es': 'Gustavo' };
+  function quien() { try { return sessionStorage.getItem('neo-emp-u') || 'Marcos'; } catch (e) { return 'Marcos'; } }
+  function correoDe() { var n = quien(), c = 'marcos@neocontigo.es'; Object.keys(USUARIOS).forEach(function (k) { if (USUARIOS[k] === n) c = k; }); return c; }
+  function abreSesion(c) { try { sessionStorage.setItem('neo-emp', '1'); sessionStorage.setItem('neo-emp-u', USUARIOS[c] || 'Marcos'); localStorage.setItem('neo-emp-c', c); } catch (x) {} }
+  function ultimo() { try { return localStorage.getItem('neo-emp-c') || 'marcos@neocontigo.es'; } catch (e) { return 'marcos@neocontigo.es'; } }
+  function recupera() {   // PRUEBA: la recuperación está dibujada; todavía no se envía ningún correo
+    franja('‹ Web', false);
+    emp.innerHTML = '<h2 class="xl">Recupera tu clave.</h2><p class="cli-nota">Escribe tu correo de NEO y te mandamos un enlace para poner una clave nueva.</p><form class="emp-f" data-recupera><label>Correo<input name="correo" type="email" value="' + esc(ultimo()) + '" autocomplete="username" required></label>' +
+      '<p class="arranca emp-entra"><button class="btn" type="submit">Enviar enlace</button><button class="btn line" type="button" data-vuelve-entra>Volver</button></p><p class="cli-nota" data-aviso hidden></p></form>';
+  }
   function entra() {
     franja('‹ Web', false);
-    emp.innerHTML = '<h2 class="xl">Entra en tu empresa.</h2><form class="emp-f" data-entra><label>Correo<input name="correo" type="email" value="marcos@neocontigo.es" autocomplete="username"></label><label>Clave<input name="clave" type="password" autocomplete="current-password"></label>' +
-      '<p class="arranca emp-entra"><button class="btn" type="submit">Entrar</button></p><p class="cli-nota" data-aviso hidden></p></form>';
+    emp.innerHTML = '<h2 class="xl">Entra en tu empresa.</h2><form class="emp-f" data-entra><label>Correo<input name="correo" type="email" value="' + esc(ultimo()) + '" autocomplete="username"></label><label>Clave<input name="clave" type="password" autocomplete="current-password"></label>' +
+      '<p class="arranca emp-entra"><button class="btn" type="submit">Entrar</button><button class="emp-olv" type="button" data-olvido>¿Has olvidado la clave?</button></p><p class="cli-nota" data-aviso hidden></p></form>';
   }
   function tarjeta(o) {
     var g = suma(o.gastos, function (x) { return x.e || 0; }), c = suma(o.huchas, function (x) { return x.e; }), hoy = (o.personal[HOY] || []);
@@ -181,9 +192,11 @@
     var G = suma(D.obras, function (o) { return suma(o.gastos, function (x) { return x.e || 0; }); }), C = suma(D.obras, function (o) { return suma(o.huchas, function (x) { return x.e; }); }), P = suma(D.obras, function (o) { return o.presupuesto; });
     var hp = HOY.split('-'); franja('‹ Web', true);
     alDia();
-    emp.innerHTML = '<h2 class="xl emp-hola"><span>Hola, Marcos<i class="acc">.</i></span><small>' + (+hp[2]) + '·' + hp[1] + '·' + hp[0].slice(2) + '</small></h2><p class="emp-cuantas">' + D.obras.length + (D.obras.length === 1 ? ' obra' : ' obras') + ' en marcha.</p>' +
+    emp.innerHTML = '<h2 class="xl emp-hola"><span>Hola, ' + esc(quien()) + '<i class="acc">.</i></span><small>' + (+hp[2]) + '·' + hp[1] + '·' + hp[0].slice(2) + '</small></h2><p class="emp-cuantas">' + D.obras.length + (D.obras.length === 1 ? ' obra' : ' obras') + ' en marcha.</p>' +
       '<dl class="emp-tot"><div><dt>Gastado</dt><dd>' + eur(G, 1) + '</dd></div><div><dt>Cobrado</dt><dd>' + eur(C, 1) + '</dd></div><div><dt>Por cobrar</dt><dd>' + eur(P - C, 1) + '</dd></div></dl>' +
       '<p class="emp-tus mono">Tus obras</p><div class="emp-obras">' + D.obras.map(tarjeta).join('') + '</div>' +
+      '<details class="emp-d emp-cta"><summary><span>Tu cuenta</span><b>' + esc(correoDe()) + '</b><i></i></summary><div class="emp-dc"><form class="emp-f" data-cuenta><label>Correo de recuperación<input name="rec" type="email" value="' + esc((D.rec || {})[correoDe()] || '') + '" placeholder="El general de NEO" autocomplete="email"></label>' +
+      '<p class="arranca emp-entra"><button class="btn line" type="submit">Guardar</button></p><p class="cli-nota" data-aviso>Ahí te llega el enlace si olvidas la clave. Si lo dejas vacío, va al correo general de NEO.</p></form></div></details>' +
       '<p class="arranca"><button type="button" class="btn line" data-reinicia>Volver a los datos de ejemplo</button></p>';
   }
   // PRUEBAS: el tique escaneado se guarda además en Drive (04_PROYECTOS/NEO/01_APP_PRUEBAS/<obra>/01_GASTOS) a través de un script de Google
@@ -478,21 +491,36 @@
     var k = 0, n = 0; while (k < v.length && n < dig) { if (/[\d,]/.test(v[k])) n++; k++; }
     try { c.setSelectionRange(k, k); } catch (x) {}
   });
+  emp.addEventListener('click', function (e) {
+    if (e.target.closest('[data-olvido]')) recupera(); else if (e.target.closest('[data-vuelve-entra]')) entra();
+  });
   emp.addEventListener('submit', function (e) {
     e.preventDefault(); var f = e.target, v = function (x) { return f.elements[x] ? (f.elements[x].value || '').trim() : ''; };
     if (f.hasAttribute('data-entra')) {
-      if (v('correo').toLowerCase() === 'marcos@neocontigo.es' && v('clave') === '123') { try { sessionStorage.setItem('neo-emp', '1'); } catch (x) {} lista(); }
-      else if (v('correo').toLowerCase() === 'marcos@neocontigo.es' && v('clave').length > 5) {   // clave de una obra real: sus datos no van en la web, se piden a Drive con esa clave
+      var cu = v('correo').toLowerCase();
+      if (USUARIOS[cu] && v('clave') === '123') { abreSesion(cu); lista(); }
+      else if (USUARIOS[cu] && v('clave').length > 5) {   // clave de una obra real: sus datos no van en la web, se piden a Drive con esa clave
         var av2 = f.querySelector('[data-aviso]'), bt = f.querySelector('button'); av2.hidden = false; av2.innerHTML = 'Comprobando…'; bt.disabled = true;
         fetch(GAS + '?lee=obra&obra=gustavo&pin=' + encodeURIComponent(v('clave'))).then(function (r) { return r.json(); }).then(function (j) {
           if (!j.ok) throw 0;
           var i = -1; D.obras.forEach(function (x, k) { if (x.id === 'gustavo') i = k; });
           if (i < 0) D.obras.unshift(j.obra);
           else if (!D.obras[i].real) { var v0 = D.obras[i]; ['gastos', 'fotos', 'inci', 'avisos'].forEach(function (c) { if (v0[c] && v0[c].length) j.obra[c] = v0[c]; }); D.obras[i] = j.obra; }   // lo ya apuntado a mano se conserva
-          guarda(D); try { sessionStorage.setItem('neo-emp', '1'); } catch (x) {} lista();
+          guarda(D); abreSesion(cu); lista();
         }).catch(function () { bt.disabled = false; av2.innerHTML = '<b>No coincide.</b> Revisa el correo y la clave.'; });
       }
       else { var av = f.querySelector('[data-aviso]'); av.hidden = false; av.innerHTML = '<b>No coincide.</b> Revisa el correo y la clave.'; }
+      return;
+    }
+    if (f.hasAttribute('data-recupera')) {   // misma respuesta exista o no la cuenta (no se dice quién tiene usuario)
+      var ar = f.querySelector('[data-aviso]'); ar.hidden = false;
+      ar.innerHTML = '<b>Hecho.</b> Si ese correo es de NEO, te hemos enviado un enlace a tu correo de recuperación. Caduca en 30 minutos.<br><small>Prueba: todavía no se envía ningún correo.</small>';
+      return;
+    }
+    if (f.hasAttribute('data-cuenta')) {
+      var cr = v('rec'), an = f.querySelector('[data-aviso]'); D.rec = D.rec || {};
+      if (cr) D.rec[correoDe()] = cr; else delete D.rec[correoDe()];
+      guarda(D); an.hidden = false; an.innerHTML = cr ? '<b>Guardado.</b> Si olvidas la clave, el enlace irá a ' + esc(cr) + '.' : '<b>Guardado.</b> Si olvidas la clave, el enlace irá al correo general de NEO.';
       return;
     }
     var que = f.getAttribute('data-mas'), o = D.obras.filter(function (x) { return x.id === abierta; })[0], file = f.elements.s && f.elements.s.files[0];
