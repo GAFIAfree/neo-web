@@ -979,6 +979,7 @@ form label.falta input::placeholder{color:#D5281F}
 .emp-ficha .emp-num{font-size:14.5px}
 .emp-ic{width:34px;height:34px}.emp-ic svg{width:16px;height:16px}
 .emp-d.cli>summary span{color:var(--guia,var(--acc))}
+.emp-d.cli>summary b{color:var(--guia,var(--acc));font-weight:800}
 .emp-par>summary span{font-weight:700;flex:1 1 auto;min-width:0}
 .emp-par>summary b.hecha{color:var(--guia,var(--acc))}
 .emp-par .sel-l{grid-template-columns:1fr}
