@@ -411,15 +411,17 @@
       det('c', 'Lo que ve el cliente', avance(o) + ' %', cCli).replace('class="emp-d"', 'class="emp-d cli"');
   }
   function repinta() { guarda(D); abierta ? obra(abierta) : lista(); toca(); }
-  // SINCRONIZACIÓN con la hoja EXTREM7 MONEY (20/12): el % hecho de cada partida de Casa Gustavo viaja en los dos sentidos por el script de Google.
+  // SINCRONIZACIÓN con la hoja «Casa Gustavo Números» (20/12; antes EXTREM7 MONEY): el % hecho de cada partida de Casa Gustavo viaja en los dos sentidos por el script de Google.
   // Cada partida lleva el código de su fila de la hoja (t[3]) y o.sh guarda lo último en que app y hoja coincidían:
   // si desde entonces cambió la app, sube; si cambió la hoja, baja; si cambiaron las dos, manda la app. La primera vez, si no coinciden, se pregunta cuál manda.
   var SY = { en: 0, t: 0, txt: '', dif: null, reloj: 0 };
   function pc100(x) { return Math.round((+x || 0) * 100); }
   function laReal() { return D.obras.filter(function (o) { return o.id === 'gustavo' && o.real; })[0]; }
   function tareas(o, f) { o.partidas.forEach(function (p) { (p[2] || []).forEach(function (t) { f(t, p); }); }); }
+  // 20/12: la hoja de números es «Casa Gustavo Números» (cuenta NEO) y la lee su propio script, también de la cuenta NEO. Los tiques siguen de momento por GAS.
+  var GAS_HOJA = 'https://script.google.com/macros/s/AKfycbyFaoc93znxgTEaiG9G5zVHDb7zYga9LZnqjXT3wDm_q9KAUZkBOqxoLnE75VB4B4UNFw/exec';
   function pideHoja(pon) {
-    return fetch(GAS + '?lee=avance&clave=neo-pruebas-2026' + (pon ? '&pon=' + encodeURIComponent(pon) : '') + '&_=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.ok || !j.partidas) throw 0; return j; });
+    return fetch(GAS_HOJA + '?lee=avance&clave=neo-pruebas-2026' + (pon ? '&pon=' + encodeURIComponent(pon) : '') + '&_=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.ok || !j.partidas) throw 0; return j; });
   }
   function enlaza(o, filas) {   // pone a cada partida de la app el código de su fila: por nombre (largo o resumido) y, si se renombró, por importe
     var usado = {}, porNombre = {};
@@ -471,7 +473,7 @@
       })(sube.slice(i, i + 80));
       return cola.then(function () {
         if (n < sube.length) throw 0;
-        dice('Hoja EXTREM7 MONEY · al día ' + (j.hora || '') + (n ? ' · ' + n + (n === 1 ? ' subida' : ' subidas') : '') + (baja.length ? ' · ' + baja.length + (baja.length === 1 ? ' bajada' : ' bajadas') : ''));
+        dice('Hoja Casa Gustavo Números · al día ' + (j.hora || '') + (n ? ' · ' + n + (n === 1 ? ' subida' : ' subidas') : '') + (baja.length ? ' · ' + baja.length + (baja.length === 1 ? ' bajada' : ' bajadas') : ''));
       });
     }).catch(function () { dice('Sin conexión con la hoja · toca para reintentar'); }).then(function () {
       SY.en = 0; if (pinta) pintaTrasSync(); var o2 = laReal(); if (o2 && pendiente(o2) && !/Sin conexión/.test(SY.txt)) toca();
@@ -479,10 +481,10 @@
   }
   function cajaSync(o) {
     if (o.id !== 'gustavo' || !o.real) return '';
-    return (SY.dif ? '<div class="emp-sy"><p><b>La app y la hoja EXTREM7 MONEY no coinciden en ' + SY.dif.length + (SY.dif.length === 1 ? ' partida' : ' partidas') + '.</b> Elige cuál manda; después se sincronizan solas.</p><ul>' +
+    return (SY.dif ? '<div class="emp-sy"><p><b>La app y la hoja Casa Gustavo Números no coinciden en ' + SY.dif.length + (SY.dif.length === 1 ? ' partida' : ' partidas') + '.</b> Elige cuál manda; después se sincronizan solas.</p><ul>' +
       SY.dif.map(function (x) { return '<li><span>' + esc(x[0]) + '</span><b>app ' + x[1] + ' %</b><b>hoja ' + x[2] + ' %</b></li>'; }).join('') +
       '</ul><p class="emp-dos"><button type="button" class="emp-b" data-manda="app">Manda la app</button><button type="button" class="emp-b" data-manda="hoja">Manda la hoja</button></p></div>' : '') +
-      '<button type="button" class="emp-sync" data-sync>' + esc(SY.txt || 'Sincronizar con la hoja EXTREM7 MONEY') + '</button>';
+      '<button type="button" class="emp-sync" data-sync>' + esc(SY.txt || 'Sincronizar con Casa Gustavo Números') + '</button>';
   }
   emp.addEventListener('click', function (e) {
     var m = e.target.closest('[data-manda]'), s = e.target.closest('[data-sync]');
