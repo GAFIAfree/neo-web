@@ -388,6 +388,13 @@
       '<form class="emp-f" data-mas="inci"><label>Qué ha pasado<input name="t" placeholder="Título"></label><label>Explicación<input name="x" placeholder="Qué hacemos"></label><label>Estado<select name="e"><option>Abierta</option><option>Resuelta</option></select></label><label>Presupuesto<select name="c"><option>No cambia el presupuesto</option><option>Cambia el presupuesto: te llamamos</option></select></label><label class="sube"><input type="file" name="s" accept="image/*"><span>Foto</span></label><button class="btn" type="submit">Añadir incidencia</button></form>' +
       '<p class="eti mono">Avisos relevantes</p><ul class="emp-l">' + o.avisos.map(function (x, k) { return filaX('avisos', k, x); }).join('') + '</ul>' +
       '<form class="emp-f" data-mas="avisos"><label>Aviso al cliente<input name="t" placeholder="Lo que quieres contarle"></label><button class="btn" type="submit">Enviar aviso</button></form>';
+    var dz = o.diario || {}, fdd = Object.keys(dz).filter(function (f) { return dz[f].f && dz[f].f.length; }).sort().reverse(), nfo = suma(fdd, function (f) { return dz[f].f.length; });
+    var cFot = '<p class="emp-dos emp-fsube"><label class="emp-b"><input type="file" accept="image/*" multiple data-fotosdia>Subir fotos de hoy</label></p>' +
+      (fdd.length ? '' : '<p class="emp-pn">Aquí se guardan las fotos del día a día de la obra, ordenadas por fecha.</p>') +
+      fdd.map(function (f) { var x = dz[f], k = 'f:' + f, n = x.f.length;
+        return '<details class="emp-dia emp-fd" data-k="' + k + '"' + (AB[k] ? ' open' : '') + '><summary><span>' + fcorta(f) + '</span><b>' + (x.t ? esc(x.t) + ' · ' : '') + n + (n === 1 ? ' foto' : ' fotos') + '</b><i></i></summary>' +
+          '<input class="emp-ed emp-ftit" data-ftit="' + f + '" value="' + esc(x.t || '') + '" maxlength="60" placeholder="De qué son: muro norte, solera…" aria-label="De qué son las fotos" enterkeyhint="done">' +
+          '<div class="emp-fg">' + x.f.map(function (ft, j) { return '<figure><img src="' + src(ft.s) + '" alt="" loading="lazy" data-amplia>' + (ft.q ? '<figcaption>' + esc(ft.q) + '</figcaption>' : '') + quita('fd:' + f + ':' + j, 'data-quita') + '</figure>'; }).join('') + '</div></details>'; }).join('');
     franja('‹ Obras', true);
     emp.innerHTML = '<p class="emp-nav"><a class="emp-b" href="../clientes/?obra=' + o.id + '" target="_blank" rel="noopener">Ver como cliente</a></p>' +
       '<h2 class="emp-t"><input class="emp-tn" data-fi="nombre" value="' + esc(o.nombre) + '" aria-label="Nombre de la obra"><em class="emp-av" title="Avance de la obra">' + avance(o) + ' %</em></h2>' +
@@ -399,7 +406,8 @@
       det('h', 'Dinero recibido', eur(h1 + h2), cDin) +
       det('q', 'Partidas', o.partidas.length + (o.partidas.length === 1 ? ' capítulo' : ' capítulos'), cajaSync(o) + cPar + '<form class="emp-f emp-nt emp-np" data-mas="partida"><label>Añadir partida<input name="t" placeholder="Nombre del capítulo: Demolición, Fontanería…" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>') +
       det('g', 'Gastos', eur(g), cGastos) +
-      det('p', 'Personal', (dtrab ? String(Math.round(jornadas / dtrab * 10) / 10).replace('.', ',') : '0') + ' personas/día · ' + dtrab + (dtrab === 1 ? ' día' : ' días'), cPers) +
+      det('p', 'Personal', (dtrab ? String(Math.round(jornadas / dtrab * 10) / 10).replace('.', ',') : '0') + ' p/día · ' + dtrab + (dtrab === 1 ? ' día' : ' días'), cPers) +
+      det('f', 'Fotos de obra', nfo + (nfo === 1 ? ' foto' : ' fotos') + (fdd.length ? ' · ' + fdd.length + (fdd.length === 1 ? ' día' : ' días') : ''), cFot) +
       det('c', 'Lo que ve el cliente', avance(o) + ' %', cCli).replace('class="emp-d"', 'class="emp-d cli"');
   }
   function repinta() { guarda(D); abierta ? obra(abierta) : lista(); toca(); }
@@ -502,6 +510,7 @@
     try { c.setSelectionRange(k, k); } catch (x) {}
   });
   emp.addEventListener('click', function (e) {
+    var am = e.target.closest('[data-amplia]'); if (am) { am.parentNode.classList.toggle('gr'); return; }   // tocar una foto de obra la agranda
     if (e.target.closest('[data-olvido]')) recupera(); else if (e.target.closest('[data-vuelve-entra]')) entra();
   });
   emp.addEventListener('submit', function (e) {
@@ -563,6 +572,7 @@
     if (cb) {
       if (cb.hasAttribute('data-no')) { AB.conf = null; repinta(); return; }
       if (cb.hasAttribute('data-si')) { var sa = cb.getAttribute('data-si').split(':'); if (sa[0] === 't') { var sp = o.partidas[+sa[1]]; sp[2].splice(+sa[2], 1); recalcula(sp); }
+        else if (sa[0] === 'fd') { var fq = (o.diario || {})[sa[1]]; if (fq) { fq.f.splice(+sa[2], 1); if (!fq.f.length) delete o.diario[sa[1]]; } }   // quitar una foto del día
         else if (sa[0] === 'dia') { delete o.personal[sa[1]]; o.masdias = (o.masdias || []).filter(function (z) { return z !== sa[1]; }); o.sindias = o.sindias || []; if (o.sindias.indexOf(sa[1]) < 0) o.sindias.push(sa[1]); delete AB['d:' + sa[1]]; }   // quitar un día de la lista de personal
         else o[sa[0]].splice(+sa[1], 1); AB.conf = null; repinta(); return; }
       if (cb.hasAttribute('data-quita-t')) { AB.conf = 't:' + cb.getAttribute('data-quita-t'); repinta(); return; }
@@ -605,6 +615,13 @@
       if (fi === 'presupuesto') ob.presupuesto = num(fv); else if (fi === 'inicio') ob.inicio = /^\d{4}-\d{2}-\d{2}$/.test(fv) ? fv : null; else ob[fi] = fv;
       repinta(); return;
     }
+    if (r.hasAttribute('data-fotosdia')) {   // fotos del día: se reducen y entran en la fecha de hoy, firmadas por quien las sube
+      var fs = [].slice.call(r.files || []), dia = (ob.diario = ob.diario || {})[HOY] = ob.diario[HOY] || { t: '', f: [] }, eti = r.parentNode.lastChild;
+      if (!fs.length) return; r.disabled = true;
+      (function sig() { var fl = fs.shift(); if (!fl) { AB.f = true; AB['f:' + HOY] = true; repinta(); return; } if (eti && eti.nodeType === 3) eti.nodeValue = 'Subiendo… quedan ' + (fs.length + 1); achica(fl, function (s) { if (s) dia.f.push({ s: s, q: quien() }); sig(); }, 720, .62); })();
+      return;
+    }
+    if (r.dataset.ftit != null) { var fz = (ob.diario || {})[r.dataset.ftit]; if (fz) fz.t = r.value.trim().slice(0, 60); repinta(); return; }   // de qué son las fotos de ese día
     if (r.dataset.x != null) { var xa = r.dataset.x.split(':'), xo = ob[xa[0]][+xa[1]]; if (xa[2] === 'f') { if (/^\d{4}-\d{2}-\d{2}$/.test(r.value)) xo.f = r.value; } else xo[xa[2]] = r.value; repinta(); return; }   // fecha o estado de una foto, incidencia o aviso
     if (r.dataset.ed != null) { var tx = r.value.trim(); if (tx) ob.gastos[+r.dataset.ed].c = tx; repinta(); return; }   // corregir el concepto
     if (r.dataset.h != null) { var ha = r.dataset.h.split(':'), hx = ob.huchas[+ha[0]]; if (ha[1] === 'f') { if (/^\d{4}-\d{2}-\d{2}$/.test(r.value)) hx.f = r.value; } else hx.h = +r.value === 2 ? 2 : 1; repinta(); return; }   // dinero recibido: fecha y hucha
