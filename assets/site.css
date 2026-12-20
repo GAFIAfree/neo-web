@@ -1280,6 +1280,16 @@ form label.falta input::placeholder{color:#D5281F}
 .emp-fg .emp-pap svg{width:13px;height:13px}
 .emp-fg .emp-conf{position:absolute;left:3px;right:3px;top:3px;justify-content:space-between;gap:3px;background:var(--paper,#EDE6DA);padding:3px 5px;font-size:11px}
 
+/* 20/12 · Materiales: el concepto se ve entero (salta de renglón) y cantidad, unidad y precio, más grandes */
+.emp-l li.emp-g{align-items:start;padding:11px 0}
+.emp-l li.emp-g>span:nth-child(2){align-items:flex-start}
+.emp-cc{min-width:0;flex:1}
+.emp-gc{display:block;font-size:16px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.emp-l li.emp-g .emp-gd{font-size:15px;gap:7px;margin-top:3px}
+.emp-gd input,.emp-gd select.emp-ud,.emp-gd input.emp-ud,.emp-gd .sel-ud .sel-b,.emp-l li.emp-g .emp-gd .emp-fe,.emp-gd .emp-fe{font-size:15px}
+.emp-gd input[data-g$=":q"]{width:52px;font-size:16px}
+.emp-gd input[data-g$=":pu"]{width:74px}
+
 /* ===== OPCIÓN 2 · beige y taupe hacia tierras: fondo beige, letra café, acento tabaco; sin rojo, sin naranja chillón y sin negro ===== */
 /* 18/12: se probó fondo tabaco con acento beige y Gustavo lo descartó (se veía rojo). NO repetir. */
 .banda-neo{background:#4A3B30}
