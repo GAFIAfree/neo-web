@@ -49,7 +49,7 @@
   };
   var d = document;
   var SRC = d.currentScript && d.currentScript.src || '';
-  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797758521';
+  var BASE = SRC.replace(/site\.js.*$/, ''), VQ = '?v=1797761203';
   var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- aparición al bajar
@@ -604,6 +604,7 @@
   function acaba() {
     if (fin) return; fin = true; relojes.forEach(clearTimeout);
     h.classList.remove('intro'); h.classList.add('in-llega'); h.classList.add('in-fin'); el.classList.add('fuera');
+    if (window.neoCinta) window.neoCinta(1);
     // al irse el telón del todo, la banda echa a andar y la O empieza a girar
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); h.classList.remove('in-pausa'); h.classList.remove('in-llega'); h.classList.remove('in-fin'); }, 1000);
   }
@@ -725,6 +726,19 @@
 (function () {
   var b = document.querySelector('.banda-neo'); if (!b) return;
   var as = [].slice.call(b.querySelectorAll('a')), vivos = [];
+  // 20/12: la cinta arranca con REFORMAMOS en el centro de la pantalla (antes, según el ancho, caía ARREGLAMOS); después sigue su orden
+  var pista = b.querySelector('.pista');
+  function coloca(antes) {   // antes: segundos que faltan para que deba estar en el centro
+    var c = window.innerWidth / 2 + (antes > 0 ? antes * pista.scrollWidth / 2 / 46 : 0), medio = pista.scrollWidth / 2; if (!medio) return;
+    for (var i = 0; i < as.length; i++) {
+      if (as[i].textContent !== 'REFORMAMOS') continue;
+      var x = as[i].offsetLeft + as[i].offsetWidth / 2 - c; if (x < 0) continue;
+      pista.style.animation = 'none'; void pista.offsetWidth; pista.style.animation = ''; pista.style.animationDelay = '-' + (x / medio * 46).toFixed(2) + 's';
+      return;
+    }
+  }
+  coloca(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { coloca(); });
+  window.neoCinta = coloca;   // la entrada de fotos la llama al terminar, para que REFORMAMOS esté en el centro justo cuando aparece el NEO
   (function mira() {
     var r0 = b.getBoundingClientRect();
     if (r0.bottom > 0 && r0.top < window.innerHeight) {
