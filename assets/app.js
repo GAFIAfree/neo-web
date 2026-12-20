@@ -356,6 +356,7 @@
     var tel = (o.tel || '').replace(/\D/g, ''), dd = dias(o), gente = {};
     dd.forEach(function (f) { (o.personal[f] || []).forEach(function (n) { gente[n] = 1; }); });
     var cuantos = Object.keys(gente).length;
+    var jornadas = 0, dtrab = 0; dd.forEach(function (f) { var n = (o.personal[f] || []).length; if (n) { jornadas += n; dtrab++; } });   // media de personas por día trabajado (los días sin nadie no cuentan)
     var cGastos = '<p class="emp-dos"><label class="emp-b"><input type="file" accept="image/*" capture="environment" data-escanea>Escanear con cámara</label><button type="button" class="emp-b" data-form="fg" aria-expanded="' + !!AB.fg + '">Apuntar gasto</button></p>' +
       '<form class="emp-f emp-rap" data-mas="gastos"' + (AB.fg ? '' : ' hidden') + '><label class="ancho">Concepto<input name="c" enterkeyhint="next"></label><label>Cantidad<input name="q" inputmode="decimal" placeholder="1" enterkeyhint="next"></label><label>Unidad' + selUd('name="u"', '') + '</label><label>Precio ud<input name="pu" inputmode="decimal" placeholder="0,00" enterkeyhint="next"></label><label>Total<input name="e" inputmode="decimal" placeholder="se calcula solo" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>' +
       '<ul class="emp-l">' + o.gastos.map(function (x, k) { return [x, k]; }).sort(function (a, b) { var fa = a[0].f || '', fb = b[0].f || ''; return fa === fb ? b[1] - a[1] : fa < fb ? 1 : -1; }).map(function (a) {   // lo último, arriba; sin fecha, al final
@@ -398,7 +399,7 @@
       det('h', 'Dinero recibido', eur(h1 + h2), cDin) +
       det('q', 'Partidas', o.partidas.length + (o.partidas.length === 1 ? ' capítulo' : ' capítulos'), cajaSync(o) + cPar + '<form class="emp-f emp-nt emp-np" data-mas="partida"><label>Añadir partida<input name="t" placeholder="Nombre del capítulo: Demolición, Fontanería…" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>') +
       det('g', 'Gastos', eur(g), cGastos) +
-      det('p', 'Personal', cuantos + (cuantos === 1 ? ' persona' : ' personas') + ' · ' + dd.length + (dd.length === 1 ? ' día' : ' días'), cPers) +
+      det('p', 'Personal', (dtrab ? String(Math.round(jornadas / dtrab * 10) / 10).replace('.', ',') : '0') + ' personas/día · ' + dtrab + (dtrab === 1 ? ' día' : ' días'), cPers) +
       det('c', 'Lo que ve el cliente', avance(o) + ' %', cCli).replace('class="emp-d"', 'class="emp-d cli"');
   }
   function repinta() { guarda(D); abierta ? obra(abierta) : lista(); toca(); }
