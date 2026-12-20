@@ -1231,6 +1231,13 @@ form label.falta input::placeholder{color:#D5281F}
 .emp-bc button.emp-pap{display:inline-flex;align-items:center;justify-content:center;width:26px;height:24px;border:0;background:transparent;color:var(--mute);opacity:.75;padding:0;cursor:pointer}
 .emp-bc .emp-conf{font-size:12.5px}
 .emp-par>summary .emp-tx[contenteditable]{cursor:text}
+/* sincronización con la hoja (20/12) */
+.emp-sync{display:block;width:100%;text-align:left;background:none;border:0;padding:0;margin:0 0 10px;font:500 12.5px Sora,sans-serif;color:var(--mute);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.emp-sy{border:1.5px solid var(--ink);border-radius:14px;padding:14px 14px 10px;margin:0 0 12px}
+.emp-sy p{margin:0 0 10px;font-size:14px}
+.emp-sy ul{list-style:none;margin:0 0 12px;padding:0;max-height:240px;overflow:auto}
+.emp-sy li{display:grid;grid-template-columns:1fr auto auto;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.emp-sy li b{font-weight:600;white-space:nowrap}
 
 /* ===== OPCIÓN 2 · beige y taupe hacia tierras: fondo beige, letra café, acento tabaco; sin rojo, sin naranja chillón y sin negro ===== */
 /* 18/12: se probó fondo tabaco con acento beige y Gustavo lo descartó (se veía rojo). NO repetir. */

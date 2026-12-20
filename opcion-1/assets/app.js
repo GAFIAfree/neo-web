@@ -42,6 +42,7 @@
         avisos: [{ f: '2026-12-15', q: 'Andrés', t: 'Queda el último repaso de pintura. El portal ya se puede usar con normalidad.' }] }
     ] };
   }
+  var NC = {"t":{"Desmontaje de cubierta de teja":"Desm. cubierta teja","Recorte del borde de la losa":"Recorte borde losa","Picado del revestimiento de la fachada principal":"Picado fachada ppal.","Demolición de la losa existente y excavación":"Demol. losa y excavación","Hueco nuevo de ventana en el baño":"Hueco ventana baño","Adaptación del hueco de la puerta de entrada":"Hueco puerta entrada","Ampliación del hueco de la ventana del salón sur":"Ampl. ventana salón sur","Adaptación del hueco de la ventana salón-cocina":"Hueco vent. salón-cocina","Nicho en la ducha":"Nicho ducha","Nicho sobre el lavabo":"Nicho lavabo","Subida del hueco de la puerta salón-habitación":"Subir puerta salón-hab.","Cimentación del muro nuevo":"Ciment. muro nuevo","Muro nuevo de fachada de la habitación":"Muro fachada hab.","Continuación de los muros existentes de la habitación":"Contin. muros hab.","Impermeabilización del muro con tierra del vecino":"Imperm. muro vecino","Impermeabilización exterior y drenaje de la fachada":"Imperm. ext. y drenaje","Impermeabilización interior de la base de los muros":"Imperm. int. base muros","Estructura de apoyo (tubo 60×40 en vez de IPN 100)":"Estruct. apoyo tubo 60×40","Aislamiento rígido sobre la losa":"Aisl. sobre losa","Cubierta de panel sándwich":"Panel sándwich","Canalón y bajante de pluviales":"Canalón y bajante","Salida de humos de la chimenea":"Salida humos chimenea","Aislamiento de la cubierta de la habitación":"Aisl. cubierta hab.","Base de hormigón de limpieza y lámina":"Horm. limpieza y lámina","Aislamiento rígido bajo la losa":"Aisl. bajo losa","Losa de hormigón pulido armado":"Losa horm. pulido","Rebaje de la ducha":"Rebaje ducha","Solado de pizarra negra en las entradas":"Pizarra negra entradas","Suelo de la habitación: losa con radiante y porcelánico":"Suelo hab. radiante + porc.","Enfoscado transpirable de la fachada, blanco en masa":"Enfoscado fachada blanco","Revoco blanco de las caras a vecinos":"Revoco caras vecinos","Elementos de PVC, con sus huecos acabados":"Elementos PVC","Puerta de entrada (PVC)":"Puerta entrada PVC","Ventana del baño de PVC negro":"Ventana baño PVC negro","Puerta de la habitación al jardín (PVC)":"Puerta hab.-jardín PVC","Puerta salón-habitación hasta el mezanine (PVC)":"Puerta salón-hab. PVC","Estructura de los mezanines":"Estruct. mezanines","Colector hasta la caja principal":"Colector a caja ppal.","Puntos de agua fría":"Ptos. agua fría","Puntos de agua caliente":"Ptos. agua caliente","Toma del WC con agua de lluvia":"Toma WC agua lluvia","Agua caliente provisional":"Agua caliente prov.","Puntos de luz interiores":"Ptos. luz interiores","Puntos de luz exteriores en el alero":"Ptos. luz alero","Preinstalación de luz de los muebles (3 puntos)":"Preinst. luz muebles","Preinstalación de fancoils (sin equipos)":"Preinst. fancoils","Extractor del baño":"Extractor baño","Tabique de pladur entre baño y cocina":"Tabique baño-cocina","Falso techo inclinado de pladur en la habitación":"Falso techo pladur hab.","Revoco interior de saneamiento":"Revoco int. saneamiento","Alicatado del baño":"Alicatado baño","Alicatado de la cocina":"Alicatado cocina","Alicatado de la chimenea":"Alicatado chimenea","Acabado del nicho de la ducha":"Acabado nicho ducha","Falso techo de friso de madera en la habitación":"Falso techo friso hab.","Rodapié oculto con perfil negro":"Rodapié oculto negro","Separación fija de vidrio entre ducha y baño":"Vidrio fijo ducha-baño","Puerta de vidrio de la ducha":"Puerta vidrio ducha","Plato de ducha de obra":"Plato ducha de obra","Asiento de obra en la ducha":"Asiento ducha de obra","Muro de bloque armado anclado a la zapata existente":"Muro bloque armado","Recrecido del muro existente":"Recrecido muro","Cara del vecino, lindero sur":"Cara vecino sur","Cara del vecino, lindero norte":"Cara vecino norte","Nuestra cara de los muros":"Nuestra cara muros","Excavación de la cancha":"Excav. cancha","Arqueta y conexión al colector":"Arqueta y conexión","Losa para la sauna":"Losa sauna","Losa para la unidad exterior de aerotermia":"Losa ud. ext. aerotermia","Postes para colgar la red de la cancha":"Postes red cancha","Instalación eléctrica de la sauna":"Inst. eléctrica sauna","Focos de jardín en los bordes de la cancha":"Focos borde cancha","Preinstalación de la unidad exterior de aerotermia":"Preinst. aerotermia","Puntos para riego automático":"Ptos. riego automático","Preinstalación del jacuzzi":"Preinst. jacuzzi","Preinstalación de la barbacoa":"Preinst. barbacoa","Conexión a la acometida de agua de la entrada":"Conexión acometida agua","Línea general de agua hasta el apartamento":"Línea agua a apartam.","Derivaciones de agua para el jardín":"Deriv. agua jardín","Nicho y canalización de la nueva caja de la luz":"Nicho y canaliz. caja luz","Línea eléctrica independiente hasta el apartamento":"Línea eléct. a apartam.","Nueva línea de la casa desde la caja de la entrada":"Nueva línea casa","Tubos y arquetas de reserva para el jardín":"Tubos y arquetas jardín"},"c":{"A1 · Demoliciones y trabajos previos":"A1 · Demoliciones","A2 · Cimentación, muros y humedades":"A2 · Cimentación y muros","A5 · Fachada y caras exteriores":"A5 · Fachada","A7 · Estructura de los mezanines":"A7 · Mezanines","A9 · Pladur: tabiques y falsos techos":"A9 · Pladur","A10 · Acabados interiores":"A10 · Acabados int.","M1 · Lindero sur (muro nuevo)":"M1 · Lindero sur","M2 · Lindero norte (recrecido)":"M2 · Lindero norte","M3 · Acabados de los muros":"M3 · Acabados muros","C1 · Movimiento de tierras":"C1 · Mov. tierras","C4 · Cimentaciones y losas":"C4 · Losas y postes","C5 · Instalaciones de la cancha":"C5 · Inst. cancha"}};   // nombres largos de la hoja -> nombres resumidos de la app
   function lee() {
     try {
       var x = JSON.parse(localStorage.getItem(K));
@@ -78,7 +79,6 @@
           if (o.id !== 'gustavo' || !o.real) return; var toca = 0;
           if (!o.gm) { o.gastos = sg.gastos.concat(o.gastos || []); o.gm = 1; toca = 1; }   // materiales de la hoja: entran una vez
           if (!o.nc) {   // nombres resumidos de las partidas: solo cambia el nombre de las que siguen llamándose como en la hoja
-            var NC = {"t":{"Desmontaje de cubierta de teja":"Desm. cubierta teja","Recorte del borde de la losa":"Recorte borde losa","Picado del revestimiento de la fachada principal":"Picado fachada ppal.","Demolición de la losa existente y excavación":"Demol. losa y excavación","Hueco nuevo de ventana en el baño":"Hueco ventana baño","Adaptación del hueco de la puerta de entrada":"Hueco puerta entrada","Ampliación del hueco de la ventana del salón sur":"Ampl. ventana salón sur","Adaptación del hueco de la ventana salón-cocina":"Hueco vent. salón-cocina","Nicho en la ducha":"Nicho ducha","Nicho sobre el lavabo":"Nicho lavabo","Subida del hueco de la puerta salón-habitación":"Subir puerta salón-hab.","Cimentación del muro nuevo":"Ciment. muro nuevo","Muro nuevo de fachada de la habitación":"Muro fachada hab.","Continuación de los muros existentes de la habitación":"Contin. muros hab.","Impermeabilización del muro con tierra del vecino":"Imperm. muro vecino","Impermeabilización exterior y drenaje de la fachada":"Imperm. ext. y drenaje","Impermeabilización interior de la base de los muros":"Imperm. int. base muros","Estructura de apoyo (tubo 60×40 en vez de IPN 100)":"Estruct. apoyo tubo 60×40","Aislamiento rígido sobre la losa":"Aisl. sobre losa","Cubierta de panel sándwich":"Panel sándwich","Canalón y bajante de pluviales":"Canalón y bajante","Salida de humos de la chimenea":"Salida humos chimenea","Aislamiento de la cubierta de la habitación":"Aisl. cubierta hab.","Base de hormigón de limpieza y lámina":"Horm. limpieza y lámina","Aislamiento rígido bajo la losa":"Aisl. bajo losa","Losa de hormigón pulido armado":"Losa horm. pulido","Rebaje de la ducha":"Rebaje ducha","Solado de pizarra negra en las entradas":"Pizarra negra entradas","Suelo de la habitación: losa con radiante y porcelánico":"Suelo hab. radiante + porc.","Enfoscado transpirable de la fachada, blanco en masa":"Enfoscado fachada blanco","Revoco blanco de las caras a vecinos":"Revoco caras vecinos","Elementos de PVC, con sus huecos acabados":"Elementos PVC","Puerta de entrada (PVC)":"Puerta entrada PVC","Ventana del baño de PVC negro":"Ventana baño PVC negro","Puerta de la habitación al jardín (PVC)":"Puerta hab.-jardín PVC","Puerta salón-habitación hasta el mezanine (PVC)":"Puerta salón-hab. PVC","Estructura de los mezanines":"Estruct. mezanines","Colector hasta la caja principal":"Colector a caja ppal.","Puntos de agua fría":"Ptos. agua fría","Puntos de agua caliente":"Ptos. agua caliente","Toma del WC con agua de lluvia":"Toma WC agua lluvia","Agua caliente provisional":"Agua caliente prov.","Puntos de luz interiores":"Ptos. luz interiores","Puntos de luz exteriores en el alero":"Ptos. luz alero","Preinstalación de luz de los muebles (3 puntos)":"Preinst. luz muebles","Preinstalación de fancoils (sin equipos)":"Preinst. fancoils","Extractor del baño":"Extractor baño","Tabique de pladur entre baño y cocina":"Tabique baño-cocina","Falso techo inclinado de pladur en la habitación":"Falso techo pladur hab.","Revoco interior de saneamiento":"Revoco int. saneamiento","Alicatado del baño":"Alicatado baño","Alicatado de la cocina":"Alicatado cocina","Alicatado de la chimenea":"Alicatado chimenea","Acabado del nicho de la ducha":"Acabado nicho ducha","Falso techo de friso de madera en la habitación":"Falso techo friso hab.","Rodapié oculto con perfil negro":"Rodapié oculto negro","Separación fija de vidrio entre ducha y baño":"Vidrio fijo ducha-baño","Puerta de vidrio de la ducha":"Puerta vidrio ducha","Plato de ducha de obra":"Plato ducha de obra","Asiento de obra en la ducha":"Asiento ducha de obra","Muro de bloque armado anclado a la zapata existente":"Muro bloque armado","Recrecido del muro existente":"Recrecido muro","Cara del vecino, lindero sur":"Cara vecino sur","Cara del vecino, lindero norte":"Cara vecino norte","Nuestra cara de los muros":"Nuestra cara muros","Excavación de la cancha":"Excav. cancha","Arqueta y conexión al colector":"Arqueta y conexión","Losa para la sauna":"Losa sauna","Losa para la unidad exterior de aerotermia":"Losa ud. ext. aerotermia","Postes para colgar la red de la cancha":"Postes red cancha","Instalación eléctrica de la sauna":"Inst. eléctrica sauna","Focos de jardín en los bordes de la cancha":"Focos borde cancha","Preinstalación de la unidad exterior de aerotermia":"Preinst. aerotermia","Puntos para riego automático":"Ptos. riego automático","Preinstalación del jacuzzi":"Preinst. jacuzzi","Preinstalación de la barbacoa":"Preinst. barbacoa","Conexión a la acometida de agua de la entrada":"Conexión acometida agua","Línea general de agua hasta el apartamento":"Línea agua a apartam.","Derivaciones de agua para el jardín":"Deriv. agua jardín","Nicho y canalización de la nueva caja de la luz":"Nicho y canaliz. caja luz","Línea eléctrica independiente hasta el apartamento":"Línea eléct. a apartam.","Nueva línea de la casa desde la caja de la entrada":"Nueva línea casa","Tubos y arquetas de reserva para el jardín":"Tubos y arquetas jardín"},"c":{"A1 · Demoliciones y trabajos previos":"A1 · Demoliciones","A2 · Cimentación, muros y humedades":"A2 · Cimentación y muros","A5 · Fachada y caras exteriores":"A5 · Fachada","A7 · Estructura de los mezanines":"A7 · Mezanines","A9 · Pladur: tabiques y falsos techos":"A9 · Pladur","A10 · Acabados interiores":"A10 · Acabados int.","M1 · Lindero sur (muro nuevo)":"M1 · Lindero sur","M2 · Lindero norte (recrecido)":"M2 · Lindero norte","M3 · Acabados de los muros":"M3 · Acabados muros","C1 · Movimiento de tierras":"C1 · Mov. tierras","C4 · Cimentaciones y losas":"C4 · Losas y postes","C5 · Instalaciones de la cancha":"C5 · Inst. cancha"}};
             o.partidas.forEach(function (p) { if (NC.c[p[0]]) p[0] = NC.c[p[0]]; (p[2] || []).forEach(function (t) { if (NC.t[t[0]]) t[0] = NC.t[t[0]]; }); });
             o.nc = 1; toca = 1;
           }
@@ -171,6 +171,7 @@
   function lista() {
     var G = suma(D.obras, function (o) { return suma(o.gastos, function (x) { return x.e || 0; }); }), C = suma(D.obras, function (o) { return suma(o.huchas, function (x) { return x.e; }); }), P = suma(D.obras, function (o) { return o.presupuesto; });
     var hp = HOY.split('-'); franja('‹ Web', true);
+    alDia();
     emp.innerHTML = '<h2 class="xl emp-hola"><span>Hola, Marcos<i class="acc">.</i></span><small>' + (+hp[2]) + '·' + hp[1] + '·' + hp[0].slice(2) + '</small></h2><p class="emp-cuantas">' + D.obras.length + (D.obras.length === 1 ? ' obra' : ' obras') + ' en marcha.</p>' +
       '<dl class="emp-tot"><div><dt>Gastado</dt><dd>' + eur(G, 1) + '</dd></div><div><dt>Cobrado</dt><dd>' + eur(C, 1) + '</dd></div><div><dt>Por cobrar</dt><dd>' + eur(P - C, 1) + '</dd></div></dl>' +
       '<p class="emp-tus mono">Tus obras</p><div class="emp-obras">' + D.obras.map(tarjeta).join('') + '</div>' +
@@ -319,7 +320,7 @@
     return iso(x);
   }
   function obra(id) {
-    var o = D.obras.filter(function (x) { return x.id === id; })[0]; if (!o) return lista(); abierta = id;
+    var o = D.obras.filter(function (x) { return x.id === id; })[0]; if (!o) return lista(); abierta = id; alDia();
     var g = suma(o.gastos, function (x) { return x.e || 0; }), h1 = suma(o.huchas, function (x) { return x.h === 1 ? x.e : 0; }), h2 = suma(o.huchas, function (x) { return x.h === 2 ? x.e : 0; });
     var tel = (o.tel || '').replace(/\D/g, ''), dd = dias(o), gente = {};
     dd.forEach(function (f) { (o.personal[f] || []).forEach(function (n) { gente[n] = 1; }); });
@@ -364,12 +365,91 @@
       '<li class="dosc"><div><span>Inicio</span>' + fe('data-fi="inicio"', o.inicio, 'Por completar') + '</div>' +
       '<div><span>Presupuesto</span><span class="emp-ie"><input class="emp-ed fi" data-fi="presupuesto" inputmode="decimal" value="' + (o.presupuesto ? ncoma(o.presupuesto) : '') + '" placeholder="Por completar" aria-label="Presupuesto acordado"><i>€</i></span></div></li></ul>' +
       det('h', 'Dinero recibido', eur(h1 + h2), cDin) +
-      det('q', 'Partidas', o.partidas.length + (o.partidas.length === 1 ? ' capítulo' : ' capítulos'), cPar + '<form class="emp-f emp-nt emp-np" data-mas="partida"><label>Añadir partida<input name="t" placeholder="Nombre del capítulo: Demolición, Fontanería…" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>') +
+      det('q', 'Partidas', o.partidas.length + (o.partidas.length === 1 ? ' capítulo' : ' capítulos'), cajaSync(o) + cPar + '<form class="emp-f emp-nt emp-np" data-mas="partida"><label>Añadir partida<input name="t" placeholder="Nombre del capítulo: Demolición, Fontanería…" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>') +
       det('g', 'Gastos', eur(g), cGastos) +
       det('p', 'Personal', cuantos + (cuantos === 1 ? ' persona' : ' personas') + ' · ' + dd.length + (dd.length === 1 ? ' día' : ' días'), cPers) +
       det('c', 'Lo que ve el cliente', avance(o) + ' %', cCli).replace('class="emp-d"', 'class="emp-d cli"');
   }
-  function repinta() { guarda(D); abierta ? obra(abierta) : lista(); }
+  function repinta() { guarda(D); abierta ? obra(abierta) : lista(); toca(); }
+  // SINCRONIZACIÓN con la hoja EXTREM7 MONEY (20/12): el % hecho de cada partida de Casa Gustavo viaja en los dos sentidos por el script de Google.
+  // Cada partida lleva el código de su fila de la hoja (t[3]) y o.sh guarda lo último en que app y hoja coincidían:
+  // si desde entonces cambió la app, sube; si cambió la hoja, baja; si cambiaron las dos, manda la app. La primera vez, si no coinciden, se pregunta cuál manda.
+  var SY = { en: 0, t: 0, txt: '', dif: null, reloj: 0 };
+  function pc100(x) { return Math.round((+x || 0) * 100); }
+  function laReal() { return D.obras.filter(function (o) { return o.id === 'gustavo' && o.real; })[0]; }
+  function tareas(o, f) { o.partidas.forEach(function (p) { (p[2] || []).forEach(function (t) { f(t, p); }); }); }
+  function pideHoja(pon) {
+    return fetch(GAS + '?lee=avance&clave=neo-pruebas-2026' + (pon ? '&pon=' + encodeURIComponent(pon) : '') + '&_=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.ok || !j.partidas) throw 0; return j; });
+  }
+  function enlaza(o, filas) {   // pone a cada partida de la app el código de su fila: por nombre (largo o resumido) y, si se renombró, por importe
+    var usado = {}, porNombre = {};
+    tareas(o, function (t) { if (t[3]) usado[t[3]] = 1; });
+    filas.forEach(function (f) { if (usado[f[0]]) return; if (!porNombre[f[1]]) porNombre[f[1]] = f; var c = NC.t[f[1]]; if (c && !porNombre[c]) porNombre[c] = f; });
+    tareas(o, function (t) { var f = porNombre[t[0]]; if (!t[3] && f && !usado[f[0]]) { t[3] = f[0]; usado[f[0]] = 1; } });
+    tareas(o, function (t, p) {
+      if (t[3] || !(t[2] > 0)) return;
+      var cap = {}; p[2].forEach(function (u) { if (u[3]) cap[u[3].split('.')[0]] = 1; });
+      var c = filas.filter(function (f) { return !usado[f[0]] && Math.abs(f[3] - t[2]) < 0.005; });
+      if (c.length > 1) c = c.filter(function (f) { return cap[f[0].split('.')[0]]; });
+      if (c.length === 1) { t[3] = c[0][0]; usado[c[0][0]] = 1; }
+    });
+  }
+  function pendiente(o) { var hay = false; if (o && o.sh) tareas(o, function (t) { if (t[3] && t[3] in o.sh && pc100(t[1]) !== o.sh[t[3]]) hay = true; }); return hay; }
+  function toca() { var o = laReal(); if (!o || !pendiente(o)) return; clearTimeout(SY.reloj); SY.reloj = setTimeout(sincroniza, 1200); }
+  function alDia() { if (laReal() && Date.now() - SY.t > 55000) sincroniza(); }
+  function dice(t) { SY.txt = t; var b = emp.querySelector('[data-sync]'); if (b) b.textContent = t; }
+  function escribiendo() { var a = d.activeElement; return !!(a && emp.contains(a) && (a.tagName === 'INPUT' || a.tagName === 'SELECT' || a.isContentEditable)); }
+  function pintaTrasSync() { if (escribiendo()) { setTimeout(pintaTrasSync, 1500); return; } var y = window.scrollY; abierta ? obra(abierta) : lista(); window.scrollTo(0, y); }
+  function sincroniza(manda) {
+    var o = laReal(); if (!o || SY.en || !dentro()) return;
+    SY.en = 1; SY.t = Date.now(); dice('Sincronizando con la hoja…');
+    var pinta = false;
+    pideHoja().then(function (j) {
+      o = laReal(); if (!o) return;
+      enlaza(o, j.partidas);
+      var hoja = {}, primera = !o.sh, base = o.sh || {}, sube = [], baja = [], dif = [];
+      j.partidas.forEach(function (f) { if (!(f[0] in hoja)) hoja[f[0]] = pc100(f[2]); });
+      tareas(o, function (t, p) {
+        var c = t[3]; if (!c || !(c in hoja)) return;
+        var a = pc100(t[1]), h = hoja[c];
+        if (a === h) { base[c] = a; return; }
+        if (primera && manda !== 'app' && manda !== 'hoja') { dif.push([t[0], a, h]); return; }
+        if (primera ? manda === 'app' : a !== base[c]) sube.push([c, a]); else baja.push([t, h, c, p]);
+      });
+      if (dif.length) { guarda(D); SY.dif = dif; pinta = true; dice('La app y la hoja no coinciden: elige cuál manda.'); return; }
+      if (SY.dif) { SY.dif = null; pinta = true; }
+      baja.forEach(function (x) { x[0][1] = x[1] / 100; base[x[2]] = x[1]; recalcula(x[3]); });
+      if (baja.length) pinta = true;
+      o.sh = base; guarda(D);
+      var cola = Promise.resolve(), n = 0;
+      for (var i = 0; i < sube.length; i += 80) (function (trozo) {
+        cola = cola.then(function () { return pideHoja(trozo.map(function (x) { return x[0] + ':' + x[1]; }).join(',')); }).then(function (j2) {
+          var q = {}; j2.partidas.forEach(function (f) { if (!(f[0] in q)) q[f[0]] = pc100(f[2]); });
+          trozo.forEach(function (x) { if (q[x[0]] === x[1]) { base[x[0]] = x[1]; n++; } });
+          guarda(D); if (j2.hora) j.hora = j2.hora;
+        });
+      })(sube.slice(i, i + 80));
+      return cola.then(function () {
+        if (n < sube.length) throw 0;
+        dice('Hoja EXTREM7 MONEY · al día ' + (j.hora || '') + (n ? ' · ' + n + (n === 1 ? ' subida' : ' subidas') : '') + (baja.length ? ' · ' + baja.length + (baja.length === 1 ? ' bajada' : ' bajadas') : ''));
+      });
+    }).catch(function () { dice('Sin conexión con la hoja · toca para reintentar'); }).then(function () {
+      SY.en = 0; if (pinta) pintaTrasSync(); var o2 = laReal(); if (o2 && pendiente(o2) && !/Sin conexión/.test(SY.txt)) toca();
+    });
+  }
+  function cajaSync(o) {
+    if (o.id !== 'gustavo' || !o.real) return '';
+    return (SY.dif ? '<div class="emp-sy"><p><b>La app y la hoja EXTREM7 MONEY no coinciden en ' + SY.dif.length + (SY.dif.length === 1 ? ' partida' : ' partidas') + '.</b> Elige cuál manda; después se sincronizan solas.</p><ul>' +
+      SY.dif.map(function (x) { return '<li><span>' + esc(x[0]) + '</span><b>app ' + x[1] + ' %</b><b>hoja ' + x[2] + ' %</b></li>'; }).join('') +
+      '</ul><p class="emp-dos"><button type="button" class="emp-b" data-manda="app">Manda la app</button><button type="button" class="emp-b" data-manda="hoja">Manda la hoja</button></p></div>' : '') +
+      '<button type="button" class="emp-sync" data-sync>' + esc(SY.txt || 'Sincronizar con la hoja EXTREM7 MONEY') + '</button>';
+  }
+  emp.addEventListener('click', function (e) {
+    var m = e.target.closest('[data-manda]'), s = e.target.closest('[data-sync]');
+    if (m) sincroniza(m.getAttribute('data-manda')); else if (s) sincroniza();
+  });
+  setInterval(function () { if (!d.hidden && dentro()) alDia(); }, 20000);
+  d.addEventListener('visibilitychange', function () { if (!d.hidden && dentro()) { SY.t = 0; alDia(); } });
   function num(t) {   // 69,03 · 69.03 (teclado con punto) · 1.500 · 1.500,50
     t = String(t).replace(/[\s€]/g, '');
     if (t.indexOf(',') > -1) t = t.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
