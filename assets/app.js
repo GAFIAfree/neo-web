@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var d = document, SRC = (d.currentScript || {}).src || '', BASE = SRC.replace(/[^/]*$/, ''), IMG = BASE + 'img/', K = 'neo-app-4';
-  var GENTE = ['Marcos', 'José', 'René', 'Javi', 'Oscar', 'David', 'Luis', 'Andrés', 'Miguel', 'Dani'];
+  var GENTE = ['Marcos', 'José', 'René', 'Javi', 'David', 'Tony', 'Pablo', 'Luis', 'Andrés', 'Miguel', 'Dani'];   // 20/12: reales José, René, Javi y David; Tony es subcontrata (electricista); el resto, inventados. Oscar ya no está
   function iso(x) { x = x || new Date(); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); }
   function semilla() {
     return { obras: [
@@ -28,9 +28,9 @@
           ['Muebles y encimera', 33, [['Montar muebles bajos', 1], ['Medir y colocar encimera', 0], ['Muebles altos y barra', 0]]],
           ['Electrodomésticos y remates', 0, [['Conectar electrodomésticos', 0], ['Iluminación', 0], ['Limpieza final', 0]]]],
         gastos: [{ f: '2026-12-09', c: 'Contenedor y sacas', e: 240 }, { f: '2026-12-11', c: 'Electricidad: cuadro y cable', e: 618.5 }, { f: '2026-12-15', c: 'Suelo porcelánico', e: 1320 }, { f: '2026-12-17', c: 'Señal de muebles de cocina', e: 2100 }],
-        personal: { '2026-12-09': ['Oscar', 'Luis'], '2026-12-10': ['Oscar', 'Luis'], '2026-12-11': ['Oscar', 'Javi', 'Luis'], '2026-12-14': ['Oscar', 'Javi'], '2026-12-15': ['Oscar', 'Javi', 'Luis'], '2026-12-16': ['Oscar', 'Luis'], '2026-12-17': ['Oscar', 'Javi', 'Luis'], '2026-12-18': ['Oscar', 'Javi', 'Luis'] }, huchas: [{ f: '2026-12-09', h: 1, e: 5000 }, { f: '2026-12-16', h: 1, e: 3000 }, { f: '2026-12-16', h: 2, e: 1000 }],
+        personal: { '2026-12-09': ['Pablo', 'Luis'], '2026-12-10': ['Pablo', 'Luis'], '2026-12-11': ['Pablo', 'Javi', 'Luis'], '2026-12-14': ['Pablo', 'Javi'], '2026-12-15': ['Pablo', 'Javi', 'Luis'], '2026-12-16': ['Pablo', 'Luis'], '2026-12-17': ['Pablo', 'Javi', 'Luis'], '2026-12-18': ['Pablo', 'Javi', 'Luis'] }, huchas: [{ f: '2026-12-09', h: 1, e: 5000 }, { f: '2026-12-16', h: 1, e: 3000 }, { f: '2026-12-16', h: 2, e: 1000 }],
         fotos: [{ f: '2026-12-17', s: 'par-16-despues.jpg', p: 'La barra ya montada' }, { f: '2026-12-09', s: 'par-16-antes.jpg', p: 'El primer día' }], inci: [],
-        avisos: [{ f: '2026-12-17', q: 'Oscar', t: 'La encimera se mide el jueves. Necesitamos que alguien esté en casa por la mañana.' }] },
+        avisos: [{ f: '2026-12-17', q: 'Pablo', t: 'La encimera se mide el jueves. Necesitamos que alguien esté en casa por la mañana.' }] },
       { id: 'portal', nombre: 'Portal de la calle Olmo', cliente: 'Comunidad Olmo 12', trato: 'Cliente', tel: '659 258 276', tipo: 'Portal sin escalones', lugar: 'Madrid', inicio: '2026-12-01', presupuesto: 9600,
         partidas: [['Demolición de escalones', 100, [['Picar los tres escalones', 1], ['Retirar escombro', 1]]],
           ['Rampa y solado', 100, [['Formar la rampa', 1], ['Solar portal y rampa', 1], ['Antideslizante', 1]]],
@@ -69,6 +69,10 @@
           else if (!x.obras[gi].real) { var v0 = x.obras[gi]; ['gastos', 'fotos', 'inci', 'avisos'].forEach(function (c) { if (v0[c] && v0[c].length) real[c] = v0[c]; }); x.obras[gi] = real; }
           x.rep3 = 1; try { localStorage.setItem(K, JSON.stringify(x)); } catch (e4) {}
         }
+        if (!x.rep5) {   // 20/12: Oscar ya no está en el equipo; en las obras de ejemplo pasa a ser Pablo (el diario real de Casa Gustavo no se toca)
+          x.obras.forEach(function (o) { if (o.real) return; Object.keys(o.personal || {}).forEach(function (f) { o.personal[f] = o.personal[f].map(function (n) { return n === 'Oscar' ? 'Pablo' : n; }).filter(function (n, k, a) { return a.indexOf(n) === k; }); }); });
+          x.rep5 = 1; try { localStorage.setItem(K, JSON.stringify(x)); } catch (e7) {}
+        }
         if (!x.rep4) {   // 19/12: en Casa Gustavo, los días que no vino nadie quedan como «Ninguno»
           x.obras.forEach(function (o) { if (o.id === 'gustavo' && o.real) ["2026-11-07", "2026-11-11", "2026-11-12", "2026-11-21", "2026-11-28", "2026-12-05", "2026-12-12", "2026-12-19"].forEach(function (f) { if (!o.personal[f]) o.personal[f] = []; }); });
           x.rep4 = 1; try { localStorage.setItem(K, JSON.stringify(x)); } catch (e5) {}
@@ -87,7 +91,7 @@
         return x;
       }
     } catch (e) {}
-    var n = semilla(); n.rep1 = 1; n.rep2 = 1; n.rep3 = 1; n.rep4 = 1; return n;
+    var n = semilla(); n.rep1 = 1; n.rep2 = 1; n.rep3 = 1; n.rep4 = 1; n.rep5 = 1; return n;
   }
   function guarda(x) { try { localStorage.setItem(K, JSON.stringify(x)); return true; } catch (e) { alert('No cabe más en este navegador de prueba. Borra alguna foto.'); return false; } }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
