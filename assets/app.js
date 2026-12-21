@@ -910,7 +910,7 @@
       '<li class="dosc"><div><span>Inicio</span>' + fe('data-fi="inicio"', o.inicio, 'Por completar') + '</div>' +
       '<div><span>Presupuesto</span><span class="emp-ie"><input class="emp-ed fi" data-fi="presupuesto" inputmode="decimal" value="' + (o.presupuesto ? ncoma(o.presupuesto) : '') + '" placeholder="Por completar" aria-label="Presupuesto acordado"><i>€</i></span></div></li></ul>' +
       det('h', 'Dinero recibido', eur(h1 + h2), cDin) +
-      det('q', 'Partidas', o.partidas.length + (o.partidas.length === 1 ? ' capítulo' : ' capítulos'), cajaSync(o) + cPar + '<form class="emp-f emp-nt emp-np" data-mas="partida"><label>Añadir partida<input name="t" placeholder="Nombre del capítulo: Demolición, Fontanería…" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>') +
+      det('q', 'Partidas', o.partidas.length + (o.partidas.length === 1 ? ' capítulo' : ' capítulos'), cajaSync(o) + cPar + (o.real ? '' : '<form class="emp-f emp-nt emp-np" data-mas="partida"><label>Añadir partida<input name="t" placeholder="Nombre del capítulo: Demolición, Fontanería…" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>')) +   // obra real: las partidas son el contrato; desde la app no se añade ninguna
       det('g', 'Materiales', g ? eur(g) : o.gastos.length + (o.gastos.length === 1 ? ' apunte' : ' apuntes'), cGastos) +
       det('d', 'Facturas y albaranes', dcs.length + (dcs.length === 1 ? ' ud.' : ' uds.'), cDoc) +
       det('p', 'Personal', (dtrab ? String(Math.round(jornadas / dtrab * 10) / 10).replace('.', ',') : '0') + ' p/día · ' + dtrab + (dtrab === 1 ? ' día' : ' días'), cPers) +
