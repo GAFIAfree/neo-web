@@ -662,7 +662,7 @@
     var V = '13.5.1', listo = null, MODELOS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash'], TOPE = [15000, 45000];   // el ligero contesta en 3 s (medido el 21/12); el otro tarda hasta 50 s y solo entra si el ligero falla
     var PIDE = 'Eres el administrativo de una empresa de reformas española (NEO DISTRIBUCIONES 2.0 S.L., nombre comercial NEO Contigo). Esta imagen es una factura o un albarán de un proveedor de materiales. Puede estar impreso, escrito a mano o las dos cosas. ' +
       'Devuelve SOLO un JSON con: "proveedor" (nombre de quien EMITE el documento tal como firma, corto y con su forma jurídica sin puntos si la lleva, por ejemplo "Galapagar SL"; sin lemas ni actividad; nunca NEO, que es el cliente; "" si no se ve), "clase" ("Factura" o "Albarán"; si no lo dice y no lleva importes, "Albarán"), ' +
-      '"fecha" (AAAA-MM-DD, o "" si no se lee con seguridad), "numero" (número del documento o ""), y "lineas": una por cada material o servicio entregado, con "cantidad" (número; 1 si no la pone), "unidad" (ud, sacos, m2, kg… o "") y "concepto" (el texto tal cual, corrigiendo solo erratas evidentes). ' +
+      '"fecha" (AAAA-MM-DD, o "" si no se lee con seguridad), "numero" (número del documento o ""), y "lineas": una por cada material o servicio entregado, con "cantidad" (número; 1 si no la pone), "unidad" (ud, sacos, m2, kg… o "") y "concepto" (el nombre del material RESUMIDO para leerlo de un vistazo: como mucho 4 o 5 palabras, sin códigos, referencias ni medidas repetidas, abreviando lo evidente, en minúsculas con solo la primera letra en mayúscula; por ejemplo "Arena de río", "Retirada saca esc.", "Cemento gris 25 kg"). ' +
       'No incluyas precios, importes, totales, direcciones, teléfonos ni firmas. No inventes: si una línea no se lee, no la pongas.';
     function carga() {
       if (listo) return listo;
@@ -705,7 +705,7 @@
       if (ia && ia.fecha && ia.fecha <= HOY && ia.fecha >= '2020-01-01') dd.f = ia.fecha;
       if (ia && ia.numero) dd.n = ia.numero;
       var ls = ia && ia.lineas.length ? ia.lineas : (j.lineas || []).map(function (l) { return { q: +l.q || '', u: String(l.u || ''), c: uni(l.c) }; });
-      ls.forEach(function (l) { if (!l || !l.c) return; var c = String(l.c).slice(0, 80); if (ob.gastos.some(function (g) { return g.f === dd.f && String(g.c).toLowerCase() === c.toLowerCase(); })) return; ob.gastos.push({ f: dd.f, c: c, q: l.q || '', u: String(l.u || '').slice(0, 12), pu: '', e: null, rev: 1, de: dd.p, du: dd.u }); });
+      ls.forEach(function (l) { if (!l || !l.c) return; var c = bonito(l.c).slice(0, 80); if (!c) return; if (ob.gastos.some(function (g) { return g.f === dd.f && String(g.c).toLowerCase() === c.toLowerCase(); })) return; ob.gastos.push({ f: dd.f, c: c, q: l.q || '', u: String(l.u || '').slice(0, 12), pu: '', e: null, rev: 1, de: dd.p, du: dd.u }); });
       dd.nl = ls.length; if (ls.length) AB.g = 1;
       if (j.ok && dd.id && (dd.p !== ps || dd.k !== (uni(j.clase) === 'Factura' ? 'Factura' : 'Albarán'))) mueveDoc(ob, dd);   // en Drive, a la carpeta y con el nombre definitivos
       repinta();
@@ -728,6 +728,12 @@
     v.querySelector('button').addEventListener('click', function () { v.remove(); });
     d.body.appendChild(v);
     if (x.id) fetch(GAS + '?lee=doc&obra=' + encodeURIComponent(ob.id) + '&id=' + encodeURIComponent(x.id) + '&clave=neo-pruebas-2026').then(function (r) { return r.json(); }).then(function (j) { var sp = v.querySelector('span'); if (j.ok && /^data:image\//.test(j.datos || '')) { im.src = j.datos; if (sp) sp.textContent = 'original · amplía con dos dedos'; } else if (sp) sp.textContent = 'copia pequeña'; }).catch(function () { var sp = v.querySelector('span'); if (sp) sp.textContent = 'copia pequeña'; });
+  }
+  function bonito(c) {   // nombre de material leído de un escaneo: nunca en mayúsculas; minúsculas con la primera en mayúscula, sin espacios de más
+    c = String(c || '').replace(/\s+/g, ' ').replace(/^[\s.,;:*\-]+|[\s,;:*\-]+$/g, ''); if (!c) return c;
+    var le = c.replace(/[^A-Za-zÀ-ÿ]/g, ''), ma = le.replace(/[^A-ZÀ-Þ]/g, '').length;
+    if (le.length && ma / le.length > .5) c = c.toLowerCase();
+    return c.charAt(0).toUpperCase() + c.slice(1);
   }
   function uni(t) { t = String(t || ''); try { t = decodeURIComponent(escape(t)); } catch (z) {} return t; }   // el script devuelve los acentos a su manera
   function mueveDoc(ob, x) {   // se ha corregido a mano el proveedor o la clase: el archivo cambia de carpeta y de nombre en Drive
@@ -1186,6 +1192,7 @@
   (function () { var toca0 = false;   // 21/12 (Gustavo): el proveedor es «Galapagar SL», no «Galapagar»
     D.obras.forEach(function (o) { (o.docs || []).forEach(function (x) { if (x.p === 'Galapagar') { x.p = 'Galapagar SL'; toca0 = true; if (x.id) mueveDoc(o, x); } }); (o.gastos || []).forEach(function (g) { if (g.de === 'Galapagar') { g.de = 'Galapagar SL'; toca0 = true; } }); });
     D.obras.forEach(function (o) { var ds = o.docs || [], ps = ds.map(function (x) { return x.p; }); (o.gastos || []).forEach(function (g) { if (g.de == null || g.du != null || ps.indexOf(g.de) > -1) return; var m = ds.filter(function (x) { return x.f === g.f && x.p; }); if (m.length && m.every(function (x) { return x.p === m[0].p; })) { g.de = m[0].p; toca0 = true; } }); });   // 21/12: materiales que se quedaron con el nombre mal leído aunque el documento ya se corrigió
+    D.obras.forEach(function (o) { (o.gastos || []).forEach(function (g) { if (g.de == null && !g.rev) return; var b = bonito(g.c); if (b && b !== g.c) { g.c = b; toca0 = true; } }); });   // 21/12: lo ya leído de escaneos, fuera mayúsculas
     if (toca0) guarda(D); })();
   ACC.engancha();
   dentro() ? lista() : entra();
