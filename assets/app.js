@@ -192,7 +192,7 @@
   var ACC = (function () {
     var listo = null, V = '10.14.1', visto = false, pant = '', ult = '';
     function activo() {
-      try { if (/[?&]acceso=nuevo\b/.test(location.search)) localStorage.setItem('neo-acc', '1'); else if (/[?&]acceso=viejo\b/.test(location.search)) localStorage.removeItem('neo-acc'); return localStorage.getItem('neo-acc') === '1'; } catch (e) { return false; }
+      try { if (/[?&]acceso=nuevo\b/.test(location.search)) localStorage.removeItem('neo-acc'); else if (/[?&]acceso=viejo\b/.test(location.search)) localStorage.setItem('neo-acc', '0'); return localStorage.getItem('neo-acc') !== '0'; } catch (e) { return true; }
     }
     function carga() {   // promesa con el acceso de Firebase ya preparado; las librerías solo se descargan cuando hacen falta
       if (listo) return listo;
@@ -239,7 +239,7 @@
     }
     function pEntra(msg) {
       pant = 'entra'; franja('‹ Web', false);
-      emp.innerHTML = '<h2 class="xl">Entra en tu empresa.</h2><p class="cli-nota">Acceso nuevo · <b>en pruebas</b></p><form class="emp-f" data-acc="entra"><label>Correo<input name="correo" type="email" value="' + esc(ultimo()) + '" autocomplete="username" required></label><label>Clave<input name="clave" type="password" autocomplete="current-password" required></label>' +
+      emp.innerHTML = '<h2 class="xl">Entra en tu empresa.</h2><form class="emp-f" data-acc="entra"><label>Correo<input name="correo" type="email" value="' + esc(ultimo()) + '" autocomplete="username" required></label><label>Clave<input name="clave" type="password" autocomplete="current-password" required></label>' +
         '<p class="arranca emp-entra"><button class="btn" type="submit">Entrar</button><button class="emp-olv" type="button" data-acc-b="olvido">¿Has olvidado la clave?</button></p>' +
         '<p class="arranca emp-entra"><button class="btn line" type="button" data-acc-b="google">' + G + 'Entrar con Google</button></p><p class="cli-nota" data-aviso hidden></p></form>';
       ojos(); if (msg) avisa(msg);
@@ -293,14 +293,16 @@
       avisa(''); ocupa(1);
       function mal(e) { ocupa(0); avisa(dice(e)); }
       carga().then(function (a) {
-        if (k === 'entra') { var cl = v('clave'); return a.signInWithEmailAndPassword(v('correo').trim().toLowerCase(), cl).then(function (r) { ult = cl; pasa(r.user); }); }
+        if (k === 'entra') { var cl = v('clave'), co = v('correo').trim().toLowerCase(); return a.signInWithEmailAndPassword(co, cl).then(function (r) { ult = cl; pasa(r.user); }, function (e) {
+          if (!/invalid-credential|wrong-password|user-not-found|invalid-login/.test((e && e.code) || '')) throw e;
+          entraVieja(co, cl, function (espera) { if (espera) { ocupa(1); avisa('Comprobando…', 1); } else { ocupa(0); avisa('Correo o clave incorrectos.'); } }); }); }
         if (k === 'olvido') return a.sendPasswordResetEmail(v('correo').trim().toLowerCase()).then(function () { ocupa(0); avisa('Si ese correo es de un usuario, le hemos enviado un enlace para poner una clave nueva. Mira también en el correo no deseado.', 1); });
         var u = a.currentUser; if (!u) { pEntra('Vuelve a entrar.'); return; }
         if (k === 'clave') { var m = vale(v('n'), v('r'), ult); if (m) { ocupa(0); avisa(m); return; }
           return u.updatePassword(v('n')).then(function () { ult = ''; return u.updateProfile({ displayName: USUARIOS[(u.email || '').toLowerCase()] || 'NEO' }); }).then(function () { if (!USUARIOS[(u.email || '').toLowerCase()]) dentroYa(u); else pGoogle(); }); }
         if (k === 'mia') { var sin = f.getAttribute('data-sin') === '1', m2 = vale(v('n'), v('r'), sin ? '' : v('a')); if (m2) { ocupa(0); avisa(m2); return; }
           return (sin ? u.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider()) : u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, v('a')))).then(function () { return u.updatePassword(v('n')); }).then(function () { f.reset(); f.removeAttribute('data-sin'); var la = f.elements.a; la.required = true; la.parentNode.style.display = ''; pintaMia(u); ocupa(0); avisa('Clave cambiada.', 1); }); }
-      }).catch(mal);
+      }).catch(function (e) { if (k === 'entra' && /^red$|network/.test((e && e.code) || '')) return entraVieja(v('correo').trim().toLowerCase(), v('clave'), function (espera) { if (espera) { ocupa(1); avisa('Comprobando…', 1); } else mal(e); }); mal(e); });
     }
     function pulsa(b) {
       var k = b.getAttribute('data-acc-b');
@@ -327,6 +329,22 @@
     }
     return { activo: activo, entra: pEntra, sale: sale, engancha: engancha, falta: falta, ojos: ojos };
   })();
+  // Claves de antes de los usuarios de verdad: la de pruebas y la de obra real (sus datos no van en la web, se piden a Drive con esa clave).
+  // dice(true) = comprobando; dice(false) = no coincide.
+  function entraVieja(cu, clave, dice) {
+    if (USUARIOS[cu] && clave === '123') { abreSesion(cu); lista(); }
+    else if (USUARIOS[cu] && clave.length > 5) {
+      dice(true);
+      fetch(GAS + '?lee=obra&obra=gustavo&pin=' + encodeURIComponent(clave)).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.ok) throw 0; sinPrecios(j.obra);
+        var i = -1; D.obras.forEach(function (x, k) { if (x.id === 'gustavo') i = k; });
+        if (i < 0) D.obras.unshift(j.obra);
+        else if (!D.obras[i].real) { var v0 = D.obras[i]; ['gastos', 'fotos', 'inci', 'avisos'].forEach(function (c) { if (v0[c] && v0[c].length) j.obra[c] = v0[c]; }); D.obras[i] = j.obra; }   // lo ya apuntado a mano se conserva
+        guarda(D); abreSesion(cu); lista();
+      }).catch(function () { dice(false); });
+    }
+    else dice(false);
+  }
   function entra() {
     if (ACC.activo()) return ACC.entra();   // acceso nuevo, en pruebas
     franja('‹ Web', false);
@@ -909,19 +927,8 @@
   emp.addEventListener('submit', function (e) {
     e.preventDefault(); var f = e.target, v = function (x) { return f.elements[x] ? (f.elements[x].value || '').trim() : ''; };
     if (f.hasAttribute('data-entra')) {
-      var cu = v('correo').toLowerCase();
-      if (USUARIOS[cu] && v('clave') === '123') { abreSesion(cu); lista(); }
-      else if (USUARIOS[cu] && v('clave').length > 5) {   // clave de una obra real: sus datos no van en la web, se piden a Drive con esa clave
-        var av2 = f.querySelector('[data-aviso]'), bt = f.querySelector('button'); av2.hidden = false; av2.innerHTML = 'Comprobando…'; bt.disabled = true;
-        fetch(GAS + '?lee=obra&obra=gustavo&pin=' + encodeURIComponent(v('clave'))).then(function (r) { return r.json(); }).then(function (j) {
-          if (!j.ok) throw 0; sinPrecios(j.obra);
-          var i = -1; D.obras.forEach(function (x, k) { if (x.id === 'gustavo') i = k; });
-          if (i < 0) D.obras.unshift(j.obra);
-          else if (!D.obras[i].real) { var v0 = D.obras[i]; ['gastos', 'fotos', 'inci', 'avisos'].forEach(function (c) { if (v0[c] && v0[c].length) j.obra[c] = v0[c]; }); D.obras[i] = j.obra; }   // lo ya apuntado a mano se conserva
-          guarda(D); abreSesion(cu); lista();
-        }).catch(function () { bt.disabled = false; av2.innerHTML = '<b>No coincide.</b> Revisa el correo y la clave.'; });
-      }
-      else { var av = f.querySelector('[data-aviso]'); av.hidden = false; av.innerHTML = '<b>No coincide.</b> Revisa el correo y la clave.'; }
+      var av2 = f.querySelector('[data-aviso]'), bt = f.querySelector('button');
+      entraVieja(v('correo').toLowerCase(), v('clave'), function (espera) { av2.hidden = false; bt.disabled = !!espera; av2.innerHTML = espera ? 'Comprobando…' : '<b>No coincide.</b> Revisa el correo y la clave.'; });
       return;
     }
     if (f.hasAttribute('data-recupera')) {   // misma respuesta exista o no la cuenta (no se dice quién tiene usuario)
