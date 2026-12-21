@@ -691,7 +691,7 @@
     return { lee: lee };
   })();
   function subeDoc(ob, t) {   // factura o albarán ya escaneado: a la lista y a Drive. Lo leen a la vez la IA (también manuscritos) y el script, que además lo guarda en la carpeta de su proveedor (la crea si no existe)
-    var dd = { f: HOY, p: '', k: 'Albarán', s: t.mini, dr: 'sube' }; (ob.docs = ob.docs || []).unshift(dd); AB.d = true; repinta();
+    var dd = { f: HOY, p: '', k: 'Albarán', s: t.mini, dr: 'sube', u: 'd' + Date.now().toString(36) }; (ob.docs = ob.docs || []).unshift(dd); AB.d = true; repinta();
     var corta = window.AbortController ? new AbortController() : null, reloj = setTimeout(function () { if (corta) corta.abort(); }, 60000);
     var sube = fetch(GAS, { method: 'POST', body: JSON.stringify({ clave: 'neo-pruebas-2026', tipo: 'docs', obra: ob.id, auto: 1, proveedor: 'Sin clasificar', clase: 'Albarán', datos: t.grande }), signal: corta ? corta.signal : undefined })
       .then(function (q) { return q.json(); }).catch(function () { return null; });
@@ -705,7 +705,7 @@
       if (ia && ia.fecha && ia.fecha <= HOY && ia.fecha >= '2020-01-01') dd.f = ia.fecha;
       if (ia && ia.numero) dd.n = ia.numero;
       var ls = ia && ia.lineas.length ? ia.lineas : (j.lineas || []).map(function (l) { return { q: +l.q || '', u: String(l.u || ''), c: uni(l.c) }; });
-      ls.forEach(function (l) { if (!l || !l.c) return; var c = String(l.c).slice(0, 80); if (ob.gastos.some(function (g) { return g.f === dd.f && String(g.c).toLowerCase() === c.toLowerCase(); })) return; ob.gastos.push({ f: dd.f, c: c, q: l.q || '', u: String(l.u || '').slice(0, 12), pu: '', e: null, rev: 1, de: dd.p }); });
+      ls.forEach(function (l) { if (!l || !l.c) return; var c = String(l.c).slice(0, 80); if (ob.gastos.some(function (g) { return g.f === dd.f && String(g.c).toLowerCase() === c.toLowerCase(); })) return; ob.gastos.push({ f: dd.f, c: c, q: l.q || '', u: String(l.u || '').slice(0, 12), pu: '', e: null, rev: 1, de: dd.p, du: dd.u }); });
       dd.nl = ls.length; if (ls.length) AB.g = 1;
       if (j.ok && dd.id && (dd.p !== ps || dd.k !== (uni(j.clase) === 'Factura' ? 'Factura' : 'Albarán'))) mueveDoc(ob, dd);   // en Drive, a la carpeta y con el nombre definitivos
       repinta();
@@ -864,10 +864,10 @@
     var todos = GENTE.concat(Object.keys(gente).concat(o.otros || []).filter(function (n, k, a) { return n !== JEFE && GENTE.indexOf(n) < 0 && a.indexOf(n) === k; }));   // el equipo, más quien haya venido alguna vez de fuera
     var cPers = dd.map(function (f) {
       var hay = sinJefe(o.personal[f]), k = 'd:' + f, sab = new Date(f + 'T12:00').getDay() === 6, nin = !hay.length && (!!o.personal[f] || sab);   // «Ninguno»: apuntado así, o sábado sin apuntar (no se trabaja)
-      return '<details class="emp-dia" data-k="' + k + '"' + (AB[k] ? ' open' : '') + '><summary><span>' + fcorta(f) + '</span><b' + (hay.length ? '' : ' class="nadie"') + '>' + (hay.length ? esc(hay.join(', ')) : nin ? 'Ninguno' : 'Sin apuntar') + '</b><i></i></summary><ul class="sel-l" role="listbox" aria-multiselectable="true">' +
+      return '<details class="emp-dia" data-k="' + k + '"' + (AB[k] ? ' open' : '') + '><summary><span>' + fcorta(f) + '</span><b' + (hay.length ? '' : ' class="nadie"') + '>' + (hay.length ? esc(hay.join(', ')) : nin ? 'Ninguno' : 'Sin apuntar') + '</b><i></i></summary><p class="emp-qd">' + '<small>Quitar este día</small>' + quita('dia:' + f, 'data-quita') + '</p><ul class="sel-l" role="listbox" aria-multiselectable="true">' +
         '<li role="option" tabindex="0" data-dia="' + f + '" data-n="" aria-selected="' + nin + '">Ninguno</li>' +
         todos.map(function (n) { return '<li role="option" tabindex="0" data-dia="' + f + '" data-n="' + esc(n) + '" aria-selected="' + (hay.indexOf(n) >= 0) + '">' + esc(n) + '</li>'; }).join('') + '</ul>' +
-        '<form class="emp-f emp-nt" data-mas="otro" data-f="' + f + '"><label>Otra persona<input name="t" placeholder="Nombre" autocapitalize="words" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button><span class="emp-bc">' + (AB.conf === 'dia:' + f ? '' : '<small>Quitar día</small>') + quita('dia:' + f, 'data-quita') + '</span></form></details>';
+        '<form class="emp-f emp-nt" data-mas="otro" data-f="' + f + '"><label>Otra persona<input name="t" placeholder="Nombre" autocapitalize="words" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form></details>';
     }).join('');
     cPers = '<form class="emp-fila emp-masdia" data-mas="dia"><span class="mono">Otro día</span>' + fe('name="f"', sigue(o), 'fecha') + '<button class="btn" type="submit">Añadir</button></form>' + cPers;
     var cDin = '<dl class="emp-tot"><div><dt>Hucha 1</dt><dd>' + eur(h1, 1) + '</dd></div><div><dt>Hucha 2</dt><dd>' + eur(h2, 1) + '</dd></div><div><dt>Por cobrar</dt><dd>' + eur(Math.max(0, (o.presupuesto || 0) - h1 - h2), 1) + '</dd></div></dl>' +
@@ -1154,7 +1154,7 @@
     if (t.dataset.cnn != null) { var oc = D.obras.filter(function (x) { return x.id === abierta; })[0], cx = t.textContent.replace(/\s+/g, ' ').trim(); if (!oc) return; var cp = oc.partidas[+t.dataset.cnn]; if (cx && cx !== cp[0]) { cp[0] = cx; guarda(D); } else if (!cx) t.textContent = cp[0]; return; }   // nombre del capítulo, sobre el propio título
     if (t.dataset.edt != null) { var og = D.obras.filter(function (x) { return x.id === abierta; })[0], gt = t.textContent.replace(/\s+/g, ' ').trim(); if (!og || !og.gastos[+t.dataset.edt]) return; var gi = og.gastos[+t.dataset.edt]; if (gt && gt !== gi.c) { gi.c = gt; guarda(D); } else if (!gt) t.textContent = gi.c; return; }   // concepto de un material, sobre el propio texto
     if (t.dataset.xt != null) { var ox = D.obras.filter(function (x) { return x.id === abierta; })[0], xb = t.dataset.xt.split(':'), xv = t.textContent.replace(/\s+/g, ' ').trim(); if (!ox || !ox[xb[0]][+xb[1]]) return; var xi = ox[xb[0]][+xb[1]], oblig = xb[2] === 't' || xb[2] === 'q';
-      if (!xv && oblig) t.textContent = xi[xb[2]] || ''; else if (xv !== (xi[xb[2]] || '')) { xi[xb[2]] = xv; guarda(D); if (xb[0] === 'docs' && xb[2] === 'p') mueveDoc(ox, xi); } return; }   // textos de fotos, incidencias y avisos
+      if (!xv && oblig) t.textContent = xi[xb[2]] || ''; else if (xv !== (xi[xb[2]] || '')) { var xo0 = xi[xb[2]] || ''; xi[xb[2]] = xv; if (xb[0] === 'docs' && xb[2] === 'p') { (ox.gastos || []).forEach(function (g) { if ((xi.u && g.du === xi.u) || (g.du == null && g.de != null && g.de === xo0 && g.f === xi.f)) g.de = xv; }); guarda(D); mueveDoc(ox, xi); repinta(); } else guarda(D); } return; }   // corregir el proveedor de un documento corrige también sus materiales   // textos de fotos, incidencias y avisos
     if (t.dataset.tn == null) return; var a = t.dataset.tn.split(':'), ob = D.obras.filter(function (x) { return x.id === abierta; })[0], tx = t.textContent.replace(/\s+/g, ' ').trim();
     if (!ob) return; var it = ob.partidas[+a[0]][2][+a[1]]; if (tx && tx !== it[0]) { it[0] = tx; guarda(D); } else if (!tx) t.textContent = it[0];
   });
@@ -1174,6 +1174,7 @@
     '.emp-d .emp-docf{margin-top:-10px;padding-top:0}' +   // el botón de escanear, pegado al título
     '.emp-dr.ok{color:#2E7D32!important;font-weight:600}' +   // «En Drive ✓ · 2 mat» en verde: el rojo es solo para lo que va mal
     '.emp-b[data-form][aria-expanded=true]::after{content:"";display:inline-block;width:10px;height:10px;margin:-6px 0 0 12px;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(45deg);vertical-align:middle;animation:titila 1.1s ease-in-out infinite}' +   // formulario abierto: una «v» que titila en su botón; se toca y se cierra
+    '.emp-qd{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:0 0 6px;padding:8px 12px;border:1.5px solid currentColor;border-radius:12px;font:600 14px Sora,system-ui,sans-serif}.emp-qd small{font-size:14px;margin-right:auto;color:inherit}' +   // quitar un día: arriba y bien visible (antes iba pequeño y gris al final de la lista)
     '.emp-fijo{-webkit-user-select:none;user-select:none;pointer-events:none;white-space:nowrap}' +                                           // importes que solo se ven: el contrato y el dinero ya apuntado
     '.emp-l li.emp-x img[data-docver]{cursor:zoom-in}' +
     '.emp-visor{position:fixed;inset:0;z-index:99998;background:rgba(16,16,16,.95);display:flex;flex-direction:column;color:#EDE6DA}.emp-visor button{align-self:flex-end;width:52px;height:52px;margin:max(6px,env(safe-area-inset-top)) 6px 0 0;border:0;background:none;color:#EDE6DA;font-size:24px;cursor:pointer}' +
@@ -1181,6 +1182,7 @@
     d.head.appendChild(st); })();
   (function () { var toca0 = false;   // 21/12 (Gustavo): el proveedor es «Galapagar SL», no «Galapagar»
     D.obras.forEach(function (o) { (o.docs || []).forEach(function (x) { if (x.p === 'Galapagar') { x.p = 'Galapagar SL'; toca0 = true; if (x.id) mueveDoc(o, x); } }); (o.gastos || []).forEach(function (g) { if (g.de === 'Galapagar') { g.de = 'Galapagar SL'; toca0 = true; } }); });
+    D.obras.forEach(function (o) { var ds = o.docs || [], ps = ds.map(function (x) { return x.p; }); (o.gastos || []).forEach(function (g) { if (g.de == null || g.du != null || ps.indexOf(g.de) > -1) return; var m = ds.filter(function (x) { return x.f === g.f && x.p; }); if (m.length && m.every(function (x) { return x.p === m[0].p; })) { g.de = m[0].p; toca0 = true; } }); });   // 21/12: materiales que se quedaron con el nombre mal leído aunque el documento ya se corrigió
     if (toca0) guarda(D); })();
   ACC.engancha();
   dentro() ? lista() : entra();
