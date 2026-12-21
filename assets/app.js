@@ -255,13 +255,14 @@
     }
     function pGoogle() {
       pant = 'google'; franja('‹ Web', false);
-      emp.innerHTML = '<h2 class="xl">Clave guardada.</h2><p class="cli-nota">¿Quieres entrar además con tu cuenta de <b>Google</b>, sin escribir la clave? Se vincula una vez y listo. Puedes hacerlo más tarde en «Mi acceso».</p>' +
-        '<form class="emp-f" data-acc="google"><p class="arranca emp-entra"><button class="btn" type="button" data-acc-b="vincula">' + G + 'Vincular mi Google</button><button class="btn line" type="button" data-acc-b="sigue">Ahora no</button></p><p class="cli-nota" data-aviso hidden></p></form>';
+      emp.innerHTML = '<h2 class="xl">Clave guardada.</h2><p class="cli-nota"><b>Un paso más, y es el importante:</b> vincula tu cuenta de <b>Google</b>. Es tu llave de repuesto: si un día olvidas la clave, entras con Google y pones otra. Se hace una vez y tarda diez segundos.</p>' +
+        '<form class="emp-f" data-acc="google"><p class="arranca emp-entra"><button class="btn" type="button" data-acc-b="vincula">' + G + 'Vincular mi Google</button><button class="emp-olv" type="button" data-acc-b="sigue">Ahora no</button></p><p class="cli-nota" data-aviso hidden></p></form>';
     }
     function pOlvido() {
       pant = 'olvido'; franja('‹ Web', false);
       emp.innerHTML = '<h2 class="xl">Recupera tu clave.</h2><p class="cli-nota">Escribe tu correo de NEO y te mandamos un enlace para poner una clave nueva.</p><form class="emp-f" data-acc="olvido"><label>Correo<input name="correo" type="email" value="' + esc(ultimo()) + '" autocomplete="username" required></label>' +
-        '<p class="arranca emp-entra"><button class="btn" type="submit">Enviar enlace</button><button class="btn line" type="button" data-acc-b="vuelve">Volver</button></p><p class="cli-nota" data-aviso hidden></p></form>';
+        '<p class="arranca emp-entra"><button class="btn" type="submit">Enviar enlace</button><button class="btn line" type="button" data-acc-b="vuelve">Volver</button></p>' +
+        '<p class="cli-nota">¿Vinculaste tu Google? Entra con él y pon una clave nueva en «Mi acceso», sin esperar ningún correo.</p><p class="arranca emp-entra"><button class="btn line" type="button" data-acc-b="google">' + G + 'Entrar con Google</button></p><p class="cli-nota" data-aviso hidden></p></form>';
     }
     function pMia() {
       pant = 'mia'; franja('‹ Obras', true);
@@ -275,9 +276,13 @@
       var q = emp.querySelector('[data-acc-quien]'), g = emp.querySelector('[data-acc-g]'), f = emp.querySelector('[data-acc=mia]'); if (!q || !g) return;
       var go = (u.providerData || []).filter(function (p) { return p.providerId === 'google.com'; })[0];
       f.elements.u.value = u.email || ''; q.innerHTML = 'Usuario: <b>' + esc(u.email || '') + '</b>' + (go ? ' · Google vinculado: <b>' + esc(go.email || '') + '</b>' : '');
-      g.innerHTML = go ? '<button class="btn line" type="button" data-acc-b="desvincula">Quitar mi Google</button>' : '<button class="btn line" type="button" data-acc-b="vincula">' + G + 'Vincular mi Google</button>';
+      marca(!!go);
+      g.innerHTML = go ? '<button class="emp-olv" type="button" data-acc-b="sinvieja">No recuerdo mi clave de ahora</button><button class="emp-olv" type="button" data-acc-b="desvincula">Quitar mi Google</button>' : '<button class="btn" type="button" data-acc-b="vincula">' + G + 'Vincular mi Google</button>';
     }
+    function marca(si) { try { localStorage.setItem('neo-acc-g', si ? '1' : '0'); } catch (e) {} }   // ¿tiene Google vinculado? (para el recordatorio de la lista de obras)
+    function falta() { try { return activo() && localStorage.getItem('neo-acc-g') === '0'; } catch (e) { return false; } }
     function dentroYa(u) {
+      marca((u.providerData || []).some(function (p) { return p.providerId === 'google.com'; }));
       var c = (u.email || '').toLowerCase();
       if (!USUARIOS[c]) { carga().then(function (a) { a.signOut(); }); pEntra('Este usuario no tiene acceso al área de empresa.'); return; }
       pant = ''; abreSesion(c); lista(); window.scrollTo(0, 0);
@@ -293,13 +298,14 @@
         var u = a.currentUser; if (!u) { pEntra('Vuelve a entrar.'); return; }
         if (k === 'clave') { var m = vale(v('n'), v('r'), ult); if (m) { ocupa(0); avisa(m); return; }
           return u.updatePassword(v('n')).then(function () { ult = ''; return u.updateProfile({ displayName: USUARIOS[(u.email || '').toLowerCase()] || 'NEO' }); }).then(function () { if (!USUARIOS[(u.email || '').toLowerCase()]) dentroYa(u); else pGoogle(); }); }
-        if (k === 'mia') { var m2 = vale(v('n'), v('r'), v('a')); if (m2) { ocupa(0); avisa(m2); return; }
-          return u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, v('a'))).then(function () { return u.updatePassword(v('n')); }).then(function () { f.reset(); pintaMia(u); ocupa(0); avisa('Clave cambiada.', 1); }); }
+        if (k === 'mia') { var sin = f.getAttribute('data-sin') === '1', m2 = vale(v('n'), v('r'), sin ? '' : v('a')); if (m2) { ocupa(0); avisa(m2); return; }
+          return (sin ? u.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider()) : u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, v('a')))).then(function () { return u.updatePassword(v('n')); }).then(function () { f.reset(); f.removeAttribute('data-sin'); var la = f.elements.a; la.required = true; la.parentNode.style.display = ''; pintaMia(u); ocupa(0); avisa('Clave cambiada.', 1); }); }
       }).catch(mal);
     }
     function pulsa(b) {
       var k = b.getAttribute('data-acc-b');
       if (k === 'olvido') return pOlvido(); if (k === 'vuelve') return pEntra(); if (k === 'obras') { pant = ''; lista(); window.scrollTo(0, 0); return; }
+      if (k === 'sinvieja') { var fm = emp.querySelector('[data-acc=mia]'), ia = fm.elements.a; fm.setAttribute('data-sin', '1'); ia.required = false; ia.value = ''; ia.parentNode.style.display = 'none'; b.hidden = true; avisa('Escribe la clave nueva dos veces y pulsa «Cambiar la clave»: te pediremos confirmar con tu Google.', 1); fm.elements.n.focus(); return; }
       if (k === 'salir') { sale(); try { sessionStorage.removeItem('neo-emp'); } catch (x) {} return pEntra(); }
       avisa(''); ocupa(1);
       carga().then(function (a) {
@@ -311,7 +317,7 @@
         if (k === 'desvincula') return u.unlink('google.com').then(function (nu) { pintaMia(nu); ocupa(0); avisa('Google quitado.', 1); });
       }).catch(function (e) { ocupa(0); avisa(dice(e)); });
     }
-    function sale() { ult = ''; if (listo) listo.then(function (a) { a.signOut(); }).catch(function () {}); }
+    function sale() { ult = ''; try { localStorage.removeItem('neo-acc-g'); } catch (e) {} if (listo) listo.then(function (a) { a.signOut(); }).catch(function () {}); }
     function engancha() {
       emp.addEventListener('submit', function (e) { var f = e.target; if (f.hasAttribute && f.hasAttribute('data-acc')) { e.preventDefault(); e.stopImmediatePropagation(); manda(f); } }, true);
       emp.addEventListener('click', function (e) {
@@ -319,7 +325,7 @@
         if (oj) { e.preventDefault(); var ip = oj.parentNode.querySelector('input'), ve = ip.type === 'password'; ip.type = ve ? 'text' : 'password'; oj.querySelector('[data-raya]').style.display = ve ? '' : 'none'; oj.setAttribute('aria-label', ve ? 'Ocultar la clave' : 'Ver la clave'); oj.style.opacity = ve ? '1' : '.7'; return; }
         var b = e.target.closest('[data-acc-b]'); if (b) { e.preventDefault(); pulsa(b); } else if (e.target.closest('[data-acc-mia]')) pMia(); });
     }
-    return { activo: activo, entra: pEntra, sale: sale, engancha: engancha };
+    return { activo: activo, entra: pEntra, sale: sale, engancha: engancha, falta: falta };
   })();
   function entra() {
     if (ACC.activo()) return ACC.entra();   // acceso nuevo, en pruebas
@@ -338,6 +344,7 @@
     alDia();
     emp.innerHTML = '<h2 class="xl emp-hola"><span>Hola, ' + esc(quien()) + '<i class="acc">.</i></span><small>' + (+hp[2]) + '·' + hp[1] + '·' + hp[0].slice(2) + '</small></h2><p class="emp-cuantas">' + D.obras.length + (D.obras.length === 1 ? ' obra' : ' obras') + ' en marcha.</p>' +
       '<dl class="emp-tot"><div><dt>Gastado</dt><dd>' + eur(G, 1) + '</dd></div><div><dt>Cobrado</dt><dd>' + eur(C, 1) + '</dd></div><div><dt>Por cobrar</dt><dd>' + eur(P - C, 1) + '</dd></div></dl>' +
+      (ACC.falta() ? '<p class="cli-nota"><b>Te falta un paso:</b> vincula tu Google y no te quedarás fuera si olvidas la clave. <button type="button" class="emp-olv" data-acc-mia>Vincular ahora</button></p>' : '') +
       '<p class="emp-tus mono">Tus obras</p><div class="emp-obras">' + D.obras.map(tarjeta).join('') + '</div>' +
       '<details class="emp-d emp-cta"><summary><span>Tu cuenta</span><b>' + esc(correoDe()) + '</b><i></i></summary><div class="emp-dc"><form class="emp-f" data-cuenta><label>Correo de recuperación<input name="rec" type="email" value="' + esc((D.rec || {})[correoDe()] || '') + '" placeholder="El general de NEO" autocomplete="email"></label>' +
       '<p class="arranca emp-entra"><button class="btn line" type="submit">Guardar</button></p><p class="cli-nota" data-aviso>Ahí te llega el enlace si olvidas la clave. Si lo dejas vacío, va al correo general de NEO.</p></form></div></details>' +
