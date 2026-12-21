@@ -626,17 +626,18 @@
       _: { detecta: detecta, plano: plano, mejora: mejora }
     };
   })();
-  function docDatos(f) {   // proveedor y clase del formulario de «Facturas y albaranes»; sin proveedor no se escanea
-    var p = (f.elements.p.value || '').replace(/\s+/g, ' ').trim(), av = f.querySelector('[data-aviso]');
-    if (!p) { av.hidden = false; av.innerHTML = '<b>Falta el proveedor.</b> Escríbelo y vuelve a escanear.'; f.elements.p.focus(); return null; }
-    return { p: p, k: f.elements.k.value === 'Albarán' ? 'Albarán' : 'Factura' };
-  }
-  function subeDoc(ob, t, dp, dk) {   // factura o albarán ya escaneado: a la lista y a Drive, en la carpeta de su proveedor
-    var dd = { f: HOY, p: dp, k: dk, s: t.mini, dr: 'sube' }; (ob.docs = ob.docs || []).unshift(dd); AB.d = true; repinta();
+  function subeDoc(ob, t) {   // factura o albarán ya escaneado: a la lista y a Drive. El script lee de quién es y qué es, y lo deja en la carpeta de ese proveedor (la crea si no existe)
+    var dd = { f: HOY, p: '', k: 'Albarán', s: t.mini, dr: 'sube' }; (ob.docs = ob.docs || []).unshift(dd); AB.d = true; repinta();
         var corta = window.AbortController ? new AbortController() : null, reloj = setTimeout(function () { if (corta) corta.abort(); }, 60000);
-        fetch(GAS, { method: 'POST', body: JSON.stringify({ clave: 'neo-pruebas-2026', tipo: 'docs', obra: ob.id, proveedor: dp, clase: dk, datos: t.grande }), signal: corta ? corta.signal : undefined })
-          .then(function (q) { return q.json(); }).then(function (j) { clearTimeout(reloj); dd.dr = j.ok ? 'ok' : 'no'; if (j.id) dd.id = j.id; if (j.url) dd.url = j.url; if (j.nombre) dd.dn = j.nombre; (j.lineas || []).forEach(function (l) { if (!l || !l.c) return; var c = String(l.c); try { c = decodeURIComponent(escape(c)); } catch (z) {} c = c.slice(0, 80); if (ob.gastos.some(function (g) { return g.f === dd.f && String(g.c).toLowerCase() === c.toLowerCase(); })) return; ob.gastos.push({ f: dd.f, c: c, q: +l.q || '', u: String(l.u || '').slice(0, 12), pu: '', e: null, rev: 1, de: dd.p }); }); dd.nl = (j.lineas || []).length; repinta(); })
-          .catch(function () { clearTimeout(reloj); dd.dr = 'no'; repinta(); });
+        fetch(GAS, { method: 'POST', body: JSON.stringify({ clave: 'neo-pruebas-2026', tipo: 'docs', obra: ob.id, auto: 1, proveedor: 'Sin clasificar', clase: 'Albarán', datos: t.grande }), signal: corta ? corta.signal : undefined })
+          .then(function (q) { return q.json(); }).then(function (j) { clearTimeout(reloj); dd.dr = j.ok ? 'ok' : 'no'; if (j.id) dd.id = j.id; if (j.url) dd.url = j.url; if (j.nombre) dd.dn = j.nombre; if (j.ok) { dd.p = uni(j.proveedor) || 'Sin clasificar'; if (j.clase) dd.k = uni(j.clase) === 'Factura' ? 'Factura' : 'Albarán'; } (j.lineas || []).forEach(function (l) { if (!l || !l.c) return; var c = String(l.c); try { c = decodeURIComponent(escape(c)); } catch (z) {} c = c.slice(0, 80); if (ob.gastos.some(function (g) { return g.f === dd.f && String(g.c).toLowerCase() === c.toLowerCase(); })) return; ob.gastos.push({ f: dd.f, c: c, q: +l.q || '', u: String(l.u || '').slice(0, 12), pu: '', e: null, rev: 1, de: dd.p }); }); dd.nl = (j.lineas || []).length; repinta(); })
+          .catch(function () { clearTimeout(reloj); dd.dr = 'no'; if (!dd.p) dd.p = 'Sin clasificar'; repinta(); });
+  }
+  function uni(t) { t = String(t || ''); try { t = decodeURIComponent(escape(t)); } catch (z) {} return t; }   // el script devuelve los acentos a su manera
+  function mueveDoc(ob, x) {   // se ha corregido a mano el proveedor o la clase: el archivo cambia de carpeta y de nombre en Drive
+    if (!x || !x.id || !x.p) return;
+    fetch(GAS, { method: 'POST', body: JSON.stringify({ clave: 'neo-pruebas-2026', tipo: 'docs', obra: ob.id, mueve: x.id, proveedor: x.p, clase: x.k }) })
+      .then(function (q) { return q.json(); }).then(function (j) { if (j.ok) { if (j.url) x.url = j.url; if (j.nombre) x.dn = j.nombre; guarda(D); } }).catch(function () {});
   }
   function tique(file, hecho) {   // una sola lectura del archivo: { mini, grande, recortado }
     var r = new FileReader(); r.onload = function () { var im = new Image(); im.onload = function () {
@@ -791,11 +792,10 @@
       '<p class="eti mono">Avisos relevantes</p><ul class="emp-l">' + o.avisos.map(function (x, k) { return filaX('avisos', k, x); }).join('') + '</ul>' +
       '<form class="emp-f" data-mas="avisos"><label>Aviso al cliente<input name="t" placeholder="Lo que quieres contarle"></label><button class="btn" type="submit">Enviar aviso</button></form>';
     var dcs = o.docs || [], provs = dcs.map(function (x) { return x.p; }).filter(function (x, k, a) { return x && a.indexOf(x) === k; }).sort();
-    var cDoc = '<form class="emp-f emp-docf" data-docf><label>Proveedor<input name="p" list="emp-provs" placeholder="Gresa, Azulejos Galapagar…" autocapitalize="words" enterkeyhint="done"></label><datalist id="emp-provs">' + provs.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>' +
-      '<label>Qué es<select name="k"><option>Factura</option><option>Albarán</option></select></label><label class="emp-b emp-docb"><input type="file" accept="image/*" capture="environment" data-docscan>Escanear con cámara</label><p class="cli-nota" data-aviso hidden></p></form>' +
-      (dcs.length ? '' : '<p class="emp-pn">Cada factura o albarán se guarda en Drive, en la carpeta de su proveedor.</p>') +
+    var cDoc = '<form class="emp-f emp-docf" data-docf><label class="emp-b emp-docb"><input type="file" accept="image/*" capture="environment" data-docscan>Escanear factura o albarán</label><p class="cli-nota" data-aviso hidden></p></form>' +   // 21/12: sin preguntar nada antes; de quién es y qué es se lee del propio documento
+      (dcs.length ? '' : '<p class="emp-pn">Escanea y listo: la app lee de quién es, lo guarda en Drive en la carpeta de ese proveedor y apunta sus materiales.</p>') +
       '<ul class="emp-l">' + dcs.map(function (x, k) { return [x, k]; }).sort(function (a, b) { var fa = a[0].f || '', fb = b[0].f || ''; return fa === fb ? b[1] - a[1] : fa < fb ? 1 : -1; }).map(function (a) { var x = a[0], k = a[1];
-        return '<li class="emp-x"><span class="mono">' + fe('data-x="docs:' + k + ':f"', x.f, 'fecha') + '</span><span>' + (x.s ? '<img src="' + src(x.s) + '" alt="">' : '') + '<span class="emp-xc">' + txt('docs', k, 'p', x.p, 'Proveedor') + '<span class="emp-xo">' + ops('docs', k, 'k', x.k, ['Factura', 'Albarán']) + '<small class="emp-dr ' + (x.dr || '') + '">' + ({ sube: 'Subiendo a Drive…', ok: 'En Drive ✓', no: 'No ha subido a Drive' }[x.dr] || '') + '</small>' + (x.url ? '<a class="emp-ver" href="' + esc(x.url) + '" target="_blank" rel="noopener">Ver</a>' : '') + '</span></span></span>' + quita('docs:' + k, 'data-quita') + '</li>'; }).join('') + '</ul>';
+        return '<li class="emp-x"><span class="mono">' + fe('data-x="docs:' + k + ':f"', x.f, 'fecha') + '</span><span>' + (x.s ? '<img src="' + src(x.s) + '" alt="">' : '') + '<span class="emp-xc">' + txt('docs', k, 'p', x.p, 'Proveedor') + '<span class="emp-xo">' + ops('docs', k, 'k', x.k, ['Factura', 'Albarán']) + '<small class="emp-dr ' + (x.dr || '') + '">' + ({ sube: 'Leyendo y subiendo…', ok: 'En Drive ✓', no: 'No ha subido a Drive' }[x.dr] || '') + '</small>' + (x.url ? '<a class="emp-ver" href="' + esc(x.url) + '" target="_blank" rel="noopener">Ver</a>' : '') + '</span></span></span>' + quita('docs:' + k, 'data-quita') + '</li>'; }).join('') + '</ul>';
     var dz = o.diario || {}, fdd = Object.keys(dz).filter(function (f) { return dz[f].f && dz[f].f.length; }).sort().reverse(), nfo = suma(fdd, function (f) { return dz[f].f.length; });
     var cFot = '<p class="emp-dos emp-fsube"><label class="emp-b"><input type="file" accept="image/*" multiple data-fotosdia>Subir fotos de hoy</label></p>' +
       (fdd.length ? '' : '<p class="emp-pn">Aquí se guardan las fotos del día a día de la obra, ordenadas por fecha.</p>') +
@@ -963,8 +963,8 @@
     var fb = e.target.closest('[data-fe]'); if (fb) { calendario(fb); return; }
     var ds = e.target.closest('.emp-docb');
     if (ds && ESC.hay()) {   // escáner propio: marco sobre el papel, disparo solo, recorte y limpieza
-      e.preventDefault(); var dc = docDatos(ds.closest('form')); if (!dc) return;
-      ESC.abre(function (t) { if (t) subeDoc(o, t, dc.p, dc.k); }, function () { var av = emp.querySelector('[data-docf] [data-aviso]'); if (av) { av.hidden = false; av.innerHTML = '<b>No puedo abrir la cámara desde aquí.</b> Toca otra vez y se abrirá la del teléfono.'; } });
+      e.preventDefault();
+      ESC.abre(function (t) { if (t) subeDoc(o, t); }, function () { var av = emp.querySelector('[data-docf] [data-aviso]'); if (av) { av.hidden = false; av.innerHTML = '<b>No puedo abrir la cámara desde aquí.</b> Toca otra vez y se abrirá la del teléfono.'; } });
       return;
     }
     var ub = e.target.closest('[data-udusa],[data-udnueva]');
@@ -1023,8 +1023,8 @@
       repinta(); return;
     }
     if (r.hasAttribute('data-docscan')) {   // sin cámara en vivo (permiso negado, navegador viejo): la foto del teléfono pasa por el mismo recorte y limpieza
-      var dc = docDatos(r.closest('form')), fl = r.files[0]; r.value = ''; if (!dc || !fl) return;
-      var rd = new FileReader(); rd.onload = function () { var im = new Image(); im.onload = function () { ESC.deImagen(im, function (t) { if (t) subeDoc(ob, t, dc.p, dc.k); }); }; im.src = rd.result; }; rd.readAsDataURL(fl);
+      var fl = r.files[0]; r.value = ''; if (!fl) return;
+      var rd = new FileReader(); rd.onload = function () { var im = new Image(); im.onload = function () { ESC.deImagen(im, function (t) { if (t) subeDoc(ob, t); }); }; im.src = rd.result; }; rd.readAsDataURL(fl);
       return;
     }
     if (r.hasAttribute('data-fotosdia')) {   // fotos del día: se reducen y entran en la fecha de hoy, firmadas por quien las sube
@@ -1034,7 +1034,7 @@
       return;
     }
     if (r.dataset.ftit != null) { var fz = (ob.diario || {})[r.dataset.ftit]; if (fz) fz.t = r.value.trim().slice(0, 60); repinta(); return; }   // de qué son las fotos de ese día
-    if (r.dataset.x != null) { var xa = r.dataset.x.split(':'), xo = ob[xa[0]][+xa[1]]; if (xa[2] === 'f') { if (/^\d{4}-\d{2}-\d{2}$/.test(r.value)) xo.f = r.value; } else xo[xa[2]] = r.value; repinta(); return; }   // fecha o estado de una foto, incidencia o aviso
+    if (r.dataset.x != null) { var xa = r.dataset.x.split(':'), xo = ob[xa[0]][+xa[1]]; if (xa[2] === 'f') { if (/^\d{4}-\d{2}-\d{2}$/.test(r.value)) xo.f = r.value; } else xo[xa[2]] = r.value; if (xa[0] === 'docs' && xa[2] === 'k') mueveDoc(ob, xo); repinta(); return; }   // fecha o estado de una foto, incidencia o aviso
     if (r.dataset.ed != null) { var tx = r.value.trim(); if (tx) ob.gastos[+r.dataset.ed].c = tx; repinta(); return; }   // corregir el concepto
     if (r.dataset.h != null) { var ha = r.dataset.h.split(':'), hx = ob.huchas[+ha[0]]; if (ha[1] === 'f') { if (/^\d{4}-\d{2}-\d{2}$/.test(r.value)) hx.f = r.value; } else hx.h = +r.value === 2 ? 2 : 1; repinta(); return; }   // dinero recibido: fecha y hucha
     if (r.dataset.tp != null) { var tp = r.dataset.tp.split(':'), pt = ob.partidas[+tp[0]], tv = num(r.value); if (tv > 0) { pt[2][+tp[1]][2] = tv; pt[3] = Math.round(suma(pt[2], peso) * 100) / 100; recalcula(pt); } repinta(); return; }   // importe de una partida
@@ -1053,7 +1053,7 @@
     if (t.dataset.cnn != null) { var oc = D.obras.filter(function (x) { return x.id === abierta; })[0], cx = t.textContent.replace(/\s+/g, ' ').trim(); if (!oc) return; var cp = oc.partidas[+t.dataset.cnn]; if (cx && cx !== cp[0]) { cp[0] = cx; guarda(D); } else if (!cx) t.textContent = cp[0]; return; }   // nombre del capítulo, sobre el propio título
     if (t.dataset.edt != null) { var og = D.obras.filter(function (x) { return x.id === abierta; })[0], gt = t.textContent.replace(/\s+/g, ' ').trim(); if (!og || !og.gastos[+t.dataset.edt]) return; var gi = og.gastos[+t.dataset.edt]; if (gt && gt !== gi.c) { gi.c = gt; guarda(D); } else if (!gt) t.textContent = gi.c; return; }   // concepto de un material, sobre el propio texto
     if (t.dataset.xt != null) { var ox = D.obras.filter(function (x) { return x.id === abierta; })[0], xb = t.dataset.xt.split(':'), xv = t.textContent.replace(/\s+/g, ' ').trim(); if (!ox || !ox[xb[0]][+xb[1]]) return; var xi = ox[xb[0]][+xb[1]], oblig = xb[2] === 't' || xb[2] === 'q';
-      if (!xv && oblig) t.textContent = xi[xb[2]] || ''; else if (xv !== (xi[xb[2]] || '')) { xi[xb[2]] = xv; guarda(D); } return; }   // textos de fotos, incidencias y avisos
+      if (!xv && oblig) t.textContent = xi[xb[2]] || ''; else if (xv !== (xi[xb[2]] || '')) { xi[xb[2]] = xv; guarda(D); if (xb[0] === 'docs' && xb[2] === 'p') mueveDoc(ox, xi); } return; }   // textos de fotos, incidencias y avisos
     if (t.dataset.tn == null) return; var a = t.dataset.tn.split(':'), ob = D.obras.filter(function (x) { return x.id === abierta; })[0], tx = t.textContent.replace(/\s+/g, ' ').trim();
     if (!ob) return; var it = ob.partidas[+a[0]][2][+a[1]]; if (tx && tx !== it[0]) { it[0] = tx; guarda(D); } else if (!tx) t.textContent = it[0];
   });
