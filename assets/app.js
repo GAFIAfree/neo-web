@@ -912,7 +912,7 @@
       det('h', 'Dinero recibido', eur(h1 + h2), cDin) +
       det('q', 'Partidas', o.partidas.length + (o.partidas.length === 1 ? ' capítulo' : ' capítulos'), cajaSync(o) + cPar + '<form class="emp-f emp-nt emp-np" data-mas="partida"><label>Añadir partida<input name="t" placeholder="Nombre del capítulo: Demolición, Fontanería…" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>') +
       det('g', 'Materiales', g ? eur(g) : o.gastos.length + (o.gastos.length === 1 ? ' apunte' : ' apuntes'), cGastos) +
-      det('d', 'Facturas y albaranes', '', cDoc) +
+      det('d', 'Facturas y albaranes', dcs.length + (dcs.length === 1 ? ' ud.' : ' uds.'), cDoc) +
       det('p', 'Personal', (dtrab ? String(Math.round(jornadas / dtrab * 10) / 10).replace('.', ',') : '0') + ' p/día · ' + dtrab + (dtrab === 1 ? ' día' : ' días'), cPers) +
       det('f', 'Fotos de obra', nfo + (nfo === 1 ? ' foto' : ' fotos') + (fdd.length ? ' · ' + fdd.length + (fdd.length === 1 ? ' día' : ' días') : ''), cFot) +
       det('c', 'Lo que ve el cliente', avance(o) + ' %', cCli).replace('class="emp-d"', 'class="emp-d cli"');
@@ -1171,6 +1171,7 @@
     '[data-emp] .emp-d>summary i,[data-emp] .emp-dia>summary i{background:none;width:11px;height:11px;border:solid #8C6444;border-width:0 3px 3px 0;transform:rotate(45deg);margin:-5px 4px 0 3px;transition:none}' +   // plegado: una «v»
     '[data-emp] .emp-d[open]>summary i,[data-emp] .emp-dia[open]>summary i{border:0;transform:none;width:17px;height:3.5px;margin:0;background:#8C6444;animation:titila 1.1s ease-in-out infinite}' +                    // abierto: un «−» que titila, DEL MISMO COLOR que la «v» (antes salía rojo)
     '.emp-par .sel-l li{cursor:default}.emp-par .sel-l li .emp-fijo{grid-column:3/-1}.emp-par .sel-l li .emp-pcb{grid-column:2/-1;display:flex;align-items:center;gap:10px;padding:0;margin:0;min-width:0}.emp-pcb input[type=range]{flex:1 1 0;width:100%;min-width:0;height:26px;margin:0;accent-color:#8C6444;touch-action:pan-y}.emp-pcb b{flex:none;min-width:46px;text-align:right;font-weight:600;font-size:13.5px}' +   // el % hecho, con barra de 5 en 5
+    '.emp-d .emp-docf{margin-top:-10px;padding-top:0}' +   // el botón de escanear, pegado al título
     '.emp-fijo{-webkit-user-select:none;user-select:none;pointer-events:none;white-space:nowrap}' +                                           // importes que solo se ven: el contrato y el dinero ya apuntado
     '.emp-l li.emp-x img[data-docver]{cursor:zoom-in}' +
     '.emp-visor{position:fixed;inset:0;z-index:99998;background:rgba(16,16,16,.95);display:flex;flex-direction:column;color:#EDE6DA}.emp-visor button{align-self:flex-end;width:52px;height:52px;margin:max(6px,env(safe-area-inset-top)) 6px 0 0;border:0;background:none;color:#EDE6DA;font-size:24px;cursor:pointer}' +
