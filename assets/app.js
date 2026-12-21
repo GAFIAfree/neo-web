@@ -796,7 +796,8 @@
         '' +
         '<input ' + gk + 'q" inputmode="decimal" value="' + (x.q ? ncoma(x.q) : '') + '" placeholder="Cant." aria-label="Cantidad" size="4">' + selUd(gk + 'u"', x.u || '') + '<i>×</i>' +
         '<input ' + gk + 'pu" inputmode="decimal" value="' + (x.pu != null && x.pu !== '' ? ncoma(x.pu) : '') + '" placeholder="Precio ud" aria-label="Precio por unidad" size="6"><i>€</i></span><span>' + t + '</span>' + imp + quita(que + ':' + k, 'data-quita') + '</li>'; }
-    if (que === 'huchas') return '<li class="emp-h"><span class="mono">' + fe('data-h="' + k + ':f"', f, 'fecha') + '</span><span><select data-h="' + k + ':h" aria-label="Hucha"><option value="1"' + (leyendo.h == 1 ? ' selected' : '') + '>Hucha 1</option><option value="2"' + (leyendo.h == 2 ? ' selected' : '') + '>Hucha 2</option></select></span>' + imp + quita(que + ':' + k, 'data-quita') + '</li>';
+    if (que === 'huchas') return '<li class="emp-h"><span class="mono emp-fijo">' + (f ? fbreve(f) : '') + '</span><span class="emp-fijo">Hucha ' + (leyendo.h == 2 ? 2 : 1) + '</span>' + imp +   // un cobro apuntado no se cambia (ni fecha, ni hucha, ni importe): se borra y se vuelve a apuntar
+       quita(que + ':' + k, 'data-quita') + '</li>';
     return '<li><span class="mono">' + fecha(f) + '</span><span>' + t + '</span>' + imp + quita(que + ':' + k, 'data-quita') + '</li>';
   }
   var UDS = ['ud', 'saca', 'saco', 'palet', 'm', 'm²', 'm³', 'kg', 'l', 'rollo', 'trozo', 'pieza', 'perfil', 'caja', 'viaje', 'hora', 'día'];
