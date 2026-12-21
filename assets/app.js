@@ -639,7 +639,7 @@
   // y devuelve de quién es, qué es, su fecha y sus líneas de material, también si están escritas a mano. Sin precios: aquí no se apuntan.
   // Si la IA no responde (sin cobertura, cuota agotada), queda lo que lea el script de Drive, que solo entiende letra impresa.
   var IA = (function () {
-    var V = '13.5.1', listo = null, MODELOS = ['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+    var V = '13.5.1', listo = null, MODELOS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash'], TOPE = [15000, 45000];   // el ligero contesta en 3 s (medido el 21/12); el otro tarda hasta 50 s y solo entra si el ligero falla
     var PIDE = 'Eres el administrativo de una empresa de reformas española (NEO DISTRIBUCIONES 2.0 S.L., nombre comercial NEO Contigo). Esta imagen es una factura o un albarán de un proveedor de materiales. Puede estar impreso, escrito a mano o las dos cosas. ' +
       'Devuelve SOLO un JSON con: "proveedor" (nombre comercial corto de quien EMITE el documento, sin S.L. ni S.A.; nunca NEO, que es el cliente; "" si no se ve), "clase" ("Factura" o "Albarán"; si no lo dice y no lleva importes, "Albarán"), ' +
       '"fecha" (AAAA-MM-DD, o "" si no se lee con seguridad), "numero" (número del documento o ""), y "lineas": una por cada material o servicio entregado, con "cantidad" (número; 1 si no la pone), "unidad" (ud, sacos, m2, kg… o "") y "concepto" (el texto tal cual, corrigiendo solo erratas evidentes). ' +
@@ -655,11 +655,12 @@
     }
     function pide(x, b64, k) {
       var mod = x.I.getGenerativeModel(x.ai, { model: MODELOS[k], generationConfig: { responseMimeType: 'application/json', temperature: 0 } });
-      return mod.generateContent([PIDE, { inlineData: { data: b64, mimeType: 'image/jpeg' } }]).then(function (r) { return r.response.text(); })
-        .catch(function (e) { if (k + 1 < MODELOS.length && /not found|404|not supported|unavailable|503|429|quota/i.test(String(e && e.message))) return pide(x, b64, k + 1); throw e; });
+      var lento = new Promise(function (ok, no) { setTimeout(function () { no(new Error('tarda')); }, TOPE[k]); });
+      return Promise.race([mod.generateContent([PIDE, { inlineData: { data: b64, mimeType: 'image/jpeg' } }]), lento]).then(function (r) { var t = r.response.text(); JSON.parse(String(t).replace(/^```(?:json)?\s*|\s*```$/g, '')); return t; })
+        .catch(function (e) { if (k + 1 < MODELOS.length) return pide(x, b64, k + 1); throw e; });
     }
     function lee(dataUrl) {   // promesa: { proveedor, clase, fecha, numero, lineas: [{ q, u, c }] } o null
-      var b64 = String(dataUrl || '').replace(/^data:image\/jpeg;base64,/, ''), corta = new Promise(function (ok) { setTimeout(function () { ok(null); }, 40000); });
+      var b64 = String(dataUrl || '').replace(/^data:image\/jpeg;base64,/, ''), corta = new Promise(function (ok) { setTimeout(function () { ok(null); }, 62000); });
       var va = carga().then(function (x) { return pide(x, b64, 0); }).then(function (t) {
         var j = JSON.parse(String(t).replace(/^```(?:json)?\s*|\s*```$/g, ''));
         return { proveedor: String(j.proveedor || '').replace(/\s+/g, ' ').trim().slice(0, 40), clase: /factura/i.test(j.clase || '') ? 'Factura' : 'Albarán', fecha: /^\d{4}-\d{2}-\d{2}$/.test(j.fecha || '') ? j.fecha : '', numero: String(j.numero || '').slice(0, 30),
