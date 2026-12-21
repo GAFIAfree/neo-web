@@ -1091,13 +1091,13 @@
   emp.addEventListener('change', function (e) {
     var r = e.target, ob = D.obras.filter(function (x) { return x.id === abierta; })[0];
     if (r.hasAttribute('data-escanea')) { if (r.files[0]) tique(r.files[0], function (t) { if (!t) return; var g = { f: HOY, c: 'Tique escaneado', e: null, s: t.mini, dr: 'sube' }; ob.gastos.push(g); AB.g = 1; repinta(); aDrive(ob.id, t.grande, g); }); return; }   // foto y listo: entra con la fecha de hoy
-    if (r.dataset.imp != null) { var im2 = r.dataset.imp.split(':'), nv = num(r.value), it = ob[im2[0]][+im2[1]]; if (nv > 0) { it.e = nv; if (it.q) it.pu = Math.round(nv / it.q * 100) / 100; } repinta(); return; }
+    if (r.dataset.imp != null) { var im2 = r.dataset.imp.split(':'), nv = num(r.value), it = ob[im2[0]][+im2[1]]; if (nv > 0) { it.e = nv; if (it.q) it.pu = Math.round(nv / it.q * 100) / 100; } else if (im2[0] === 'gastos' && (r.value.trim() === '' || nv === 0)) { it.e = null; it.pu = ''; } repinta(); return; }   // 21/12: un importe de material se puede vaciar (antes volvía solo)
     if (r.matches('select.emp-ud') && r.value === '+') { otraUd(r); return; }
     if (r.matches('input.emp-ud') && r.dataset.g == null) { resuelveUd(r); return; }   // unidad nueva en «Apuntar gasto»: se comprueba al escribirla
     if (r.dataset.g != null) {   // gasto: fecha, cantidad, unidad y precio ud se corrigen tocando; el total sale de cantidad × precio
       var ga = r.dataset.g.split(':'), gx = ob.gastos[+ga[0]], gc = ga[1];
       if (gc === 'f') gx.f = /^\d{4}-\d{2}-\d{2}$/.test(r.value) ? r.value : null; else if (gc === 'u') { var un = r.tagName === 'INPUT' ? resuelveUd(r) : r.value.trim(); if (un == null) return; apuntaUd(un); gx.u = un; } else gx[gc] = r.value.trim() === '' ? '' : num(r.value);
-      if (gc !== 'f' && gc !== 'u' && gx.q && gx.pu !== '' && gx.pu != null) gx.e = Math.round(gx.q * gx.pu * 100) / 100;
+      if (gc !== 'f' && gc !== 'u') { if (gx.q && gx.pu !== '' && gx.pu != null) gx.e = Math.round(gx.q * gx.pu * 100) / 100; else if (gc === 'pu' || (gc === 'q' && gx.pu !== '' && gx.pu != null)) gx.e = null; }   // sin precio (o sin cantidad) no hay total
       repinta(); return;
     }   // corregir un importe tocándolo
     if (r.dataset.fi != null) {   // la ficha de la obra se corrige tocando cada dato
