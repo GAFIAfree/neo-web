@@ -1348,3 +1348,8 @@ svg.largo>path:last-child{fill:#B4511B!important}
 .faq summary:after,.incluye .mas summary b:after{display:none}
 .faq details[open] summary:before,.incluye .mas[open] summary b:before{background:var(--guia,var(--acc));animation:titila 1.1s ease-in-out infinite}
 .incluye .mas:not([open]) summary b:before{left:5px;top:2px;width:15px;height:15px;margin:0;background:none;border:solid var(--acc);border-width:0 5px 5px 0;transform:rotate(45deg);box-sizing:border-box;transition:none}
+
+/* 21/12 · filas de servicios de la portada: al tocarlas, fondo oscuro seguro y al instante (antes, en el móvil, la palabra se quedaba en blanco sobre claro) */
+.fila{isolation:isolate}
+.fila.ida,.fila:active{color:#EDE6DA;background:var(--ink)}
+.fila.ida:before,.fila:active:before{transform:none;transition:none}
