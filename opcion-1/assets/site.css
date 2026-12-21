@@ -1296,3 +1296,7 @@ form label.falta input::placeholder{color:#D5281F}
 .emp-ver{color:var(--guia,var(--acc));font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .emp-l li.emp-x img{width:54px;height:54px;object-fit:cover;flex:none}
 .emp-rev{font-size:11.5px;color:var(--guia,var(--acc));font-weight:600}.emp-xo{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+
+/* 21/12 · menú: plegado, una «v» hacia abajo; abierto, el «−» que titila en rojo (como todos los desplegables de la app). Los «+» de las fotos no cambian. */
+.menu .abre:not([aria-expanded=true]) .mas:before{left:3px;top:1px;width:12px;height:12px;margin:0;background:none;border:solid var(--acc);border-width:0 4px 4px 0;transform:rotate(45deg);box-sizing:border-box}
+.menu .abre:not([aria-expanded=true]) .mas:after{display:none}

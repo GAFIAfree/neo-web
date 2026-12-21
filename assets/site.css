@@ -1334,3 +1334,7 @@ svg.largo>path:last-child{fill:#B4511B!important}
 @media (max-width:860px){.menu{grid-template-columns:auto 1fr 1fr}.menu.int{grid-template-columns:auto auto 1fr 1fr}}
 :root{color-scheme:only light}
 @media (prefers-color-scheme:dark){:root{color-scheme:only light;--neo-esquema:propio}html,body{background-color:#DCD1C1;color:#2B211B}}
+
+/* 21/12 · menú: plegado, una «v» hacia abajo; abierto, el «−» que titila en rojo (como todos los desplegables de la app). Los «+» de las fotos no cambian. */
+.menu .abre:not([aria-expanded=true]) .mas:before{left:3px;top:1px;width:12px;height:12px;margin:0;background:none;border:solid var(--acc);border-width:0 4px 4px 0;transform:rotate(45deg);box-sizing:border-box}
+.menu .abre:not([aria-expanded=true]) .mas:after{display:none}
