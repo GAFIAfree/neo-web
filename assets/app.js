@@ -485,7 +485,7 @@
     function plano(c, q) {
       var sw = c.width, sh = c.height, P = q.map(function (p) { return [p[0] * sw, p[1] * sh]; });
       function L(a, b) { return Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]); }
-      var w = Math.max(L(0, 1), L(3, 2)), h = Math.max(L(0, 3), L(1, 2)), kk = Math.min(1, 1800 / Math.max(w, h)); w = Math.max(8, Math.round(w * kk)); h = Math.max(8, Math.round(h * kk));
+      var w = Math.max(L(0, 1), L(3, 2)), h = Math.max(L(0, 3), L(1, 2)), kk = Math.min(1, 2400 / Math.max(w, h)); w = Math.max(8, Math.round(w * kk)); h = Math.max(8, Math.round(h * kk));
       var x0 = P[0][0], y0 = P[0][1], x1 = P[1][0], y1 = P[1][1], x2 = P[2][0], y2 = P[2][1], x3 = P[3][0], y3 = P[3][1];
       var dx1 = x1 - x2, dx2 = x3 - x2, sx = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, sy = y0 - y1 + y2 - y3, den = dx1 * dy2 - dx2 * dy1 || 1e-9;
       var g = (sx * dy2 - dx2 * sy) / den, hh = (dx1 * sy - sx * dy1) / den, a = x1 - x0 + g * x1, b = x3 - x0 + hh * x3, dd = y1 - y0 + g * y1, e = y3 - y0 + hh * y3;
@@ -512,7 +512,7 @@
       }
       function pasa(A, Z, f) { for (j = 0; j < gh; j++) for (i = 0; i < gw; i++) for (c3 = 0; c3 < 3; c3++) { var v = f ? 0 : 0, q = 0, a, e; for (a = -1; a <= 1; a++) for (e = -1; e <= 1; e++) { var jj = j + a, ii = i + e; if (jj < 0 || ii < 0 || jj >= gh || ii >= gw) continue; var t = A[(jj * gw + ii) * 3 + c3]; if (f) { if (t > v) v = t; } else { v += t; q++; } } Z[(j * gw + i) * 3 + c3] = f ? v : v / q; } }
       pasa(G, T, 1); pasa(T, G, 0); pasa(G, T, 0);   // el máximo borra letras y logos; dos suavizados quitan los escalones
-      var lut = new Uint8ClampedArray(256), lo = .30, hi = .90; for (i = 0; i < 256; i++) { var nv = i / 200; lut[i] = nv <= lo ? 0 : nv >= hi ? 255 : 255 * Math.pow((nv - lo) / (hi - lo), 1.2); }
+      var lut = new Uint8ClampedArray(256), lo = .30, hi = .97; for (i = 0; i < 256; i++) { var nv = i / 200; lut[i] = nv <= lo ? 0 : nv >= hi ? 255 : 255 * Math.pow((nv - lo) / (hi - lo), 2.1); }   // 21/12: antes cortaba en .90 y borraba el lápiz
       for (y = 0, k = 0; y < h; y++) { var gy = (y + .5) / B - .5; if (gy < 0) gy = 0; else if (gy > gh - 1) gy = gh - 1; var y0 = gy | 0, y1 = Math.min(gh - 1, y0 + 1), fy = gy - y0;
         for (x = 0; x < w; x++, k += 4) { var gx = (x + .5) / B - .5; if (gx < 0) gx = 0; else if (gx > gw - 1) gx = gw - 1; var x0 = gx | 0, x1 = Math.min(gw - 1, x0 + 1), fx = gx - x0, p00 = (y0 * gw + x0) * 3, p10 = (y0 * gw + x1) * 3, p01 = (y1 * gw + x0) * 3, p11 = (y1 * gw + x1) * 3;
           for (c3 = 0; c3 < 3; c3++) { var bg = (T[p00 + c3] * (1 - fx) + T[p10 + c3] * fx) * (1 - fy) + (T[p01 + c3] * (1 - fx) + T[p11 + c3] * fx) * fy, ix = (D[k + c3] / (bg || 1) * 200) | 0; D[k + c3] = lut[ix > 255 ? 255 : ix]; } } }
@@ -559,11 +559,20 @@
       else { pista(S.n >= 3 ? 'Escaneando… No te muevas' : 'No te muevas'); if (S.n >= 8) dispara(); }
     }
     function dispara() {
-      if (S.ocupado || !S.v.videoWidth) return; S.ocupado = true;
-      var w = S.v.videoWidth, h = S.v.videoHeight, k = Math.min(1, 2600 / Math.max(w, h)), c = d.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
-      c.getContext('2d', { willReadFrequently: true }).drawImage(S.v, 0, 0, c.width, c.height);
-      try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
-      apaga(); toma(c);
+      if (S.ocupado || !S.v.videoWidth) return; S.ocupado = true; pista('Haciendo la foto…');
+      var mio = S, hecho = false, tr = S.ms && S.ms.getVideoTracks()[0], reloj;
+      function lienzo(src, w, h) { var k = Math.min(1, 3200 / Math.max(w, h)), c = d.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d', { willReadFrequently: true }).drawImage(src, 0, 0, c.width, c.height); return c; }
+      function fin(c) { if (hecho || S !== mio) return; hecho = true; clearTimeout(reloj); try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {} apaga(); toma(c); }
+      function deVideo() { if (!hecho && S === mio && S.v.videoWidth) fin(lienzo(S.v, S.v.videoWidth, S.v.videoHeight)); }
+      // foto de verdad (todos los megapíxeles), sin flash; si el teléfono no la da en 3 s, vale el fotograma del vídeo
+      try {
+        if (tr && window.ImageCapture && window.createImageBitmap) {
+          reloj = setTimeout(deVideo, 3000);
+          new ImageCapture(tr).takePhoto({ fillLightMode: 'off' }).then(function (b) { return createImageBitmap(b); }).then(function (bm) { if (bm.width * bm.height > S.v.videoWidth * S.v.videoHeight) fin(lienzo(bm, bm.width, bm.height)); else deVideo(); }).catch(deVideo);
+          return;
+        }
+      } catch (e) {}
+      deVideo();
     }
     function toma(c) {
       S.orig = c; S.giro = 0; var q = detecta(c, c.width, c.height, Math.min(720, c.width));
@@ -609,7 +618,7 @@
         else if (a === 'esq') esquinas();
         else if (a === 'listo') revela();
         else if (a === 'otra') { if (S.fijo) cierra(); else enciende(); }
-        else if (a === 'usa') { S.sal = { mini: sale(S.fin, 420, .74), grande: sale(S.fin, 1700, .85), recortado: true }; cierra(); }
+        else if (a === 'usa') { S.sal = { mini: sale(S.fin, 420, .74), grande: sale(S.fin, 2200, .85), recortado: true }; cierra(); }
       });
       var zona = c.querySelector('.esc-esq');
       zona.addEventListener('pointerdown', function (e) { var h = e.target.closest('i[data-h]'); if (!h) return; e.preventDefault(); try { h.setPointerCapture(e.pointerId); } catch (x) {} S.arr = +h.dataset.h; });
