@@ -192,7 +192,7 @@
   var ACC = (function () {
     var listo = null, V = '10.14.1', visto = false, pant = '', ult = '';
     function activo() {
-      try { if (/[?&]acceso=nuevo\b/.test(location.search)) sessionStorage.setItem('neo-acc', '1'); else if (/[?&]acceso=viejo\b/.test(location.search)) sessionStorage.removeItem('neo-acc'); return sessionStorage.getItem('neo-acc') === '1'; } catch (e) { return false; }
+      try { if (/[?&]acceso=nuevo\b/.test(location.search)) localStorage.setItem('neo-acc', '1'); else if (/[?&]acceso=viejo\b/.test(location.search)) localStorage.removeItem('neo-acc'); return localStorage.getItem('neo-acc') === '1'; } catch (e) { return false; }
     }
     function carga() {   // promesa con el acceso de Firebase ya preparado; las librerías solo se descargan cuando hacen falta
       if (listo) return listo;
@@ -228,7 +228,7 @@
       return '';
     }
     var G = '<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true" style="vertical-align:-3px;margin-right:8px"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72a5.4 5.4 0 0 1 0-3.44V4.95H.96a9 9 0 0 0 0 8.1l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A8.97 8.97 0 0 0 9 0 9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>';
-    var OJO = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path data-raya d="M4 4l16 16" style="display:none"/></svg>';
+    var OJO = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path data-raya d="M4 4l16 16"/></svg>';
     function ojos() {   // el «ojito» (21/12, pedido por Gustavo): cada casilla de clave lleva un botón para ver lo que se está escribiendo
       [].forEach.call(emp.querySelectorAll('[data-acc] input[type=password], [data-entra] input[type=password]'), function (i) {
         var l = i.parentNode; if (l.querySelector('[data-acc-ojo]')) return; l.style.position = 'relative'; i.style.paddingRight = '46px';
@@ -322,7 +322,7 @@
       emp.addEventListener('submit', function (e) { var f = e.target; if (f.hasAttribute && f.hasAttribute('data-acc')) { e.preventDefault(); e.stopImmediatePropagation(); manda(f); } }, true);
       emp.addEventListener('click', function (e) {
         var oj = e.target.closest('[data-acc-ojo]');
-        if (oj) { e.preventDefault(); var ip = oj.parentNode.querySelector('input'), ve = ip.type === 'password'; ip.type = ve ? 'text' : 'password'; oj.querySelector('[data-raya]').style.display = ve ? '' : 'none'; oj.setAttribute('aria-label', ve ? 'Ocultar la clave' : 'Ver la clave'); oj.style.opacity = ve ? '1' : '.7'; return; }
+        if (oj) { e.preventDefault(); var ip = oj.parentNode.querySelector('input'), ve = ip.type === 'password'; ip.type = ve ? 'text' : 'password'; oj.querySelector('[data-raya]').style.display = ve ? 'none' : ''; oj.setAttribute('aria-label', ve ? 'Ocultar la clave' : 'Ver la clave'); oj.style.opacity = ve ? '1' : '.7'; return; }
         var b = e.target.closest('[data-acc-b]'); if (b) { e.preventDefault(); pulsa(b); } else if (e.target.closest('[data-acc-mia]')) pMia(); });
     }
     return { activo: activo, entra: pEntra, sale: sale, engancha: engancha, falta: falta, ojos: ojos };
