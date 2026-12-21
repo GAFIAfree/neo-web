@@ -635,12 +635,60 @@
       _: { detecta: detecta, plano: plano, mejora: mejora }
     };
   })();
-  function subeDoc(ob, t) {   // factura o albarán ya escaneado: a la lista y a Drive. El script lee de quién es y qué es, y lo deja en la carpeta de ese proveedor (la crea si no existe)
+  // LECTOR CON IA (21/12, pedido por Gustavo): el albarán o la factura se le enseña a Gemini (Firebase AI Logic, proyecto neo-contigo, nivel gratuito)
+  // y devuelve de quién es, qué es, su fecha y sus líneas de material, también si están escritas a mano. Sin precios: aquí no se apuntan.
+  // Si la IA no responde (sin cobertura, cuota agotada), queda lo que lea el script de Drive, que solo entiende letra impresa.
+  var IA = (function () {
+    var V = '13.5.1', listo = null, MODELOS = ['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+    var PIDE = 'Eres el administrativo de una empresa de reformas española (NEO DISTRIBUCIONES 2.0 S.L., nombre comercial NEO Contigo). Esta imagen es una factura o un albarán de un proveedor de materiales. Puede estar impreso, escrito a mano o las dos cosas. ' +
+      'Devuelve SOLO un JSON con: "proveedor" (nombre comercial corto de quien EMITE el documento, sin S.L. ni S.A.; nunca NEO, que es el cliente; "" si no se ve), "clase" ("Factura" o "Albarán"; si no lo dice y no lleva importes, "Albarán"), ' +
+      '"fecha" (AAAA-MM-DD, o "" si no se lee con seguridad), "numero" (número del documento o ""), y "lineas": una por cada material o servicio entregado, con "cantidad" (número; 1 si no la pone), "unidad" (ud, sacos, m2, kg… o "") y "concepto" (el texto tal cual, corrigiendo solo erratas evidentes). ' +
+      'No incluyas precios, importes, totales, direcciones, teléfonos ni firmas. No inventes: si una línea no se lee, no la pongas.';
+    function carga() {
+      if (listo) return listo;
+      var trae = new Function('u', 'return import(u)');   // así un navegador antiguo no se atraganta con todo el archivo
+      listo = Promise.all([trae('https://www.gstatic.com/firebasejs/' + V + '/firebase-app.js'), trae('https://www.gstatic.com/firebasejs/' + V + '/firebase-ai.js')]).then(function (m) {
+        var A = m[0], I = m[1], app; try { app = A.getApp('neo-ia'); } catch (e) { app = A.initializeApp(FB, 'neo-ia'); }
+        return { I: I, ai: I.getAI(app, { backend: new I.GoogleAIBackend() }) };
+      }).catch(function (e) { listo = null; throw e; });
+      return listo;
+    }
+    function pide(x, b64, k) {
+      var mod = x.I.getGenerativeModel(x.ai, { model: MODELOS[k], generationConfig: { responseMimeType: 'application/json', temperature: 0 } });
+      return mod.generateContent([PIDE, { inlineData: { data: b64, mimeType: 'image/jpeg' } }]).then(function (r) { return r.response.text(); })
+        .catch(function (e) { if (k + 1 < MODELOS.length && /not found|404|not supported|unavailable|503|429|quota/i.test(String(e && e.message))) return pide(x, b64, k + 1); throw e; });
+    }
+    function lee(dataUrl) {   // promesa: { proveedor, clase, fecha, numero, lineas: [{ q, u, c }] } o null
+      var b64 = String(dataUrl || '').replace(/^data:image\/jpeg;base64,/, ''), corta = new Promise(function (ok) { setTimeout(function () { ok(null); }, 40000); });
+      var va = carga().then(function (x) { return pide(x, b64, 0); }).then(function (t) {
+        var j = JSON.parse(String(t).replace(/^```(?:json)?\s*|\s*```$/g, ''));
+        return { proveedor: String(j.proveedor || '').replace(/\s+/g, ' ').trim().slice(0, 40), clase: /factura/i.test(j.clase || '') ? 'Factura' : 'Albarán', fecha: /^\d{4}-\d{2}-\d{2}$/.test(j.fecha || '') ? j.fecha : '', numero: String(j.numero || '').slice(0, 30),
+          lineas: (j.lineas || []).map(function (l) { return { q: +l.cantidad || 1, u: String(l.unidad || '').slice(0, 12), c: String(l.concepto || '').replace(/\s+/g, ' ').trim().slice(0, 80) }; }).filter(function (l) { return l.c.length > 2; }).slice(0, 60) };
+      }).catch(function (e) { try { console.warn('IA', e && e.message); } catch (z) {} return null; });
+      return Promise.race([va, corta]);
+    }
+    return { lee: lee };
+  })();
+  function subeDoc(ob, t) {   // factura o albarán ya escaneado: a la lista y a Drive. Lo leen a la vez la IA (también manuscritos) y el script, que además lo guarda en la carpeta de su proveedor (la crea si no existe)
     var dd = { f: HOY, p: '', k: 'Albarán', s: t.mini, dr: 'sube' }; (ob.docs = ob.docs || []).unshift(dd); AB.d = true; repinta();
-        var corta = window.AbortController ? new AbortController() : null, reloj = setTimeout(function () { if (corta) corta.abort(); }, 60000);
-        fetch(GAS, { method: 'POST', body: JSON.stringify({ clave: 'neo-pruebas-2026', tipo: 'docs', obra: ob.id, auto: 1, proveedor: 'Sin clasificar', clase: 'Albarán', datos: t.grande }), signal: corta ? corta.signal : undefined })
-          .then(function (q) { return q.json(); }).then(function (j) { clearTimeout(reloj); dd.dr = j.ok ? 'ok' : 'no'; if (j.id) dd.id = j.id; if (j.url) dd.url = j.url; if (j.nombre) dd.dn = j.nombre; if (j.ok) { dd.p = uni(j.proveedor) || 'Sin clasificar'; if (j.clase) dd.k = uni(j.clase) === 'Factura' ? 'Factura' : 'Albarán'; } (j.lineas || []).forEach(function (l) { if (!l || !l.c) return; var c = String(l.c); try { c = decodeURIComponent(escape(c)); } catch (z) {} c = c.slice(0, 80); if (ob.gastos.some(function (g) { return g.f === dd.f && String(g.c).toLowerCase() === c.toLowerCase(); })) return; ob.gastos.push({ f: dd.f, c: c, q: +l.q || '', u: String(l.u || '').slice(0, 12), pu: '', e: null, rev: 1, de: dd.p }); }); dd.nl = (j.lineas || []).length; repinta(); })
-          .catch(function () { clearTimeout(reloj); dd.dr = 'no'; if (!dd.p) dd.p = 'Sin clasificar'; repinta(); });
+    var corta = window.AbortController ? new AbortController() : null, reloj = setTimeout(function () { if (corta) corta.abort(); }, 60000);
+    var sube = fetch(GAS, { method: 'POST', body: JSON.stringify({ clave: 'neo-pruebas-2026', tipo: 'docs', obra: ob.id, auto: 1, proveedor: 'Sin clasificar', clase: 'Albarán', datos: t.grande }), signal: corta ? corta.signal : undefined })
+      .then(function (q) { return q.json(); }).catch(function () { return null; });
+    Promise.all([sube, IA.lee(t.grande)]).then(function (r) {
+      var j = r[0] || {}, ia = r[1]; clearTimeout(reloj);
+      dd.dr = j.ok ? 'ok' : 'no'; if (j.id) dd.id = j.id; if (j.url) dd.url = j.url; if (j.nombre) dd.dn = j.nombre;
+      var ps = j.ok ? uni(j.proveedor) : '', dudoso = !ps || /^sin (identificar|clasificar)$/i.test(ps), nuevoS = j.nuevo;
+      dd.p = dudoso ? ((ia && ia.proveedor) || ps || 'Sin clasificar') : ps;                       // manda la carpeta que ya existía; si el script no supo, lo que diga la IA
+      if (!dudoso && nuevoS && ia && ia.proveedor) dd.p = ia.proveedor;                            // proveedor nuevo para los dos: el nombre más limpio es el de la IA
+      dd.k = ia ? ia.clase : (j.clase ? (uni(j.clase) === 'Factura' ? 'Factura' : 'Albarán') : dd.k);
+      if (ia && ia.fecha && ia.fecha <= HOY && ia.fecha >= '2020-01-01') dd.f = ia.fecha;
+      if (ia && ia.numero) dd.n = ia.numero;
+      var ls = ia && ia.lineas.length ? ia.lineas : (j.lineas || []).map(function (l) { return { q: +l.q || '', u: String(l.u || ''), c: uni(l.c) }; });
+      ls.forEach(function (l) { if (!l || !l.c) return; var c = String(l.c).slice(0, 80); if (ob.gastos.some(function (g) { return g.f === dd.f && String(g.c).toLowerCase() === c.toLowerCase(); })) return; ob.gastos.push({ f: dd.f, c: c, q: l.q || '', u: String(l.u || '').slice(0, 12), pu: '', e: null, rev: 1, de: dd.p }); });
+      dd.nl = ls.length; if (ls.length) AB.g = 1;
+      if (j.ok && dd.id && (dd.p !== ps || dd.k !== (uni(j.clase) === 'Factura' ? 'Factura' : 'Albarán'))) mueveDoc(ob, dd);   // en Drive, a la carpeta y con el nombre definitivos
+      repinta();
+    });
   }
   function uni(t) { t = String(t || ''); try { t = decodeURIComponent(escape(t)); } catch (z) {} return t; }   // el script devuelve los acentos a su manera
   function mueveDoc(ob, x) {   // se ha corregido a mano el proveedor o la clase: el archivo cambia de carpeta y de nombre en Drive
@@ -804,7 +852,7 @@
     var cDoc = '<form class="emp-f emp-docf" data-docf><label class="emp-b emp-docb"><input type="file" accept="image/*" capture="environment" data-docscan>Escanear factura o albarán</label><p class="cli-nota" data-aviso hidden></p></form>' +   // 21/12: sin preguntar nada antes; de quién es y qué es se lee del propio documento
       (dcs.length ? '' : '<p class="emp-pn">Escanea y listo: la app lee de quién es, lo guarda en Drive en la carpeta de ese proveedor y apunta sus materiales.</p>') +
       '<ul class="emp-l">' + dcs.map(function (x, k) { return [x, k]; }).sort(function (a, b) { var fa = a[0].f || '', fb = b[0].f || ''; return fa === fb ? b[1] - a[1] : fa < fb ? 1 : -1; }).map(function (a) { var x = a[0], k = a[1];
-        return '<li class="emp-x"><span class="mono">' + fe('data-x="docs:' + k + ':f"', x.f, 'fecha') + '</span><span>' + (x.s ? '<img src="' + src(x.s) + '" alt="">' : '') + '<span class="emp-xc">' + txt('docs', k, 'p', x.p, 'Proveedor') + '<span class="emp-xo">' + ops('docs', k, 'k', x.k, ['Factura', 'Albarán']) + '<small class="emp-dr ' + (x.dr || '') + '">' + ({ sube: 'Leyendo y subiendo…', ok: 'En Drive ✓', no: 'No ha subido a Drive' }[x.dr] || '') + '</small>' + (x.url ? '<a class="emp-ver" href="' + esc(x.url) + '" target="_blank" rel="noopener">Ver</a>' : '') + '</span></span></span>' + quita('docs:' + k, 'data-quita') + '</li>'; }).join('') + '</ul>';
+        return '<li class="emp-x"><span class="mono">' + fe('data-x="docs:' + k + ':f"', x.f, 'fecha') + '</span><span>' + (x.s ? '<img src="' + src(x.s) + '" alt="">' : '') + '<span class="emp-xc">' + txt('docs', k, 'p', x.p, 'Proveedor') + '<span class="emp-xo">' + ops('docs', k, 'k', x.k, ['Factura', 'Albarán']) + '<small class="emp-dr ' + (x.dr || '') + '">' + ({ sube: 'Leyendo y subiendo…', ok: 'En Drive ✓', no: 'No ha subido a Drive' }[x.dr] || '') + (x.dr !== 'sube' && x.nl != null ? ' · ' + (x.nl ? x.nl + (x.nl === 1 ? ' material apuntado' : ' materiales apuntados') : 'sin materiales leídos') : '') + '</small>' + (x.url ? '<a class="emp-ver" href="' + esc(x.url) + '" target="_blank" rel="noopener">Ver</a>' : '') + '</span></span></span>' + quita('docs:' + k, 'data-quita') + '</li>'; }).join('') + '</ul>';
     var dz = o.diario || {}, fdd = Object.keys(dz).filter(function (f) { return dz[f].f && dz[f].f.length; }).sort().reverse(), nfo = suma(fdd, function (f) { return dz[f].f.length; });
     var cFot = '<p class="emp-dos emp-fsube"><label class="emp-b"><input type="file" accept="image/*" multiple data-fotosdia>Subir fotos de hoy</label></p>' +
       (fdd.length ? '' : '<p class="emp-pn">Aquí se guardan las fotos del día a día de la obra, ordenadas por fecha.</p>') +
