@@ -1300,3 +1300,7 @@ form label.falta input::placeholder{color:#D5281F}
 /* 21/12 · menú: plegado, una «v» hacia abajo; abierto, el «−» que titila en rojo (como todos los desplegables de la app). Los «+» de las fotos no cambian. */
 .menu .abre:not([aria-expanded=true]) .mas:before{left:3px;top:1px;width:12px;height:12px;margin:0;background:none;border:solid var(--acc);border-width:0 4px 4px 0;transform:rotate(45deg);box-sizing:border-box}
 .menu .abre:not([aria-expanded=true]) .mas:after{display:none}
+
+/* 21/12 · selectores desplegables de toda la web: plegado, una «v» hacia abajo; abierto, un «−» que titila en rojo */
+.sel .sel-b i,.sel-b i{background:none!important;width:11px!important;height:11px!important;border:solid var(--guia,var(--acc));border-width:0 3px 3px 0;transform:rotate(45deg)!important;margin:-5px 6px 0 3px!important;transition:none!important;box-sizing:border-box}
+.sel.ab .sel-b i{border:0;transform:none!important;width:17px!important;height:3.5px!important;margin:0 4px 0 0!important;background:var(--guia,var(--acc))!important;animation:titila 1.1s ease-in-out infinite}
