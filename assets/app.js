@@ -241,6 +241,237 @@
       return { x: X0 / k, y: Y0 / k, w: (X1 - X0) / k, h: (Y1 - Y0) / k };
     } catch (e) { return null; }
   }
+  // ESCÁNER DE DOCUMENTOS (21/12, pedido por Gustavo: «como el de Google Drive»). La cámara se abre dentro de la app, un marco azul sigue al papel
+  // (no a la mesa), dispara sola cuando el papel está quieto y enseña el documento ya recortado, enderezado y limpio, listo para subir.
+  // Todo se hace en el teléfono, sin librerías: se busca la mancha clara mayor (el papel), su casco y el cuadrilátero de más área dentro de él.
+  // Si el papel no destaca de la mesa (mesa blanca), no hay marco: se dispara a mano y se ajustan las cuatro esquinas con el dedo.
+  var ESC = (function () {
+    var S = null, puesto = false, sinCam = false, lz = d.createElement('canvas'), lx = lz.getContext('2d', { willReadFrequently: true });
+    var CSS = '.esc{position:fixed;inset:0;z-index:99999;background:#160E03;color:#EDE6DA;display:flex;flex-direction:column;font:500 15px Sora,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}' +
+      '.esc button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+      '.esc-top{display:flex;align-items:center;justify-content:space-between;padding:max(10px,env(safe-area-inset-top)) 10px 8px}.esc-top b{font-weight:600;font-size:17px}.esc-top button{min-width:48px;height:48px;font-size:22px;border-radius:50%}.esc-top button[data-e=luz]{font-size:14px;font-weight:600}.esc-top button.on{background:#EDE6DA;color:#160E03}' +
+      '.esc-zona{flex:1;min-height:0;position:relative;overflow:hidden}.esc-zona>div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.esc-zona>div[hidden]{display:none}' +
+      '.esc-marco{position:relative;flex:none}.esc-marco video,.esc-marco canvas,.esc-marco svg{position:absolute;inset:0;width:100%;height:100%;display:block}.esc-marco svg{overflow:visible;pointer-events:none}' +
+      '.esc-marco polygon{fill:rgba(47,107,255,.14);stroke:#2F6BFF;stroke-width:4;stroke-linejoin:round;vector-effect:non-scaling-stroke}.esc-marco polygon.ya{stroke:#39D98A;fill:rgba(57,217,138,.16)}' +
+      '.esc-pista{position:absolute;left:50%;top:14px;transform:translateX(-50%);margin:0;padding:10px 18px;border-radius:999px;background:rgba(16,16,16,.78);font-size:15px;white-space:nowrap;pointer-events:none}' +
+      '.esc-rev canvas{max-width:calc(100% - 24px);max-height:calc(100% - 24px);box-shadow:0 6px 30px rgba(0,0,0,.6);background:#EDE6DA}' +
+      '.esc-esq i{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid #2F6BFF;background:rgba(255,255,255,.35);box-sizing:border-box;touch-action:none}' +
+      '.esc-pie{padding:12px 14px max(14px,env(safe-area-inset-bottom))}.esc-pie>div{display:flex;flex-direction:column;align-items:center;gap:12px}.esc-pie>div[hidden]{display:none}.esc-pie p{margin:0;text-align:center;opacity:.85}' +
+      '.esc-disp{width:76px;height:76px;border-radius:50%;border:4px solid #EDE6DA!important;padding:0;position:relative}.esc-disp:after{content:"";position:absolute;inset:5px;border-radius:50%;background:#EDE6DA}.esc-disp:active:after{inset:9px}' +
+      '.esc-modo{display:flex;background:#342919;border-radius:999px;padding:3px}.esc-modo button{padding:9px 16px;border-radius:999px;font-size:14px}.esc-modo button.on{background:#F0E8DB;color:#160E03;font-weight:600}' +
+      '.esc-fila{display:flex;gap:10px;width:100%;max-width:520px;justify-content:center}.esc-fila button{flex:1;padding:13px 10px;border-radius:999px;font-weight:600;border:1.5px solid rgba(255,255,255,.55)!important}' +
+      '.esc-fila button.on{background:rgba(47,107,255,.28);border-color:#2F6BFF!important}.esc-fila button.esc-b1{background:#EDE6DA;color:#160E03;border-color:#EDE6DA!important}';
+
+    function cr(o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }
+    function area(P) { var s = 0, i, n = P.length; for (i = 0; i < n; i++) s += P[i][0] * P[(i + 1) % n][1] - P[(i + 1) % n][0] * P[i][1]; return Math.abs(s) / 2; }
+    function casco(P) {
+      P.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }); var h = [], i, t;
+      for (i = 0; i < P.length; i++) { while (h.length >= 2 && cr(h[h.length - 2], h[h.length - 1], P[i]) <= 0) h.pop(); h.push(P[i]); }
+      t = h.length + 1;
+      for (i = P.length - 2; i >= 0; i--) { while (h.length >= t && cr(h[h.length - 2], h[h.length - 1], P[i]) <= 0) h.pop(); h.push(P[i]); }
+      h.pop(); return h;
+    }
+    // Devuelve { p: [[x, y] × 4] en 0..1, empezando arriba a la izquierda y en el sentido del reloj, borde: el papel se sale de la foto } o null
+    function detecta(src, sw, sh, W) {
+      try {
+        var H = Math.max(8, Math.round(W * sh / sw)), n = W * H, i, j, k, l, x, y;
+        if (lz.width !== W || lz.height !== H) { lz.width = W; lz.height = H; }
+        lx.drawImage(src, 0, 0, W, H);
+        var px = lx.getImageData(0, 0, W, H).data, g = new Uint8Array(n), b = new Uint8Array(n), hi = new Uint32Array(256);
+        for (i = 0, k = 0; i < n; i++, k += 4) { var m = px[k]; if (px[k + 1] < m) m = px[k + 1]; if (px[k + 2] < m) m = px[k + 2]; g[i] = m; }   // «blancura»: el menor de los tres colores
+        for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+          var xa = x ? x - 1 : 0, xb = x < W - 1 ? x + 1 : x, ya = (y ? y - 1 : 0) * W, yb = (y < H - 1 ? y + 1 : y) * W, yc = y * W;
+          hi[b[yc + x] = ((g[ya + xa] + g[ya + x] + g[ya + xb] + g[yc + xa] + g[yc + x] + g[yc + xb] + g[yb + xa] + g[yb + x] + g[yb + xb]) / 9) | 0]++;
+        }
+        var tot = 0, wB = 0, sB = 0, mx = -1, th = 127, mA = 0, mB = 0;   // umbral de Otsu: papel frente a mesa
+        for (i = 0; i < 256; i++) tot += i * hi[i];
+        for (i = 0; i < 256; i++) { wB += hi[i]; if (!wB) continue; var wF = n - wB; if (!wF) break; sB += i * hi[i]; var ma = sB / wB, mf = (tot - sB) / wF, vr = wB * wF * (ma - mf) * (ma - mf); if (vr > mx) { mx = vr; th = i; mA = ma; mB = mf; } }
+        if (mB - mA < 35) return null;   // no hay un papel claro sobre un fondo más oscuro
+        var lab = new Int32Array(n), pila = new Int32Array(n), nl = 0, bl = 0, ba = 0;   // la mancha clara mayor
+        for (i = 0; i < n; i++) {
+          if (lab[i] || b[i] <= th) continue; nl++; var top = 0, ar = 0; pila[top++] = i; lab[i] = nl;
+          while (top) { var p = pila[--top]; ar++; x = p % W;
+            if (x && !lab[p - 1] && b[p - 1] > th) { lab[p - 1] = nl; pila[top++] = p - 1; }
+            if (x < W - 1 && !lab[p + 1] && b[p + 1] > th) { lab[p + 1] = nl; pila[top++] = p + 1; }
+            if (p >= W && !lab[p - W] && b[p - W] > th) { lab[p - W] = nl; pila[top++] = p - W; }
+            if (p < n - W && !lab[p + W] && b[p + W] > th) { lab[p + W] = nl; pila[top++] = p + W; } }
+          if (ar > ba) { ba = ar; bl = nl; }
+        }
+        if (ba < n * .08) return null;
+        var pts = [];
+        for (y = 0; y < H; y++) { var a0 = -1, a1 = -1; for (x = 0, k = y * W; x < W; x++, k++) if (lab[k] === bl) { if (a0 < 0) a0 = x; a1 = x; } if (a0 >= 0) pts.push([a0, y], [a1 + 1, y], [a0, y + 1], [a1 + 1, y + 1]); }
+        var h = casco(pts), ah = area(h);
+        while (h.length > 18) { var mi = 0, mv = Infinity; for (i = 0; i < h.length; i++) { var v = Math.abs(cr(h[(i + h.length - 1) % h.length], h[i], h[(i + 1) % h.length])); if (v < mv) { mv = v; mi = i; } } h.splice(mi, 1); }
+        if (h.length < 4) return null;
+        var q = null, aq = 0, N = h.length;
+        for (i = 0; i < N - 3; i++) for (j = i + 1; j < N - 2; j++) for (k = j + 1; k < N - 1; k++) for (l = k + 1; l < N; l++) { var a = area([h[i], h[j], h[k], h[l]]); if (a > aq) { aq = a; q = [h[i], h[j], h[k], h[l]]; } }
+        if (!q || aq < n * .09 || aq / ah < .9 || ba / aq < .7) return null;   // no es un cuadrilátero limpio y macizo
+        var cx = 0, cy = 0; q.forEach(function (t) { cx += t[0] / 4; cy += t[1] / 4; });
+        q.sort(function (s, t) { return Math.atan2(s[1] - cy, s[0] - cx) - Math.atan2(t[1] - cy, t[0] - cx); });
+        var ini = 0; for (i = 1; i < 4; i++) if (q[i][0] + q[i][1] < q[ini][0] + q[ini][1]) ini = i; q = q.slice(ini).concat(q.slice(0, ini));
+        var lmin = Infinity; for (i = 0; i < 4; i++) lmin = Math.min(lmin, Math.hypot(q[i][0] - q[(i + 1) % 4][0], q[i][1] - q[(i + 1) % 4][1]));
+        if (lmin < Math.min(W, H) * .15) return null;
+        var borde = q.some(function (t) { return t[0] <= 1 || t[1] <= 1 || t[0] >= W - 1 || t[1] >= H - 1; });
+        return { borde: borde, p: q.map(function (t) { return [t[0] / W + (cx - t[0]) / W * .012, t[1] / H + (cy - t[1]) / H * .012]; }) };   // un pelo hacia dentro: fuera el filo de la mesa
+      } catch (e) { return null; }
+    }
+    // La foto, enderezada: el cuadrilátero q (0..1) pasa a ser un rectángulo
+    function plano(c, q) {
+      var sw = c.width, sh = c.height, P = q.map(function (p) { return [p[0] * sw, p[1] * sh]; });
+      function L(a, b) { return Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]); }
+      var w = Math.max(L(0, 1), L(3, 2)), h = Math.max(L(0, 3), L(1, 2)), kk = Math.min(1, 1800 / Math.max(w, h)); w = Math.max(8, Math.round(w * kk)); h = Math.max(8, Math.round(h * kk));
+      var x0 = P[0][0], y0 = P[0][1], x1 = P[1][0], y1 = P[1][1], x2 = P[2][0], y2 = P[2][1], x3 = P[3][0], y3 = P[3][1];
+      var dx1 = x1 - x2, dx2 = x3 - x2, sx = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, sy = y0 - y1 + y2 - y3, den = dx1 * dy2 - dx2 * dy1 || 1e-9;
+      var g = (sx * dy2 - dx2 * sy) / den, hh = (dx1 * sy - sx * dy1) / den, a = x1 - x0 + g * x1, b = x3 - x0 + hh * x3, dd = y1 - y0 + g * y1, e = y3 - y0 + hh * y3;
+      var F = c.getContext('2d').getImageData(0, 0, sw, sh).data, o = d.createElement('canvas'); o.width = w; o.height = h;
+      var ox = o.getContext('2d'), im = ox.createImageData(w, h), D = im.data, i = 0, u, v, X1 = sw - 1.001, Y1 = sh - 1.001;
+      for (v = 0; v < h; v++) { var vv = (v + .5) / h; for (u = 0; u < w; u++, i += 4) {
+        var uu = (u + .5) / w, z = g * uu + hh * vv + 1, X = (a * uu + b * vv + x0) / z - .5, Y = (dd * uu + e * vv + y0) / z - .5;
+        if (X < 0) X = 0; else if (X > X1) X = X1; if (Y < 0) Y = 0; else if (Y > Y1) Y = Y1;
+        var xi = X | 0, yi = Y | 0, fx = X - xi, fy = Y - yi, p = (yi * sw + xi) * 4, r = p + sw * 4, w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
+        D[i] = F[p] * w00 + F[p + 4] * w10 + F[r] * w01 + F[r + 4] * w11; D[i + 1] = F[p + 1] * w00 + F[p + 5] * w10 + F[r + 1] * w01 + F[r + 5] * w11; D[i + 2] = F[p + 2] * w00 + F[p + 6] * w10 + F[r + 2] * w01 + F[r + 6] * w11; D[i + 3] = 255;
+      } }
+      ox.putImageData(im, 0, 0); return o;
+    }
+    // «Mejorar»: se calcula cómo es el papel en cada zona (sombras, luz amarilla) y se divide la foto por él: papel blanco, tinta oscura, colores vivos
+    function mejora(c) {
+      var w = c.width, h = c.height, o = d.createElement('canvas'); o.width = w; o.height = h; var ox = o.getContext('2d'); ox.drawImage(c, 0, 0);
+      var im = ox.getImageData(0, 0, w, h), D = im.data, B = Math.max(8, Math.round(Math.max(w, h) / 40)), gw = Math.ceil(w / B), gh = Math.ceil(h / B), G = new Float32Array(gw * gh * 3), T = new Float32Array(gw * gh * 3), x, y, i, j, k, c3;
+      for (j = 0; j < gh; j++) for (i = 0; i < gw; i++) {
+        var s = 0, nn = 0, xa = i * B, ya = j * B, xb = Math.min(w, xa + B), yb = Math.min(h, ya + B), r = 0, g = 0, b = 0, m = 0;
+        for (y = ya; y < yb; y += 2) for (x = xa; x < xb; x += 2) { k = (y * w + x) * 4; s += D[k] + D[k + 1] + D[k + 2]; nn++; }
+        s /= nn;
+        for (y = ya; y < yb; y += 2) for (x = xa; x < xb; x += 2) { k = (y * w + x) * 4; if (D[k] + D[k + 1] + D[k + 2] >= s) { r += D[k]; g += D[k + 1]; b += D[k + 2]; m++; } }
+        k = (j * gw + i) * 3; G[k] = r / m; G[k + 1] = g / m; G[k + 2] = b / m;
+      }
+      function pasa(A, Z, f) { for (j = 0; j < gh; j++) for (i = 0; i < gw; i++) for (c3 = 0; c3 < 3; c3++) { var v = f ? 0 : 0, q = 0, a, e; for (a = -1; a <= 1; a++) for (e = -1; e <= 1; e++) { var jj = j + a, ii = i + e; if (jj < 0 || ii < 0 || jj >= gh || ii >= gw) continue; var t = A[(jj * gw + ii) * 3 + c3]; if (f) { if (t > v) v = t; } else { v += t; q++; } } Z[(j * gw + i) * 3 + c3] = f ? v : v / q; } }
+      pasa(G, T, 1); pasa(T, G, 0); pasa(G, T, 0);   // el máximo borra letras y logos; dos suavizados quitan los escalones
+      var lut = new Uint8ClampedArray(256), lo = .30, hi = .90; for (i = 0; i < 256; i++) { var nv = i / 200; lut[i] = nv <= lo ? 0 : nv >= hi ? 255 : 255 * Math.pow((nv - lo) / (hi - lo), 1.2); }
+      for (y = 0, k = 0; y < h; y++) { var gy = (y + .5) / B - .5; if (gy < 0) gy = 0; else if (gy > gh - 1) gy = gh - 1; var y0 = gy | 0, y1 = Math.min(gh - 1, y0 + 1), fy = gy - y0;
+        for (x = 0; x < w; x++, k += 4) { var gx = (x + .5) / B - .5; if (gx < 0) gx = 0; else if (gx > gw - 1) gx = gw - 1; var x0 = gx | 0, x1 = Math.min(gw - 1, x0 + 1), fx = gx - x0, p00 = (y0 * gw + x0) * 3, p10 = (y0 * gw + x1) * 3, p01 = (y1 * gw + x0) * 3, p11 = (y1 * gw + x1) * 3;
+          for (c3 = 0; c3 < 3; c3++) { var bg = (T[p00 + c3] * (1 - fx) + T[p10 + c3] * fx) * (1 - fy) + (T[p01 + c3] * (1 - fx) + T[p11 + c3] * fx) * fy, ix = (D[k + c3] / (bg || 1) * 200) | 0; D[k + c3] = lut[ix > 255 ? 255 : ix]; } } }
+      ox.putImageData(im, 0, 0); return o;
+    }
+    function gira(c, veces) { veces = ((veces % 4) + 4) % 4; if (!veces) return c; var o = d.createElement('canvas'), q = veces % 2; o.width = q ? c.height : c.width; o.height = q ? c.width : c.height; var x = o.getContext('2d'); x.translate(o.width / 2, o.height / 2); x.rotate(veces * Math.PI / 2); x.drawImage(c, -c.width / 2, -c.height / 2); return o; }
+    function sale(c, lado, cal) { var k = Math.min(1, lado / Math.max(c.width, c.height)), o = d.createElement('canvas'); o.width = Math.round(c.width * k); o.height = Math.round(c.height * k); var x = o.getContext('2d'); x.fillStyle = '#EDE6DA'; x.fillRect(0, 0, o.width, o.height); x.drawImage(c, 0, 0, o.width, o.height); return o.toDataURL('image/jpeg', cal); }
+
+    function $(s) { return S.caja.querySelector(s); }
+    function pista(t) { if (S.txt !== t) { S.txt = t; $('.esc-pista').textContent = t; } }
+    function puntos(q) { return q ? q.map(function (p) { return Math.round(p[0] * 1000) + ',' + Math.round(p[1] * 1000); }).join(' ') : ''; }
+    function encaja() {   // la imagen, entera y lo más grande posible dentro de la zona
+      if (!S) return; var z = $('.esc-zona'), zw = z.clientWidth, zh = z.clientHeight;
+      [['.esc-cam .esc-marco', S.v.videoWidth / (S.v.videoHeight || 1), 0], ['.esc-esq .esc-marco', S.orig ? S.orig.width / S.orig.height : 1, 30]].forEach(function (a) {
+        var m = $(a[0]), r = a[1] || 1, W = zw - a[2] * 2, H = zh - a[2] * 2, w = W / H > r ? H * r : W; m.style.width = Math.round(w) + 'px'; m.style.height = Math.round(w / r) + 'px'; });
+    }
+    function ve(modo) {
+      S.modo = modo; ['cam', 'rev', 'esq'].forEach(function (m) { $('.esc-' + m).hidden = m !== modo; $('[data-p=' + m + ']').hidden = m !== modo; });
+      $('.esc-top b').textContent = modo === 'cam' ? 'Escanear' : modo === 'rev' ? 'Así queda' : 'Ajustar esquinas'; encaja();
+    }
+    function apaga() { if (!S) return; cancelAnimationFrame(S.raf); if (S.ms) { S.ms.getTracks().forEach(function (t) { t.stop(); }); S.ms = null; } S.v.srcObject = null; S.luz = null; $('[data-e=luz]').hidden = true; $('[data-e=luz]').classList.remove('on'); }
+    function enciende() {
+      S.q = null; S.n = 0; S.vac = 0; S.ocupado = false; S.txt = null; $('.esc-cam polygon').setAttribute('points', ''); pista('Abriendo la cámara…'); ve('cam');
+      var mio = S;
+      navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } } }).then(function (ms) {
+        if (S !== mio || S.modo !== 'cam') { ms.getTracks().forEach(function (t) { t.stop(); }); return; }
+        S.ms = ms; S.v.srcObject = ms; var pl = S.v.play(); if (pl && pl.catch) pl.catch(function () {});
+        try { var tr = ms.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {};
+          if (cap.focusMode && cap.focusMode.indexOf('continuous') >= 0) tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(function () {});
+          if (cap.torch) { S.luz = tr; $('[data-e=luz]').hidden = false; } } catch (e) {}
+        pista('Busca el papel…'); bucle();
+      }).catch(function () { if (S !== mio) return; sinCam = true; var f = S.falla; cierra(); if (f) f(); });
+    }
+    function bucle() { if (!S || S.modo !== 'cam') return; S.raf = requestAnimationFrame(function () { if (!S) return; var t = Date.now(); if (t - S.t0 >= 110 && S.v.videoWidth && S.v.readyState >= 2 && !S.ocupado) { S.t0 = t; paso(); } bucle(); }); }
+    function paso() {
+      if (S.vw !== S.v.videoWidth || S.vh !== S.v.videoHeight) { S.vw = S.v.videoWidth; S.vh = S.v.videoHeight; encaja(); }
+      var q = detecta(S.v, S.vw, S.vh, 240), pol = $('.esc-cam polygon');
+      if (!q) { S.n = 0; S.q = null; if (++S.vac > 3) { pol.setAttribute('points', ''); pista(S.auto ? 'Busca el papel…' : 'Encuadra el papel y pulsa el botón'); } return; }
+      S.vac = 0; pol.setAttribute('points', puntos(q.p));
+      var mv = 1; if (S.q) { mv = 0; q.p.forEach(function (p, i) { mv = Math.max(mv, Math.abs(p[0] - S.q.p[i][0]), Math.abs(p[1] - S.q.p[i][1])); }); }
+      S.q = q; S.n = mv < .02 && !q.borde ? S.n + 1 : 0; pol.classList.toggle('ya', S.auto && S.n >= 3);
+      if (q.borde) pista('Que se vea el papel entero');
+      else if (!S.auto) pista('Pulsa el botón');
+      else { pista(S.n >= 3 ? 'Escaneando… No te muevas' : 'No te muevas'); if (S.n >= 8) dispara(); }
+    }
+    function dispara() {
+      if (S.ocupado || !S.v.videoWidth) return; S.ocupado = true;
+      var w = S.v.videoWidth, h = S.v.videoHeight, k = Math.min(1, 2600 / Math.max(w, h)), c = d.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+      c.getContext('2d', { willReadFrequently: true }).drawImage(S.v, 0, 0, c.width, c.height);
+      try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
+      apaga(); toma(c);
+    }
+    function toma(c) {
+      S.orig = c; S.giro = 0; var q = detecta(c, c.width, c.height, Math.min(720, c.width));
+      var vis = $('.esc-esq canvas'), kv = Math.min(1, 1400 / Math.max(c.width, c.height)); vis.width = Math.round(c.width * kv); vis.height = Math.round(c.height * kv); vis.getContext('2d').drawImage(c, 0, 0, vis.width, vis.height);
+      if (q && !q.borde) { S.quad = q.p; revela(); } else { S.quad = q ? q.p : [[.07, .07], [.93, .07], [.93, .93], [.07, .93]]; esquinas(); }
+    }
+    function revela() { S.base = plano(S.orig, S.quad); S.limpia = null; ve('rev'); pinta(); }
+    function pinta() {
+      var src = S.mej ? (S.limpia = S.limpia || mejora(S.base)) : S.base, g = gira(src, S.giro), c = $('.esc-rev canvas'); c.width = g.width; c.height = g.height; c.getContext('2d').drawImage(g, 0, 0); S.fin = g;
+      $('[data-e=mej]').classList.toggle('on', S.mej);
+    }
+    function esquinas() { ve('esq'); $('.esc-esq polygon').setAttribute('points', puntos(S.quad)); [].forEach.call(S.caja.querySelectorAll('.esc-esq i'), function (h, i) { h.style.left = S.quad[i][0] * 100 + '%'; h.style.top = S.quad[i][1] * 100 + '%'; }); }
+    function atras() { if (S) cierra(true); }
+    function cierra(porAtras) {
+      if (!S) return; var hecho = S.hecho, sal = S.sal; apaga(); window.removeEventListener('popstate', atras); window.removeEventListener('resize', encaja); d.removeEventListener('visibilitychange', oculta);
+      S.caja.remove(); d.documentElement.style.overflow = S.ov; S = null;
+      try { if (!porAtras && history.state && history.state.neoEsc) history.back(); } catch (e) {}
+      if (hecho) hecho(sal || null);
+    }
+    function oculta() { if (S && d.hidden && S.modo === 'cam') cierra(); }   // si se sale de la app con la cámara abierta, se suelta la cámara
+    function monta(hecho, falla) {
+      if (!puesto) { puesto = true; var st = d.createElement('style'); st.textContent = CSS; d.head.appendChild(st); }
+      var c = d.createElement('div'); c.className = 'esc'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'Escanear documento');
+      var svg = '<svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><polygon points=""/></svg>';
+      c.innerHTML = '<div class="esc-top"><button type="button" data-e="x" aria-label="Cerrar">✕</button><b>Escanear</b><button type="button" data-e="luz" hidden>Luz</button></div>' +
+        '<div class="esc-zona"><div class="esc-cam"><div class="esc-marco"><video playsinline muted autoplay></video>' + svg + '</div><p class="esc-pista"></p></div>' +
+        '<div class="esc-rev" hidden><canvas></canvas></div><div class="esc-esq" hidden><div class="esc-marco"><canvas></canvas>' + svg + '<i data-h="0"></i><i data-h="1"></i><i data-h="2"></i><i data-h="3"></i></div></div></div>' +
+        '<div class="esc-pie"><div data-p="cam"><button type="button" class="esc-disp" data-e="foto" aria-label="Hacer la foto"></button><div class="esc-modo"><button type="button" data-e="man">Manual</button><button type="button" data-e="auto" class="on">Captura automática</button></div></div>' +
+        '<div data-p="rev" hidden><div class="esc-fila"><button type="button" data-e="mej">Mejorar</button><button type="button" data-e="gira">Girar</button><button type="button" data-e="esq">Esquinas</button></div><div class="esc-fila"><button type="button" data-e="otra">Repetir</button><button type="button" data-e="usa" class="esc-b1">Usar</button></div></div>' +
+        '<div data-p="esq" hidden><p>Arrastra las esquinas hasta el borde del papel.</p><div class="esc-fila"><button type="button" data-e="otra">Repetir</button><button type="button" data-e="listo" class="esc-b1">Listo</button></div></div></div>';
+      S = { caja: c, hecho: hecho, falla: falla, v: c.querySelector('video'), auto: true, mej: true, giro: 0, t0: 0, modo: 'cam', ov: d.documentElement.style.overflow };
+      d.documentElement.style.overflow = 'hidden'; d.body.appendChild(c);
+      try { history.pushState({ neoEsc: 1 }, ''); } catch (e) {}
+      window.addEventListener('popstate', atras); window.addEventListener('resize', encaja); d.addEventListener('visibilitychange', oculta);
+      c.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-e]'); if (!b || !S) return; var a = b.dataset.e;
+        if (a === 'x') cierra();
+        else if (a === 'foto') dispara();
+        else if (a === 'man' || a === 'auto') { S.auto = a === 'auto'; S.n = 0; $('[data-e=man]').classList.toggle('on', !S.auto); $('[data-e=auto]').classList.toggle('on', S.auto); }
+        else if (a === 'luz') { var on = !b.classList.contains('on'); if (S.luz) S.luz.applyConstraints({ advanced: [{ torch: on }] }).then(function () { b.classList.toggle('on', on); }).catch(function () {}); }
+        else if (a === 'mej') { S.mej = !S.mej; pinta(); }
+        else if (a === 'gira') { S.giro = (S.giro + 1) % 4; pinta(); }
+        else if (a === 'esq') esquinas();
+        else if (a === 'listo') revela();
+        else if (a === 'otra') { if (S.fijo) cierra(); else enciende(); }
+        else if (a === 'usa') { S.sal = { mini: sale(S.fin, 420, .74), grande: sale(S.fin, 1700, .85), recortado: true }; cierra(); }
+      });
+      var zona = c.querySelector('.esc-esq');
+      zona.addEventListener('pointerdown', function (e) { var h = e.target.closest('i[data-h]'); if (!h) return; e.preventDefault(); try { h.setPointerCapture(e.pointerId); } catch (x) {} S.arr = +h.dataset.h; });
+      zona.addEventListener('pointermove', function (e) { if (!S || S.arr == null) return; var r = zona.querySelector('.esc-marco').getBoundingClientRect(), f = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+        S.quad[S.arr] = [f((e.clientX - r.left) / r.width), f((e.clientY - r.top) / r.height)]; var h = zona.querySelectorAll('i')[S.arr]; h.style.left = S.quad[S.arr][0] * 100 + '%'; h.style.top = S.quad[S.arr][1] * 100 + '%'; zona.querySelector('polygon').setAttribute('points', puntos(S.quad)); });
+      ['pointerup', 'pointercancel'].forEach(function (t) { zona.addEventListener(t, function () { if (S) S.arr = null; }); });
+    }
+    return {
+      hay: function () { return !sinCam && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && window.isSecureContext !== false; },
+      abre: function (hecho, falla) { if (S) return; monta(hecho, falla); enciende(); },                       // con la cámara en vivo
+      deImagen: function (im, hecho) {                                                                            // con una foto ya hecha (cámara del teléfono o galería)
+        if (S) return; monta(hecho); S.fijo = true; var k = Math.min(1, 2600 / Math.max(im.width, im.height)), c = d.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        c.getContext('2d', { willReadFrequently: true }).drawImage(im, 0, 0, c.width, c.height); toma(c); },
+      _: { detecta: detecta, plano: plano, mejora: mejora }
+    };
+  })();
+  function docDatos(f) {   // proveedor y clase del formulario de «Facturas y albaranes»; sin proveedor no se escanea
+    var p = (f.elements.p.value || '').replace(/\s+/g, ' ').trim(), av = f.querySelector('[data-aviso]');
+    if (!p) { av.hidden = false; av.innerHTML = '<b>Falta el proveedor.</b> Escríbelo y vuelve a escanear.'; f.elements.p.focus(); return null; }
+    return { p: p, k: f.elements.k.value === 'Albarán' ? 'Albarán' : 'Factura' };
+  }
+  function subeDoc(ob, t, dp, dk) {   // factura o albarán ya escaneado: a la lista y a Drive, en la carpeta de su proveedor
+    var dd = { f: HOY, p: dp, k: dk, s: t.mini, dr: 'sube' }; (ob.docs = ob.docs || []).unshift(dd); AB.d = true; repinta();
+        var corta = window.AbortController ? new AbortController() : null, reloj = setTimeout(function () { if (corta) corta.abort(); }, 60000);
+        fetch(GAS, { method: 'POST', body: JSON.stringify({ clave: 'neo-pruebas-2026', tipo: 'docs', obra: ob.id, proveedor: dp, clase: dk, datos: t.grande }), signal: corta ? corta.signal : undefined })
+          .then(function (q) { return q.json(); }).then(function (j) { clearTimeout(reloj); dd.dr = j.ok ? 'ok' : 'no'; if (j.id) dd.id = j.id; if (j.url) dd.url = j.url; if (j.nombre) dd.dn = j.nombre; (j.lineas || []).forEach(function (l) { if (!l || !l.c) return; var c = String(l.c); try { c = decodeURIComponent(escape(c)); } catch (z) {} c = c.slice(0, 80); if (ob.gastos.some(function (g) { return g.f === dd.f && String(g.c).toLowerCase() === c.toLowerCase(); })) return; ob.gastos.push({ f: dd.f, c: c, q: +l.q || '', u: String(l.u || '').slice(0, 12), pu: '', e: null, rev: 1, de: dd.p }); }); dd.nl = (j.lineas || []).length; repinta(); })
+          .catch(function () { clearTimeout(reloj); dd.dr = 'no'; repinta(); });
+  }
   function tique(file, hecho) {   // una sola lectura del archivo: { mini, grande, recortado }
     var r = new FileReader(); r.onload = function () { var im = new Image(); im.onload = function () {
       var b = cajaPapel(im) || { x: 0, y: 0, w: im.width, h: im.height }, rec = b.w < im.width - 2 || b.h < im.height - 2;
@@ -575,6 +806,12 @@
     var o = D.obras.filter(function (x) { return x.id === abierta; })[0], li = e.target.closest('li[data-dia]');
     var cs = e.target.closest('summary [data-cnn]'); if (cs && cs.closest('details').open) { e.preventDefault(); return; }   // capítulo abierto: tocar su nombre es para corregirlo, no para plegarlo
     var fb = e.target.closest('[data-fe]'); if (fb) { calendario(fb); return; }
+    var ds = e.target.closest('.emp-docb');
+    if (ds && ESC.hay()) {   // escáner propio: marco sobre el papel, disparo solo, recorte y limpieza
+      e.preventDefault(); var dc = docDatos(ds.closest('form')); if (!dc) return;
+      ESC.abre(function (t) { if (t) subeDoc(o, t, dc.p, dc.k); }, function () { var av = emp.querySelector('[data-docf] [data-aviso]'); if (av) { av.hidden = false; av.innerHTML = '<b>No puedo abrir la cámara desde aquí.</b> Toca otra vez y se abrirá la del teléfono.'; } });
+      return;
+    }
     var ub = e.target.closest('[data-udusa],[data-udnueva]');
     if (ub) {   // respuesta a «ya hay una parecida»
       var uq = ub.parentNode, ui2 = uq.parentNode.querySelector('input.emp-ud'), uv = ub.hasAttribute('data-udusa') ? ub.getAttribute('data-udusa') : ui2.value.trim();
@@ -630,14 +867,9 @@
       if (fi === 'presupuesto') ob.presupuesto = num(fv); else if (fi === 'inicio') ob.inicio = /^\d{4}-\d{2}-\d{2}$/.test(fv) ? fv : null; else ob[fi] = fv;
       repinta(); return;
     }
-    if (r.hasAttribute('data-docscan')) {   // factura o albarán: foto, y a Drive en la carpeta de su proveedor
-      var df = r.closest('form'), dp = (df.elements.p.value || '').replace(/\s+/g, ' ').trim(), dk = df.elements.k.value === 'Albarán' ? 'Albarán' : 'Factura', dav = df.querySelector('[data-aviso]');
-      if (!dp) { r.value = ''; dav.hidden = false; dav.innerHTML = '<b>Falta el proveedor.</b> Escríbelo y vuelve a escanear.'; df.elements.p.focus(); return; }
-      if (r.files[0]) tique(r.files[0], function (t) { if (!t) return; var dd = { f: HOY, p: dp, k: dk, s: t.mini, dr: 'sube' }; (ob.docs = ob.docs || []).unshift(dd); AB.d = true; repinta();
-        var corta = window.AbortController ? new AbortController() : null, reloj = setTimeout(function () { if (corta) corta.abort(); }, 60000);
-        fetch(GAS, { method: 'POST', body: JSON.stringify({ clave: 'neo-pruebas-2026', tipo: 'docs', obra: ob.id, proveedor: dp, clase: dk, datos: t.grande }), signal: corta ? corta.signal : undefined })
-          .then(function (q) { return q.json(); }).then(function (j) { clearTimeout(reloj); dd.dr = j.ok ? 'ok' : 'no'; if (j.id) dd.id = j.id; if (j.url) dd.url = j.url; if (j.nombre) dd.dn = j.nombre; (j.lineas || []).forEach(function (l) { if (!l || !l.c) return; var c = String(l.c); try { c = decodeURIComponent(escape(c)); } catch (z) {} c = c.slice(0, 80); if (ob.gastos.some(function (g) { return g.f === dd.f && String(g.c).toLowerCase() === c.toLowerCase(); })) return; ob.gastos.push({ f: dd.f, c: c, q: +l.q || '', u: String(l.u || '').slice(0, 12), pu: '', e: null, rev: 1, de: dd.p }); }); dd.nl = (j.lineas || []).length; repinta(); })
-          .catch(function () { clearTimeout(reloj); dd.dr = 'no'; repinta(); }); });
+    if (r.hasAttribute('data-docscan')) {   // sin cámara en vivo (permiso negado, navegador viejo): la foto del teléfono pasa por el mismo recorte y limpieza
+      var dc = docDatos(r.closest('form')), fl = r.files[0]; r.value = ''; if (!dc || !fl) return;
+      var rd = new FileReader(); rd.onload = function () { var im = new Image(); im.onload = function () { ESC.deImagen(im, function (t) { if (t) subeDoc(ob, t, dc.p, dc.k); }); }; im.src = rd.result; }; rd.readAsDataURL(fl);
       return;
     }
     if (r.hasAttribute('data-fotosdia')) {   // fotos del día: se reducen y entran en la fecha de hoy, firmadas por quien las sube
