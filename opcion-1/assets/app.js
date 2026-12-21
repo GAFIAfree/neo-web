@@ -4,7 +4,9 @@
 (function () {
   'use strict';
   var d = document, SRC = (d.currentScript || {}).src || '', BASE = SRC.replace(/[^/]*$/, ''), IMG = BASE + '../../assets/img/', K = 'neo-app-4';
-  var GENTE = ['Marcos', 'José', 'René', 'Javi', 'David', 'Tony', 'Pablo', 'Luis', 'Andrés', 'Miguel', 'Dani'];   // 20/12: reales José, René, Javi y David; Tony es subcontrata (electricista); el resto, inventados. Oscar ya no está
+  var JEFE = 'Marcos';   // 21/12: no es empleado; no sale en Personal ni cuenta en las medias (en la hoja sigue como referencia)
+  function sinJefe(a) { return (a || []).filter(function (n) { return n !== JEFE; }); }
+  var GENTE = ['José', 'René', 'Javi', 'David', 'Tony', 'Pablo', 'Luis', 'Andrés', 'Miguel', 'Dani'];   // 20/12: reales José, René, Javi y David; Tony es subcontrata (electricista); el resto, inventados. Oscar ya no está
   function iso(x) { x = x || new Date(); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); }
   function semilla() {
     return { obras: [
@@ -353,7 +355,7 @@
     ACC.ojos();   // el ojito, también en la entrada de siempre
   }
   function tarjeta(o) {
-    var g = suma(o.gastos, function (x) { return x.e || 0; }), c = suma(o.huchas, function (x) { return x.e; }), hoy = (o.personal[HOY] || []);
+    var g = suma(o.gastos, function (x) { return x.e || 0; }), c = suma(o.huchas, function (x) { return x.e; }), hoy = sinJefe(o.personal[HOY]);
     return '<button type="button" class="emp-obra" data-abre="' + o.id + '"><b>' + esc(o.nombre) + '</b><span class="mono">' + esc(une([o.lugar, avance(o) + ' %'])) + '</span><div class="barra-total"><i style="width:' + avance(o) + '%"></i></div>' +
       '<dl><div><dt>Gastado</dt><dd>' + eur(g, 1) + '</dd></div><div><dt>Cobrado</dt><dd>' + eur(c, 1) + '</dd></div><div><dt>Por cobrar</dt><dd>' + eur(Math.max(0, (o.presupuesto || 0) - c), 1) + '</dd></div><div><dt>Hoy</dt><dd>' + (hoy.length ? esc(hoy.join(', ')) : 'Nadie') + '</dd></div></dl></button>';
   }
@@ -659,7 +661,7 @@
   var IA = (function () {
     var V = '13.5.1', listo = null, MODELOS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash'], TOPE = [15000, 45000];   // el ligero contesta en 3 s (medido el 21/12); el otro tarda hasta 50 s y solo entra si el ligero falla
     var PIDE = 'Eres el administrativo de una empresa de reformas española (NEO DISTRIBUCIONES 2.0 S.L., nombre comercial NEO Contigo). Esta imagen es una factura o un albarán de un proveedor de materiales. Puede estar impreso, escrito a mano o las dos cosas. ' +
-      'Devuelve SOLO un JSON con: "proveedor" (nombre comercial corto de quien EMITE el documento, sin S.L. ni S.A.; nunca NEO, que es el cliente; "" si no se ve), "clase" ("Factura" o "Albarán"; si no lo dice y no lleva importes, "Albarán"), ' +
+      'Devuelve SOLO un JSON con: "proveedor" (nombre de quien EMITE el documento tal como firma, corto y con su forma jurídica sin puntos si la lleva, por ejemplo "Galapagar SL"; sin lemas ni actividad; nunca NEO, que es el cliente; "" si no se ve), "clase" ("Factura" o "Albarán"; si no lo dice y no lleva importes, "Albarán"), ' +
       '"fecha" (AAAA-MM-DD, o "" si no se lee con seguridad), "numero" (número del documento o ""), y "lineas": una por cada material o servicio entregado, con "cantidad" (número; 1 si no la pone), "unidad" (ud, sacos, m2, kg… o "") y "concepto" (el texto tal cual, corrigiendo solo erratas evidentes). ' +
       'No incluyas precios, importes, totales, direcciones, teléfonos ni firmas. No inventes: si una línea no se lee, no la pongas.';
     function carga() {
@@ -709,12 +711,23 @@
       repinta();
     });
   }
-  function verDoc(ob, x) {   // el documento, a pantalla completa: primero la miniatura y, en cuanto llega, el original de Drive
+  function verDoc(ob, x) {   // el documento, a pantalla completa: primero la miniatura y, en cuanto llega, el original de Drive. Se amplía con dos dedos, se arrastra y el doble toque acerca o aleja
     if (!x) return; var v = d.createElement('div'); v.className = 'emp-visor';
-    v.innerHTML = '<button type="button" aria-label="Cerrar">✕</button><div><img alt="" src="' + src(x.s) + '"></div><p>' + esc((x.k === 'Factura' ? 'Factura' : 'Albarán') + (x.p ? ' · ' + x.p : '')) + (x.id ? ' · <span>cargando el original…</span>' : '') + '</p>';
-    v.addEventListener('click', function (e) { if (e.target === v || e.target.tagName === 'BUTTON') v.remove(); });
+    v.innerHTML = '<button type="button" aria-label="Cerrar">✕</button><div><img alt="" draggable="false" src="' + src(x.s) + '"></div><p>' + esc((x.k === 'Factura' ? 'Factura' : 'Albarán') + (x.p ? ' · ' + x.p : '')) + (x.id ? ' · <span>cargando el original…</span>' : '') + '</p>';
+    var caja = v.querySelector('div'), im = v.querySelector('img'), Z = { s: 1, x: 0, y: 0 }, P = {}, d0 = 0, s0 = 1, ult = 0;
+    function pon() { var mx = caja.clientWidth * (Z.s - 1) / 2, my = caja.clientHeight * (Z.s - 1) / 2; Z.x = Math.max(-mx, Math.min(mx, Z.x)); Z.y = Math.max(-my, Math.min(my, Z.y)); im.style.transform = 'translate(' + Z.x + 'px,' + Z.y + 'px) scale(' + Z.s + ')'; v.setAttribute('data-zoom', Z.s.toFixed(2)); }
+    function dos() { var k = Object.keys(P); return Math.hypot(P[k[0]].x - P[k[1]].x, P[k[0]].y - P[k[1]].y); }
+    caja.addEventListener('pointerdown', function (e) { try { caja.setPointerCapture(e.pointerId); } catch (z) {} P[e.pointerId] = { x: e.clientX, y: e.clientY }; var n = Object.keys(P).length;
+      if (n === 2) { d0 = dos(); s0 = Z.s; ult = 0; }
+      else if (n === 1) { var t = Date.now(); if (t - ult < 320) { if (Z.s > 1.05) { Z.s = 1; Z.x = Z.y = 0; } else { var r = caja.getBoundingClientRect(); Z.s = 3; Z.x = (r.left + r.width / 2 - e.clientX) * 2; Z.y = (r.top + r.height / 2 - e.clientY) * 2; } pon(); ult = 0; } else ult = t; } });
+    caja.addEventListener('pointermove', function (e) { var a = P[e.pointerId]; if (!a) return; var n = Object.keys(P).length, dx = e.clientX - a.x, dy = e.clientY - a.y; P[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (n === 2 && d0) { Z.s = Math.max(1, Math.min(6, s0 * dos() / d0)); pon(); } else if (n === 1 && Z.s > 1) { Z.x += dx; Z.y += dy; if (Math.abs(dx) + Math.abs(dy) > 3) ult = 0; pon(); } });
+    function suelta(e) { delete P[e.pointerId]; if (Object.keys(P).length < 2) d0 = 0; if (Z.s < 1.03) { Z.s = 1; Z.x = Z.y = 0; pon(); } }
+    caja.addEventListener('pointerup', suelta); caja.addEventListener('pointercancel', suelta);
+    caja.addEventListener('wheel', function (e) { e.preventDefault(); Z.s = Math.max(1, Math.min(6, Z.s * (e.deltaY < 0 ? 1.15 : .87))); pon(); }, { passive: false });
+    v.querySelector('button').addEventListener('click', function () { v.remove(); });
     d.body.appendChild(v);
-    if (x.id) fetch(GAS + '?lee=doc&obra=' + encodeURIComponent(ob.id) + '&id=' + encodeURIComponent(x.id) + '&clave=neo-pruebas-2026').then(function (r) { return r.json(); }).then(function (j) { var sp = v.querySelector('span'); if (j.ok && /^data:image\//.test(j.datos || '')) { v.querySelector('img').src = j.datos; if (sp) sp.textContent = 'original'; } else if (sp) sp.textContent = 'copia pequeña'; }).catch(function () { var sp = v.querySelector('span'); if (sp) sp.textContent = 'copia pequeña'; });
+    if (x.id) fetch(GAS + '?lee=doc&obra=' + encodeURIComponent(ob.id) + '&id=' + encodeURIComponent(x.id) + '&clave=neo-pruebas-2026').then(function (r) { return r.json(); }).then(function (j) { var sp = v.querySelector('span'); if (j.ok && /^data:image\//.test(j.datos || '')) { im.src = j.datos; if (sp) sp.textContent = 'original · amplía con dos dedos'; } else if (sp) sp.textContent = 'copia pequeña'; }).catch(function () { var sp = v.querySelector('span'); if (sp) sp.textContent = 'copia pequeña'; });
   }
   function uni(t) { t = String(t || ''); try { t = decodeURIComponent(escape(t)); } catch (z) {} return t; }   // el script devuelve los acentos a su manera
   function mueveDoc(ob, x) {   // se ha corregido a mano el proveedor o la clase: el archivo cambia de carpeta y de nombre en Drive
@@ -775,6 +788,7 @@
   function fila(f, t, e, k, que, leyendo) {
     var edita = que === 'gastos' || que === 'huchas', imp = '';
     if (leyendo && leyendo.lee) imp = '<span class="emp-ley">Leyendo…</span>';
+    else if (que === 'huchas') imp = '<b class="emp-fijo">' + eur(e) + '</b>';
     else if (edita) imp = '<span class="emp-ie"><input class="emp-imp" data-imp="' + que + ':' + k + '" inputmode="decimal" value="' + (e != null ? ncoma(e) : '') + '" placeholder="Importe" aria-label="Importe" size="6"><i>€</i></span>';
     else if (e != null) imp = '<b>' + eur(e) + '</b>';
     if (que === 'gastos') { var x = leyendo && leyendo.g ? leyendo.g : {}, gk = 'data-g="' + k + ':';
@@ -840,16 +854,16 @@
     var o = D.obras.filter(function (x) { return x.id === id; })[0]; if (!o) return lista(); abierta = id; alDia();
     var g = suma(o.gastos, function (x) { return x.e || 0; }), h1 = suma(o.huchas, function (x) { return x.h === 1 ? x.e : 0; }), h2 = suma(o.huchas, function (x) { return x.h === 2 ? x.e : 0; });
     var tel = (o.tel || '').replace(/\D/g, ''), dd = dias(o), gente = {};
-    dd.forEach(function (f) { (o.personal[f] || []).forEach(function (n) { gente[n] = 1; }); });
+    dd.forEach(function (f) { sinJefe(o.personal[f]).forEach(function (n) { gente[n] = 1; }); });
     var cuantos = Object.keys(gente).length;
-    var jornadas = 0, dtrab = 0; dd.forEach(function (f) { var n = (o.personal[f] || []).length; if (n) { jornadas += n; dtrab++; } });   // media de personas por día trabajado (los días sin nadie no cuentan)
+    var jornadas = 0, dtrab = 0; dd.forEach(function (f) { var n = sinJefe(o.personal[f]).length; if (n) { jornadas += n; dtrab++; } });   // media de personas por día trabajado (los días sin nadie no cuentan)
     var cGastos = '<p class="emp-dos emp-fsube"><button type="button" class="emp-b" data-form="fg" aria-expanded="' + !!AB.fg + '">Apuntar material</button></p>' +
       '<form class="emp-f emp-rap" data-mas="gastos"' + (AB.fg ? '' : ' hidden') + '><label class="ancho">Concepto<input name="c" enterkeyhint="next"></label><label>Cantidad<input name="q" inputmode="decimal" placeholder="1" enterkeyhint="next"></label><label>Unidad' + selUd('name="u"', '') + '</label><label>Precio ud<input name="pu" inputmode="decimal" placeholder="0,00" enterkeyhint="next"></label><label>Total<input name="e" inputmode="decimal" placeholder="se calcula solo" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>' +
       '<ul class="emp-l">' + o.gastos.map(function (x, k) { return [x, k]; }).sort(function (a, b) { var fa = a[0].f || '', fb = b[0].f || ''; return fa === fb ? b[1] - a[1] : fa < fb ? 1 : -1; }).map(function (a) {   // lo último, arriba; sin fecha, al final
          var x = a[0]; return fila(x.f, (x.s ? '<img src="' + src(x.s) + '" alt="">' : '') + '<span class="emp-cc"><span class="emp-tx emp-gc" contenteditable="plaintext-only" spellcheck="false" data-edt="' + a[1] + '" aria-label="Concepto">' + esc(x.c) + '</span>' + (x.dr ? '<small class="emp-dr ' + x.dr + '">' + DR[x.dr] + (x.dr === 'ok' && x.e == null ? ' · importe sin leer' + (x.id ? ' <button type="button" class="emp-relee" data-lee="' + a[1] + '">Leer otra vez</button>' : '') : '') + '</small>' : '') + (x.rev ? '<small class="emp-rev">Leído de ' + esc(x.de || 'factura') + ' · <button type="button" class="emp-relee" data-revok="' + a[1] + '">Está bien</button></small>' : '') + '</span>', x.e, a[1], 'gastos', { g: x, lee: x.dr === 'sube' && x.e == null }); }).join('') + '</ul>';
-    var todos = GENTE.concat(Object.keys(gente).concat(o.otros || []).filter(function (n, k, a) { return GENTE.indexOf(n) < 0 && a.indexOf(n) === k; }));   // el equipo, más quien haya venido alguna vez de fuera
+    var todos = GENTE.concat(Object.keys(gente).concat(o.otros || []).filter(function (n, k, a) { return n !== JEFE && GENTE.indexOf(n) < 0 && a.indexOf(n) === k; }));   // el equipo, más quien haya venido alguna vez de fuera
     var cPers = dd.map(function (f) {
-      var hay = o.personal[f] || [], k = 'd:' + f, sab = new Date(f + 'T12:00').getDay() === 6, nin = !hay.length && (!!o.personal[f] || sab);   // «Ninguno»: apuntado así, o sábado sin apuntar (no se trabaja)
+      var hay = sinJefe(o.personal[f]), k = 'd:' + f, sab = new Date(f + 'T12:00').getDay() === 6, nin = !hay.length && (!!o.personal[f] || sab);   // «Ninguno»: apuntado así, o sábado sin apuntar (no se trabaja)
       return '<details class="emp-dia" data-k="' + k + '"' + (AB[k] ? ' open' : '') + '><summary><span>' + fcorta(f) + '</span><b' + (hay.length ? '' : ' class="nadie"') + '>' + (hay.length ? esc(hay.join(', ')) : nin ? 'Ninguno' : 'Sin apuntar') + '</b><i></i></summary><ul class="sel-l" role="listbox" aria-multiselectable="true">' +
         '<li role="option" tabindex="0" data-dia="' + f + '" data-n="" aria-selected="' + nin + '">Ninguno</li>' +
         todos.map(function (n) { return '<li role="option" tabindex="0" data-dia="' + f + '" data-n="' + esc(n) + '" aria-selected="' + (hay.indexOf(n) >= 0) + '">' + esc(n) + '</li>'; }).join('') + '</ul>' +
@@ -861,10 +875,11 @@
       '<form class="emp-fila" data-mas="huchas"><span class="mono">' + fecha(HOY) + '</span><select name="h" aria-label="Hucha"><option value="1">Hucha 1</option><option value="2">Hucha 2</option></select><input name="e" inputmode="decimal" placeholder="0,00" aria-label="Importe" enterkeyhint="done"><button class="btn" type="submit">Guardar</button></form>';
     var cPar = o.partidas.map(function (p, k) {
       var ts = p[2] || [], hechas = ts.filter(function (t) { return t[1] >= 1; }).length, medias = ts.filter(function (t) { return t[1] > 0 && t[1] < 1; }).length, kk = 'q:' + k, totp = suma(ts, peso) || 1;
-      return '<details class="emp-dia emp-par" data-k="' + kk + '"' + (AB[kk] ? ' open' : '') + '><summary><span class="emp-tx" spellcheck="false" data-cnn="' + k + '"' + (AB[kk] ? ' contenteditable="plaintext-only"' : '') + '>' + esc(p[0]) + '</span><b' + (p[1] >= 100 ? ' class="hecha"' : p[1] ? '' : ' class="nadie"') + '>' + p[1] + ' %</b><i></i></summary>' +
-        '<ul class="sel-l" role="listbox" aria-multiselectable="true">' + ts.map(function (t, j) { return '<li role="option" tabindex="0" data-tarea="' + k + ':' + j + '" aria-selected="' + (t[1] >= 1) + '"' + ' style="--pc:' + Math.round((+t[1] || 0) * 100) + '%"><span class="emp-tx" contenteditable="plaintext-only" spellcheck="false" data-tn="' + k + ':' + j + '" aria-label="Nombre de la partida">' + esc(t[0]) + '</span><label class="emp-pcl"><input class="emp-pc" inputmode="numeric" maxlength="3" value="' + Math.round((+t[1] || 0) * 100) + '" data-pc="' + k + ':' + j + '" aria-label="Porcentaje hecho de ' + esc(t[0]) + '"><i>%</i></label>' + (o.real ? '<span class="emp-parte emp-ie"><input class="emp-tp" inputmode="decimal" value="' + ncoma(peso(t)) + '" data-tp="' + k + ':' + j + '" aria-label="Importe de ' + esc(t[0]) + '" size="6"><i>€</i></span>' : '<b class="emp-parte">' + Math.round(peso(t) / totp * 100) + ' %</b>') + quita(k + ':' + j, 'data-quita-t') + (o.real ? '</li>' :
+      return '<details class="emp-dia emp-par" data-k="' + kk + '"' + (AB[kk] ? ' open' : '') + '><summary><span class="emp-tx" spellcheck="false"' + (o.real ? '' : ' data-cnn="' + k + '"' + (AB[kk] ? ' contenteditable="plaintext-only"' : '')) + '>' + esc(p[0]) + '</span><b' + (p[1] >= 100 ? ' class="hecha"' : p[1] ? '' : ' class="nadie"') + '>' + p[1] + ' %</b><i></i></summary>' +
+        '<ul class="sel-l" role="listbox" aria-multiselectable="true">' + ts.map(function (t, j) { return '<li role="option" tabindex="0" data-tarea="' + k + ':' + j + '" aria-selected="' + (t[1] >= 1) + '"' + ' style="--pc:' + Math.round((+t[1] || 0) * 100) + '%"><span class="emp-tx"' + (o.real ? '' : ' contenteditable="plaintext-only" spellcheck="false" data-tn="' + k + ':' + j + '"') + ' aria-label="Nombre de la partida">' + esc(t[0]) + '</span>' + (o.real ? '<b class="emp-parte emp-fijo">' + eur(peso(t)) + '</b>' : '<b class="emp-parte">' + Math.round(peso(t) / totp * 100) + ' %</b>' + quita(k + ':' + j, 'data-quita-t')) +
+          '<label class="emp-pcl emp-pcb"><input type="range" min="0" max="100" step="5" value="' + Math.round((+t[1] || 0) * 20) * 5 + '" data-pc="' + k + ':' + j + '" aria-label="Porcentaje hecho de ' + esc(t[0]) + '"><b>' + Math.round((+t[1] || 0) * 100) + ' %</b></label>' + (o.real ? '</li>' :
           '<label class="emp-peso"><small>Cuánto pesa</small><input type="range" min="1" max="10" step="1" value="' + peso(t) + '" data-peso="' + k + ':' + j + '" aria-label="Peso de ' + esc(t[0]) + '"></label></li>'); }).join('') + '</ul>' +
-        '<form class="emp-f emp-nt" data-mas="tarea" data-p="' + k + '"><label>Añadir a esta partida<input name="t" placeholder="Qué más hay que hacer" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button><span class="emp-bc">' + (AB.conf === 'partidas:' + k ? '' : '<small>Borrar capítulo</small>') + quita('partidas:' + k, 'data-quita') + '</span></form>' +
+        (o.real ? '' : '<form class="emp-f emp-nt" data-mas="tarea" data-p="' + k + '"><label>Añadir a esta partida<input name="t" placeholder="Qué más hay que hacer" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button><span class="emp-bc">' + (AB.conf === 'partidas:' + k ? '' : '<small>Borrar capítulo</small>') + quita('partidas:' + k, 'data-quita') + '</span></form>') +
         '</details>';
     }).join('');
     var cCli = '<ul class="cli-fases emp-res">' + o.partidas.map(function (p) { return '<li class="' + (p[1] >= 100 ? 'hecha' : p[1] ? 'curso' : '') + '"><div><span>' + esc(p[0]) + '</span><b>' + p[1] + ' %</b></div><div class="barra-total"><i style="width:' + p[1] + '%"></i></div></li>'; }).join('') + '</ul><p class="emp-pn">El avance sale de lo que marques en Partidas.</p>' +
@@ -995,7 +1010,8 @@
     return ent.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (dec == null ? '' : ',' + dec);
   }
   emp.addEventListener('input', function (e) {   // importes: se formatean mientras se escribe
-    var c = e.target; if (!c.matches || !c.matches('input[inputmode=decimal]')) return;
+    var c = e.target; if (c.type === 'range' && c.dataset.pc != null) { c.nextElementSibling.textContent = c.value + ' %'; return; }   // la barra del % enseña el número mientras se mueve
+    if (!c.matches || !c.matches('input[inputmode=decimal]')) return;
     var antes = c.value, pos = c.selectionStart == null ? antes.length : c.selectionStart;
     if (e.data === '.' && antes[pos - 1] === '.') antes = antes.slice(0, pos - 1) + ',' + antes.slice(pos);   // punto recién tecleado (teclado sin coma) = coma decimal
     var dig = antes.slice(0, pos).replace(/[^\d,]/g, '').length, v = miles(antes);
@@ -1075,6 +1091,7 @@
       }
     }
     var qt = null, lt = e.target.closest('.emp-peso, .emp-pcl') ? null : e.target.closest('li[data-tarea]');
+    if (lt && lt.querySelector('.emp-fijo')) lt = null;   // obra real: el avance solo se mueve con la barra
     if (lt && e.clientX - lt.getBoundingClientRect().left > 46) lt = null;   // solo el botón de la izquierda; el texto no cambia nada al tocarlo
     if (qt) { var a1 = qt.getAttribute('data-quita-t').split(':'), p1 = o.partidas[+a1[0]]; p1[2].splice(+a1[1], 1); recalcula(p1); repinta(); return; }
     if (lt) { var a2 = lt.getAttribute('data-tarea').split(':'), p2 = o.partidas[+a2[0]], t2 = p2[2][+a2[1]]; t2[1] = t2[1] >= 1 ? 0 : 1; recalcula(p2); repinta(); return; }   // tarea hecha / por hacer: ajusta el % de su partida
@@ -1151,12 +1168,17 @@
   }
   (function () { var st = d.createElement('style'); st.textContent =
     '.emp-dr.sube{color:#C62828!important;font-weight:700;animation:titila 1.1s ease-in-out infinite}' +                                   // «Leyendo y subiendo…», en rojo hasta que termina
-    '[data-emp] .emp-d>summary i,[data-emp] .emp-dia>summary i{background:none;width:11px;height:11px;border:solid var(--g);border-width:0 3px 3px 0;transform:rotate(45deg);margin:-5px 4px 0 3px;transition:none}' +   // plegado: una «v»
-    '[data-emp] .emp-d[open]>summary i,[data-emp] .emp-dia[open]>summary i{border:0;transform:none;width:17px;height:3.5px;margin:0;background:var(--g);animation:titila 1.1s ease-in-out infinite}' +                 // abierto: un «−» que titila, como el del menú
+    '[data-emp] .emp-d>summary i,[data-emp] .emp-dia>summary i{background:none;width:11px;height:11px;border:solid #1F3BFF;border-width:0 3px 3px 0;transform:rotate(45deg);margin:-5px 4px 0 3px;transition:none}' +   // plegado: una «v»
+    '[data-emp] .emp-d[open]>summary i,[data-emp] .emp-dia[open]>summary i{border:0;transform:none;width:17px;height:3.5px;margin:0;background:#1F3BFF;animation:titila 1.1s ease-in-out infinite}' +                    // abierto: un «−» que titila, DEL MISMO COLOR que la «v» (antes salía rojo)
+    '.emp-par .sel-l li{flex-wrap:wrap;cursor:default}.emp-pcb{flex:1 1 100%;display:flex;align-items:center;gap:12px;margin:2px 0 0}.emp-pcb input[type=range]{flex:1;min-width:0;height:28px;accent-color:#1F3BFF;touch-action:pan-y}.emp-pcb b{flex:none;min-width:52px;text-align:right;font-weight:600}' +   // el % hecho, con barra de 5 en 5
+    '.emp-fijo{-webkit-user-select:none;user-select:none;pointer-events:none;white-space:nowrap}' +                                           // importes que solo se ven: el contrato y el dinero ya apuntado
     '.emp-l li.emp-x img[data-docver]{cursor:zoom-in}' +
     '.emp-visor{position:fixed;inset:0;z-index:99998;background:rgba(16,16,16,.95);display:flex;flex-direction:column;color:#fff}.emp-visor button{align-self:flex-end;width:52px;height:52px;margin:max(6px,env(safe-area-inset-top)) 6px 0 0;border:0;background:none;color:#fff;font-size:24px;cursor:pointer}' +
-    '.emp-visor div{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center}.emp-visor img{max-width:100%;max-height:100%;background:#fff}.emp-visor p{margin:0;padding:10px 14px max(14px,env(safe-area-inset-bottom));text-align:center;font:500 14px Sora,system-ui,sans-serif}';
+    '.emp-visor div{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none}.emp-visor img{max-width:100%;max-height:100%;background:#fff;transform-origin:center;-webkit-user-select:none;user-select:none;pointer-events:none}.emp-visor p{margin:0;padding:10px 14px max(14px,env(safe-area-inset-bottom));text-align:center;font:500 14px Sora,system-ui,sans-serif}';
     d.head.appendChild(st); })();
+  (function () { var toca0 = false;   // 21/12 (Gustavo): el proveedor es «Galapagar SL», no «Galapagar»
+    D.obras.forEach(function (o) { (o.docs || []).forEach(function (x) { if (x.p === 'Galapagar') { x.p = 'Galapagar SL'; toca0 = true; if (x.id) mueveDoc(o, x); } }); (o.gastos || []).forEach(function (g) { if (g.de === 'Galapagar') { g.de = 'Galapagar SL'; toca0 = true; } }); });
+    if (toca0) guarda(D); })();
   ACC.engancha();
   dentro() ? lista() : entra();
 })();
