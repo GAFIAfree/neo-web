@@ -438,47 +438,70 @@
       h.pop(); return h;
     }
     // Devuelve { p: [[x, y] × 4] en 0..1, empezando arriba a la izquierda y en el sentido del reloj, borde: el papel se sale de la foto } o null
-    function detecta(src, sw, sh, W) {
+    function detecta(src, sw, sh, W, cen) {
       try {
-        var H = Math.max(8, Math.round(W * sh / sw)), n = W * H, i, j, k, l, x, y;
+        var H = Math.max(8, Math.round(W * sh / sw)), n = W * H, i, k, x, y;
         if (lz.width !== W || lz.height !== H) { lz.width = W; lz.height = H; }
         lx.drawImage(src, 0, 0, W, H);
-        var px = lx.getImageData(0, 0, W, H).data, g = new Uint8Array(n), b = new Uint8Array(n), hi = new Uint32Array(256);
-        for (i = 0, k = 0; i < n; i++, k += 4) { var m = px[k]; if (px[k + 1] < m) m = px[k + 1]; if (px[k + 2] < m) m = px[k + 2]; g[i] = m; }   // «blancura»: el menor de los tres colores
-        for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
-          var xa = x ? x - 1 : 0, xb = x < W - 1 ? x + 1 : x, ya = (y ? y - 1 : 0) * W, yb = (y < H - 1 ? y + 1 : y) * W, yc = y * W;
-          hi[b[yc + x] = ((g[ya + xa] + g[ya + x] + g[ya + xb] + g[yc + xa] + g[yc + x] + g[yc + xb] + g[yb + xa] + g[yb + x] + g[yb + xb]) / 9) | 0]++;
+        var px = lx.getImageData(0, 0, W, H).data, g = new Uint8Array(n), hi = new Uint32Array(256);
+        var ax = Math.min(W - 1, Math.max(0, Math.round((cen ? cen[0] : .5) * W))), ay = Math.min(H - 1, Math.max(0, Math.round((cen ? cen[1] : .5) * H)));
+        function suave(g, hi) {   // media 3×3
+          var b = new Uint8Array(n);
+          for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+            var xa = x ? x - 1 : 0, xb = x < W - 1 ? x + 1 : x, ya = (y ? y - 1 : 0) * W, yb = (y < H - 1 ? y + 1 : y) * W, yc = y * W;
+            var v = ((g[ya + xa] + g[ya + x] + g[ya + xb] + g[yc + xa] + g[yc + x] + g[yc + xb] + g[yb + xa] + g[yb + x] + g[yb + xb]) / 9) | 0; b[yc + x] = v; if (hi) hi[v]++;
+          }
+          return b;
         }
-        var tot = 0, wB = 0, sB = 0, mx = -1, th = 127, mA = 0, mB = 0;   // umbral de Otsu: papel frente a mesa
+        // A · papel claro sobre fondo oscuro: «claridad» (pesa el menor de los tres colores) y umbral de Otsu
+        for (i = 0, k = 0; i < n; i++, k += 4) { var m = px[k], M = m; if (px[k + 1] < m) m = px[k + 1]; else if (px[k + 1] > M) M = px[k + 1]; if (px[k + 2] < m) m = px[k + 2]; else if (px[k + 2] > M) M = px[k + 2]; g[i] = (2 * m + M) / 3; }
+        var b = suave(g, hi), tot = 0, wB = 0, sB = 0, mx = -1, th = 127, mA = 0, mB = 0;
         for (i = 0; i < 256; i++) tot += i * hi[i];
         for (i = 0; i < 256; i++) { wB += hi[i]; if (!wB) continue; var wF = n - wB; if (!wF) break; sB += i * hi[i]; var ma = sB / wB, mf = (tot - sB) / wF, vr = wB * wF * (ma - mf) * (ma - mf); if (vr > mx) { mx = vr; th = i; mA = ma; mB = mf; } }
-        if (mB - mA < 35) return null;   // no hay un papel claro sobre un fondo más oscuro
-        var lab = new Int32Array(n), pila = new Int32Array(n), nl = 0, bl = 0, ba = 0;   // la mancha clara mayor
-        for (i = 0; i < n; i++) {
-          if (lab[i] || b[i] <= th) continue; nl++; var top = 0, ar = 0; pila[top++] = i; lab[i] = nl;
-          while (top) { var p = pila[--top]; ar++; x = p % W;
-            if (x && !lab[p - 1] && b[p - 1] > th) { lab[p - 1] = nl; pila[top++] = p - 1; }
-            if (x < W - 1 && !lab[p + 1] && b[p + 1] > th) { lab[p + 1] = nl; pila[top++] = p + 1; }
-            if (p >= W && !lab[p - W] && b[p - W] > th) { lab[p - W] = nl; pila[top++] = p - W; }
-            if (p < n - W && !lab[p + W] && b[p + W] > th) { lab[p + W] = nl; pila[top++] = p + W; } }
-          if (ar > ba) { ba = ar; bl = nl; }
+        var r = mB - mA >= 35 ? saca(b, th) : null;
+        if (r) return r;
+        // B · escena revuelta (reflejos, otro papel, teclado): se toma el color del papel donde se espera (el centro, o el marco que se veía) y se sigue la mancha de ese color
+        var rd = Math.max(4, Math.round(W * .06)), cr0 = [], cg0 = [], cb0 = [], lu = [];
+        for (y = Math.max(0, ay - rd); y < Math.min(H, ay + rd); y++) for (x = Math.max(0, ax - rd); x < Math.min(W, ax + rd); x++) { k = (y * W + x) * 4; cr0.push(px[k]); cg0.push(px[k + 1]); cb0.push(px[k + 2]); lu.push(px[k] + px[k + 1] + px[k + 2]); }
+        var ord = lu.slice().sort(function (p, q) { return p - q; }), corte = ord[Math.floor(ord.length * .6)], sr = [], sg = [], sb = [];   // lo más claro de la ventana: el papel, no su letra
+        for (i = 0; i < lu.length; i++) if (lu[i] >= corte) { sr.push(cr0[i]); sg.push(cg0[i]); sb.push(cb0[i]); }
+        function med(a) { a.sort(function (p, q) { return p - q; }); return a[a.length >> 1] || 0; }
+        var R = med(sr), G = med(sg), B = med(sb), T = Math.min(56, 26 + .07 * (R + G + B));
+        if (R + G + B < 150) return null;   // en el centro no hay papel: está oscuro
+        for (i = 0, k = 0; i < n; i++, k += 4) { var d0 = Math.sqrt((px[k] - R) * (px[k] - R) + (px[k + 1] - G) * (px[k + 1] - G) + (px[k + 2] - B) * (px[k + 2] - B)); g[i] = d0 > 255 ? 0 : 255 - d0; }
+        return saca(suave(g, null), 255 - T);
+
+        function saca(b, th) {   // de la máscara (b > th) a un cuadrilátero: la mancha que está donde se espera el papel (o la mayor), su casco y el cuadrilátero de más área
+          var i, j, k, l, x, y, lab = new Int32Array(n), pila = new Int32Array(n), ars = [0], nl = 0, bl = 0, ba = 0;
+          for (i = 0; i < n; i++) {
+            if (lab[i] || b[i] <= th) continue; nl++; var top = 0, ar = 0; pila[top++] = i; lab[i] = nl;
+            while (top) { var p = pila[--top]; ar++; x = p % W;
+              if (x && !lab[p - 1] && b[p - 1] > th) { lab[p - 1] = nl; pila[top++] = p - 1; }
+              if (x < W - 1 && !lab[p + 1] && b[p + 1] > th) { lab[p + 1] = nl; pila[top++] = p + 1; }
+              if (p >= W && !lab[p - W] && b[p - W] > th) { lab[p - W] = nl; pila[top++] = p - W; }
+              if (p < n - W && !lab[p + W] && b[p + W] > th) { lab[p + W] = nl; pila[top++] = p + W; } }
+            ars.push(ar); if (ar > ba) { ba = ar; bl = nl; }
+          }
+          var la = 0, dx, dy;
+          for (dy = -6; dy <= 6 && !la; dy += 3) for (dx = -6; dx <= 6 && !la; dx += 3) { var pa = (ay + dy) * W + ax + dx; if (pa >= 0 && pa < n && lab[pa] && ars[lab[pa]] >= n * .04) la = lab[pa]; }
+          if (la) { bl = la; ba = ars[la]; }
+          if (ba < n * .05) return null;
+          var pts = [];
+          for (y = 0; y < H; y++) { var a0 = -1, a1 = -1; for (x = 0, k = y * W; x < W; x++, k++) if (lab[k] === bl) { if (a0 < 0) a0 = x; a1 = x; } if (a0 >= 0) pts.push([a0, y], [a1 + 1, y], [a0, y + 1], [a1 + 1, y + 1]); }
+          var h = casco(pts), ah = area(h);
+          while (h.length > 18) { var mi = 0, mv = Infinity; for (i = 0; i < h.length; i++) { var v = Math.abs(cr(h[(i + h.length - 1) % h.length], h[i], h[(i + 1) % h.length])); if (v < mv) { mv = v; mi = i; } } h.splice(mi, 1); }
+          if (h.length < 4) return null;
+          var q = null, aq = 0, N = h.length;
+          for (i = 0; i < N - 3; i++) for (j = i + 1; j < N - 2; j++) for (k = j + 1; k < N - 1; k++) for (l = k + 1; l < N; l++) { var a = area([h[i], h[j], h[k], h[l]]); if (a > aq) { aq = a; q = [h[i], h[j], h[k], h[l]]; } }
+          if (!q || aq < n * .05 || aq / ah < .9 || ba / aq < .7) return null;   // no es un cuadrilátero limpio y macizo
+          var cx = 0, cy = 0; q.forEach(function (t) { cx += t[0] / 4; cy += t[1] / 4; });
+          q.sort(function (s, t) { return Math.atan2(s[1] - cy, s[0] - cx) - Math.atan2(t[1] - cy, t[0] - cx); });
+          var ini = 0; for (i = 1; i < 4; i++) if (q[i][0] + q[i][1] < q[ini][0] + q[ini][1]) ini = i; q = q.slice(ini).concat(q.slice(0, ini));
+          var lmin = Infinity; for (i = 0; i < 4; i++) lmin = Math.min(lmin, Math.hypot(q[i][0] - q[(i + 1) % 4][0], q[i][1] - q[(i + 1) % 4][1]));
+          if (lmin < Math.min(W, H) * .15) return null;
+          var borde = q.some(function (t) { return t[0] <= 1 || t[1] <= 1 || t[0] >= W - 1 || t[1] >= H - 1; });
+          return { borde: borde, p: q.map(function (t) { return [t[0] / W + (cx - t[0]) / W * .012, t[1] / H + (cy - t[1]) / H * .012]; }) };   // un pelo hacia dentro: fuera el filo de la mesa
         }
-        if (ba < n * .08) return null;
-        var pts = [];
-        for (y = 0; y < H; y++) { var a0 = -1, a1 = -1; for (x = 0, k = y * W; x < W; x++, k++) if (lab[k] === bl) { if (a0 < 0) a0 = x; a1 = x; } if (a0 >= 0) pts.push([a0, y], [a1 + 1, y], [a0, y + 1], [a1 + 1, y + 1]); }
-        var h = casco(pts), ah = area(h);
-        while (h.length > 18) { var mi = 0, mv = Infinity; for (i = 0; i < h.length; i++) { var v = Math.abs(cr(h[(i + h.length - 1) % h.length], h[i], h[(i + 1) % h.length])); if (v < mv) { mv = v; mi = i; } } h.splice(mi, 1); }
-        if (h.length < 4) return null;
-        var q = null, aq = 0, N = h.length;
-        for (i = 0; i < N - 3; i++) for (j = i + 1; j < N - 2; j++) for (k = j + 1; k < N - 1; k++) for (l = k + 1; l < N; l++) { var a = area([h[i], h[j], h[k], h[l]]); if (a > aq) { aq = a; q = [h[i], h[j], h[k], h[l]]; } }
-        if (!q || aq < n * .09 || aq / ah < .9 || ba / aq < .7) return null;   // no es un cuadrilátero limpio y macizo
-        var cx = 0, cy = 0; q.forEach(function (t) { cx += t[0] / 4; cy += t[1] / 4; });
-        q.sort(function (s, t) { return Math.atan2(s[1] - cy, s[0] - cx) - Math.atan2(t[1] - cy, t[0] - cx); });
-        var ini = 0; for (i = 1; i < 4; i++) if (q[i][0] + q[i][1] < q[ini][0] + q[ini][1]) ini = i; q = q.slice(ini).concat(q.slice(0, ini));
-        var lmin = Infinity; for (i = 0; i < 4; i++) lmin = Math.min(lmin, Math.hypot(q[i][0] - q[(i + 1) % 4][0], q[i][1] - q[(i + 1) % 4][1]));
-        if (lmin < Math.min(W, H) * .15) return null;
-        var borde = q.some(function (t) { return t[0] <= 1 || t[1] <= 1 || t[0] >= W - 1 || t[1] >= H - 1; });
-        return { borde: borde, p: q.map(function (t) { return [t[0] / W + (cx - t[0]) / W * .012, t[1] / H + (cy - t[1]) / H * .012]; }) };   // un pelo hacia dentro: fuera el filo de la mesa
       } catch (e) { return null; }
     }
     // La foto, enderezada: el cuadrilátero q (0..1) pasa a ser un rectángulo
@@ -537,7 +560,7 @@
     function enciende() {
       S.q = null; S.n = 0; S.vac = 0; S.ocupado = false; S.txt = null; $('.esc-cam polygon').setAttribute('points', ''); pista('Abriendo la cámara…'); ve('cam');
       var mio = S;
-      navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } } }).then(function (ms) {
+      navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } }).then(function (ms) {
         if (S !== mio || S.modo !== 'cam') { ms.getTracks().forEach(function (t) { t.stop(); }); return; }
         S.ms = ms; S.v.srcObject = ms; var pl = S.v.play(); if (pl && pl.catch) pl.catch(function () {});
         try { var tr = ms.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {};
@@ -558,26 +581,21 @@
       else if (!S.auto) pista('Pulsa el botón');
       else { pista(S.n >= 3 ? 'Escaneando… No te muevas' : 'No te muevas'); if (S.n >= 8) dispara(); }
     }
-    function dispara() {
-      if (S.ocupado || !S.v.videoWidth) return; S.ocupado = true; pista('Haciendo la foto…');
-      var mio = S, hecho = false, tr = S.ms && S.ms.getVideoTracks()[0], reloj;
-      function lienzo(src, w, h) { var k = Math.min(1, 3200 / Math.max(w, h)), c = d.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d', { willReadFrequently: true }).drawImage(src, 0, 0, c.width, c.height); return c; }
-      function fin(c) { if (hecho || S !== mio) return; hecho = true; clearTimeout(reloj); try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {} apaga(); toma(c); }
-      function deVideo() { if (!hecho && S === mio && S.v.videoWidth) fin(lienzo(S.v, S.v.videoWidth, S.v.videoHeight)); }
-      // foto de verdad (todos los megapíxeles), sin flash; si el teléfono no la da en 3 s, vale el fotograma del vídeo
-      try {
-        if (tr && window.ImageCapture && window.createImageBitmap) {
-          reloj = setTimeout(deVideo, 3000);
-          new ImageCapture(tr).takePhoto({ fillLightMode: 'off' }).then(function (b) { return createImageBitmap(b); }).then(function (bm) { if (bm.width * bm.height > S.v.videoWidth * S.v.videoHeight) fin(lienzo(bm, bm.width, bm.height)); else deVideo(); }).catch(deVideo);
-          return;
-        }
-      } catch (e) {}
-      deVideo();
+    function dispara() {   // 21/12 (2): la foto es el fotograma del vídeo (4K si el teléfono lo da) y el recorte es el marco que se estaba viendo: instantáneo y sin sorpresas
+      if (S.ocupado || !S.v.videoWidth) return; S.ocupado = true;
+      var w = S.v.videoWidth, h = S.v.videoHeight, k = Math.min(1, 3400 / Math.max(w, h)), c = d.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+      c.getContext('2d', { willReadFrequently: true }).drawImage(S.v, 0, 0, c.width, c.height);
+      var previo = S.q && !S.q.borde ? S.q.p : null;
+      try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
+      apaga(); toma(c, previo);
     }
-    function toma(c) {
-      S.orig = c; S.giro = 0; var q = detecta(c, c.width, c.height, Math.min(720, c.width));
+    function toma(c, previo) {
+      S.orig = c; S.giro = 0;
+      var cen = previo ? [(previo[0][0] + previo[1][0] + previo[2][0] + previo[3][0]) / 4, (previo[0][1] + previo[1][1] + previo[2][1] + previo[3][1]) / 4] : null;
+      var q = detecta(c, c.width, c.height, Math.min(720, c.width), cen), fino = q && !q.borde ? q.p : null;
+      if (previo && fino) { var mv = 0; fino.forEach(function (p, i) { mv = Math.max(mv, Math.abs(p[0] - previo[i][0]), Math.abs(p[1] - previo[i][1])); }); if (mv > .06) fino = null; }   // si la detección fina se va a otro sitio, manda el marco que vio la persona
       var vis = $('.esc-esq canvas'), kv = Math.min(1, 1400 / Math.max(c.width, c.height)); vis.width = Math.round(c.width * kv); vis.height = Math.round(c.height * kv); vis.getContext('2d').drawImage(c, 0, 0, vis.width, vis.height);
-      if (q && !q.borde) { S.quad = q.p; revela(); } else { S.quad = q ? q.p : [[.07, .07], [.93, .07], [.93, .93], [.07, .93]]; esquinas(); }
+      if (fino || previo) { S.quad = fino || previo; revela(); } else { S.quad = q ? q.p : [[.07, .07], [.93, .07], [.93, .93], [.07, .93]]; esquinas(); }
     }
     function revela() { S.base = plano(S.orig, S.quad); S.limpia = null; ve('rev'); pinta(); }
     function pinta() {
@@ -690,6 +708,13 @@
       if (j.ok && dd.id && (dd.p !== ps || dd.k !== (uni(j.clase) === 'Factura' ? 'Factura' : 'Albarán'))) mueveDoc(ob, dd);   // en Drive, a la carpeta y con el nombre definitivos
       repinta();
     });
+  }
+  function verDoc(ob, x) {   // el documento, a pantalla completa: primero la miniatura y, en cuanto llega, el original de Drive
+    if (!x) return; var v = d.createElement('div'); v.className = 'emp-visor';
+    v.innerHTML = '<button type="button" aria-label="Cerrar">✕</button><div><img alt="" src="' + src(x.s) + '"></div><p>' + esc((x.k === 'Factura' ? 'Factura' : 'Albarán') + (x.p ? ' · ' + x.p : '')) + (x.id ? ' · <span>cargando el original…</span>' : '') + '</p>';
+    v.addEventListener('click', function (e) { if (e.target === v || e.target.tagName === 'BUTTON') v.remove(); });
+    d.body.appendChild(v);
+    if (x.id) fetch(GAS + '?lee=doc&obra=' + encodeURIComponent(ob.id) + '&id=' + encodeURIComponent(x.id) + '&clave=neo-pruebas-2026').then(function (r) { return r.json(); }).then(function (j) { var sp = v.querySelector('span'); if (j.ok && /^data:image\//.test(j.datos || '')) { v.querySelector('img').src = j.datos; if (sp) sp.textContent = 'original'; } else if (sp) sp.textContent = 'copia pequeña'; }).catch(function () { var sp = v.querySelector('span'); if (sp) sp.textContent = 'copia pequeña'; });
   }
   function uni(t) { t = String(t || ''); try { t = decodeURIComponent(escape(t)); } catch (z) {} return t; }   // el script devuelve los acentos a su manera
   function mueveDoc(ob, x) {   // se ha corregido a mano el proveedor o la clase: el archivo cambia de carpeta y de nombre en Drive
@@ -853,7 +878,7 @@
     var cDoc = '<form class="emp-f emp-docf" data-docf><label class="emp-b emp-docb"><input type="file" accept="image/*" capture="environment" data-docscan>Escanear factura o albarán</label><p class="cli-nota" data-aviso hidden></p></form>' +   // 21/12: sin preguntar nada antes; de quién es y qué es se lee del propio documento
       (dcs.length ? '' : '<p class="emp-pn">Escanea y listo: la app lee de quién es, lo guarda en Drive en la carpeta de ese proveedor y apunta sus materiales.</p>') +
       '<ul class="emp-l">' + dcs.map(function (x, k) { return [x, k]; }).sort(function (a, b) { var fa = a[0].f || '', fb = b[0].f || ''; return fa === fb ? b[1] - a[1] : fa < fb ? 1 : -1; }).map(function (a) { var x = a[0], k = a[1];
-        return '<li class="emp-x"><span class="mono">' + fe('data-x="docs:' + k + ':f"', x.f, 'fecha') + '</span><span>' + (x.s ? '<img src="' + src(x.s) + '" alt="">' : '') + '<span class="emp-xc">' + txt('docs', k, 'p', x.p, 'Proveedor') + '<span class="emp-xo">' + ops('docs', k, 'k', x.k, ['Factura', 'Albarán']) + '<small class="emp-dr ' + (x.dr || '') + '">' + ({ sube: 'Leyendo y subiendo…', ok: 'En Drive ✓', no: 'No ha subido a Drive' }[x.dr] || '') + (x.dr !== 'sube' && x.nl != null ? ' · ' + (x.nl ? x.nl + (x.nl === 1 ? ' material apuntado' : ' materiales apuntados') : 'sin materiales leídos') : '') + '</small>' + (x.url ? '<a class="emp-ver" href="' + esc(x.url) + '" target="_blank" rel="noopener">Ver</a>' : '') + '</span></span></span>' + quita('docs:' + k, 'data-quita') + '</li>'; }).join('') + '</ul>';
+        return '<li class="emp-x"><span class="mono">' + fe('data-x="docs:' + k + ':f"', x.f, 'fecha') + '</span><span>' + (x.s ? '<img src="' + src(x.s) + '" alt="Ver el documento" data-docver="' + k + '">' : '') + '<span class="emp-xc">' + txt('docs', k, 'p', x.p, 'Proveedor') + '<span class="emp-xo">' + '<select class="emp-xs" data-x="docs:' + k + ':k"><option value="Factura"' + (x.k === 'Factura' ? ' selected' : '') + '>Fact</option><option value="Albarán"' + (x.k !== 'Factura' ? ' selected' : '') + '>Alb</option></select>' + '<small class="emp-dr ' + (x.dr || '') + '">' + ({ sube: 'Leyendo y subiendo…', ok: 'En Drive ✓', no: 'No ha subido a Drive' }[x.dr] || '') + (x.dr !== 'sube' && x.nl != null ? ' · ' + (x.nl ? x.nl + (x.nl === 1 ? ' material apuntado' : ' materiales apuntados') : 'sin materiales leídos') : '') + '</small>' + (x.url ? '<a class="emp-ver" href="' + esc(x.url) + '" target="_blank" rel="noopener">Ver</a>' : '') + '</span></span></span>' + quita('docs:' + k, 'data-quita') + '</li>'; }).join('') + '</ul>';
     var dz = o.diario || {}, fdd = Object.keys(dz).filter(function (f) { return dz[f].f && dz[f].f.length; }).sort().reverse(), nfo = suma(fdd, function (f) { return dz[f].f.length; });
     var cFot = '<p class="emp-dos emp-fsube"><label class="emp-b"><input type="file" accept="image/*" multiple data-fotosdia>Subir fotos de hoy</label></p>' +
       (fdd.length ? '' : '<p class="emp-pn">Aquí se guardan las fotos del día a día de la obra, ordenadas por fecha.</p>') +
@@ -872,7 +897,7 @@
       det('h', 'Dinero recibido', eur(h1 + h2), cDin) +
       det('q', 'Partidas', o.partidas.length + (o.partidas.length === 1 ? ' capítulo' : ' capítulos'), cajaSync(o) + cPar + '<form class="emp-f emp-nt emp-np" data-mas="partida"><label>Añadir partida<input name="t" placeholder="Nombre del capítulo: Demolición, Fontanería…" enterkeyhint="done"></label><button class="btn" type="submit">Añadir</button></form>') +
       det('g', 'Materiales', g ? eur(g) : o.gastos.length + (o.gastos.length === 1 ? ' apunte' : ' apuntes'), cGastos) +
-      det('d', 'Facturas y albaranes', dcs.length + (dcs.length === 1 ? ' documento' : ' documentos') + (provs.length ? ' · ' + provs.length + (provs.length === 1 ? ' proveedor' : ' proveedores') : ''), cDoc) +
+      det('d', 'Facturas y albaranes', '', cDoc) +
       det('p', 'Personal', (dtrab ? String(Math.round(jornadas / dtrab * 10) / 10).replace('.', ',') : '0') + ' p/día · ' + dtrab + (dtrab === 1 ? ' día' : ' días'), cPers) +
       det('f', 'Fotos de obra', nfo + (nfo === 1 ? ' foto' : ' fotos') + (fdd.length ? ' · ' + fdd.length + (fdd.length === 1 ? ' día' : ' días') : ''), cFot) +
       det('c', 'Lo que ve el cliente', avance(o) + ' %', cCli).replace('class="emp-d"', 'class="emp-d cli"');
@@ -1019,6 +1044,7 @@
     var o = D.obras.filter(function (x) { return x.id === abierta; })[0], li = e.target.closest('li[data-dia]');
     var cs = e.target.closest('summary [data-cnn]'); if (cs && cs.closest('details').open) { e.preventDefault(); return; }   // capítulo abierto: tocar su nombre es para corregirlo, no para plegarlo
     var fb = e.target.closest('[data-fe]'); if (fb) { calendario(fb); return; }
+    var dv = e.target.closest('[data-docver]'); if (dv && o && o.docs) { verDoc(o, o.docs[+dv.getAttribute('data-docver')]); return; }
     var ds = e.target.closest('.emp-docb');
     if (ds && ESC.hay()) {   // escáner propio: marco sobre el papel, disparo solo, recorte y limpieza
       e.preventDefault();
@@ -1123,6 +1149,14 @@
     bAtr.addEventListener('click', function (e) { if (bAtr.getAttribute('data-area-atras') === 'obras') { e.preventDefault(); abierta = null; AB = {}; lista(); window.scrollTo(0, 0); } });
     bSal.addEventListener('click', function () { try { sessionStorage.removeItem('neo-emp'); } catch (x) {} ACC.sale(); abierta = null; entra(); window.scrollTo(0, 0); });
   }
+  (function () { var st = d.createElement('style'); st.textContent =
+    '.emp-dr.sube{color:#C62828!important;font-weight:700;animation:titila 1.1s ease-in-out infinite}' +                                   // «Leyendo y subiendo…», en rojo hasta que termina
+    '[data-emp] .emp-d>summary i,[data-emp] .emp-dia>summary i{background:none;width:11px;height:11px;border:solid var(--g);border-width:0 3px 3px 0;transform:rotate(45deg);margin:-5px 4px 0 3px;transition:none}' +   // plegado: una «v»
+    '[data-emp] .emp-d[open]>summary i,[data-emp] .emp-dia[open]>summary i{border:0;transform:none;width:17px;height:3.5px;margin:0;background:var(--g);animation:titila 1.1s ease-in-out infinite}' +                 // abierto: un «−» que titila, como el del menú
+    '.emp-l li.emp-x img[data-docver]{cursor:zoom-in}' +
+    '.emp-visor{position:fixed;inset:0;z-index:99998;background:rgba(16,16,16,.95);display:flex;flex-direction:column;color:#fff}.emp-visor button{align-self:flex-end;width:52px;height:52px;margin:max(6px,env(safe-area-inset-top)) 6px 0 0;border:0;background:none;color:#fff;font-size:24px;cursor:pointer}' +
+    '.emp-visor div{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center}.emp-visor img{max-width:100%;max-height:100%;background:#fff}.emp-visor p{margin:0;padding:10px 14px max(14px,env(safe-area-inset-bottom));text-align:center;font:500 14px Sora,system-ui,sans-serif}';
+    d.head.appendChild(st); })();
   ACC.engancha();
   dentro() ? lista() : entra();
 })();
