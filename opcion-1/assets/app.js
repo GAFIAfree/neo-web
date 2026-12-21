@@ -6,7 +6,7 @@
   var d = document, SRC = (d.currentScript || {}).src || '', BASE = SRC.replace(/[^/]*$/, ''), IMG = BASE + '../../assets/img/', K = 'neo-app-4';
   var JEFE = 'Marcos';   // 21/12: no es empleado; no sale en Personal ni cuenta en las medias (en la hoja sigue como referencia)
   function sinJefe(a) { return (a || []).filter(function (n) { return n !== JEFE; }); }
-  var GENTE = ['José', 'René', 'Javi', 'David', 'Tony', 'Pablo', 'Luis', 'Andrés', 'Miguel', 'Dani'];   // 20/12: reales José, René, Javi y David; Tony es subcontrata (electricista); el resto, inventados. Oscar ya no está
+  var GENTE = ['José', 'René', 'David', 'Javi', 'Tony', 'Nombre 1', 'Nombre 2', 'Nombre 3', 'Nombre 4', 'Nombre 5'];   // 20/12: reales José, René, Javi y David; Tony es subcontrata (electricista); el resto, inventados. Oscar ya no está
   function iso(x) { x = x || new Date(); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); }
   function semilla() {
     return { obras: [
