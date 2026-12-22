@@ -334,8 +334,7 @@
   // Claves de antes de los usuarios de verdad: la de pruebas y la de obra real (sus datos no van en la web, se piden a Drive con esa clave).
   // dice(true) = comprobando; dice(false) = no coincide.
   function entraVieja(cu, clave, dice) {
-    if (USUARIOS[cu] && clave === '123') { abreSesion(cu); lista(); }
-    else if (USUARIOS[cu] && clave.length > 5) {
+    if (USUARIOS[cu] && clave.length > 5) {   // 22/12: quitada la clave de pruebas («123»); solo vale la clave propia de cada usuario o la de la obra
       dice(true);
       fetch(GAS + '?lee=obra&obra=gustavo&pin=' + encodeURIComponent(clave)).then(function (r) { return r.json(); }).then(function (j) {
         if (!j.ok) throw 0; sinPrecios(j.obra);
