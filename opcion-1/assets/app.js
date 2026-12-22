@@ -329,10 +329,19 @@
         if (oj) { e.preventDefault(); var ip = oj.parentNode.querySelector('input'), ve = ip.type === 'password'; ip.type = ve ? 'text' : 'password'; oj.querySelector('[data-raya]').style.display = ve ? 'none' : ''; oj.setAttribute('aria-label', ve ? 'Ocultar la clave' : 'Ver la clave'); oj.style.opacity = ve ? '1' : '.7'; return; }
         var b = e.target.closest('[data-acc-b]'); if (b) { e.preventDefault(); pulsa(b); } else if (e.target.closest('[data-acc-mia]')) pMia(); });
     }
-    return { activo: activo, entra: pEntra, sale: sale, engancha: engancha, falta: falta, ojos: ojos };
+    function token() {   // 22/12: el pase del usuario que ha entrado; el script de Google lo comprueba antes de leer o guardar nada. '' si no hay sesión de Firebase
+      var t = new Promise(function (ok) { setTimeout(function () { ok(''); }, 7000); });
+      var p = carga().then(function (a) { return new Promise(function (ok) {
+        function de(u) { if (!u) return ok(''); u.getIdToken().then(ok, function () { ok(''); }); }
+        if (a.currentUser) return de(a.currentUser);
+        var un = a.onAuthStateChanged(function (u) { try { un(); } catch (e) {} de(u); }); }); }).catch(function () { return ''; });
+      return Promise.race([p, t]);
+    }
+    return { activo: activo, entra: pEntra, sale: sale, engancha: engancha, falta: falta, ojos: ojos, token: token };
   })();
   // Claves de antes de los usuarios de verdad: la de pruebas y la de obra real (sus datos no van en la web, se piden a Drive con esa clave).
   // dice(true) = comprobando; dice(false) = no coincide.
+  function TK() { return ACC.token(); }
   function entraVieja(cu, clave, dice) {
     if (USUARIOS[cu] && clave.length > 5) {   // 22/12: quitada la clave de pruebas («123»); solo vale la clave propia de cada usuario o la de la obra
       dice(true);
@@ -692,7 +701,7 @@
   function subeDoc(ob, t) {   // factura o albarán ya escaneado: a la lista y a Drive. Lo leen a la vez la IA (también manuscritos) y el script, que además lo guarda en la carpeta de su proveedor (la crea si no existe)
     var dd = { f: HOY, p: '', k: 'Albarán', s: t.mini, dr: 'sube', u: 'd' + Date.now().toString(36) }; (ob.docs = ob.docs || []).unshift(dd); AB.d = true; repinta();
     var corta = window.AbortController ? new AbortController() : null, reloj = setTimeout(function () { if (corta) corta.abort(); }, 60000);
-    var sube = fetch(GAS, { method: 'POST', body: JSON.stringify({ clave: 'neo-pruebas-2026', tipo: 'docs', obra: ob.id, auto: 1, proveedor: 'Sin clasificar', clase: 'Albarán', datos: t.grande }), signal: corta ? corta.signal : undefined })
+    var sube = TK().then(function (tk) { return fetch(GAS, { method: 'POST', body: JSON.stringify({ tk: tk, clave: 'neo-pruebas-2026', tipo: 'docs', obra: ob.id, auto: 1, proveedor: 'Sin clasificar', clase: 'Albarán', datos: t.grande }), signal: corta ? corta.signal : undefined }); })
       .then(function (q) { return q.json(); }).catch(function () { return null; });
     Promise.all([sube, IA.lee(t.grande)]).then(function (r) {
       var j = r[0] || {}, ia = r[1]; clearTimeout(reloj);
@@ -726,7 +735,7 @@
     caja.addEventListener('wheel', function (e) { e.preventDefault(); Z.s = Math.max(1, Math.min(6, Z.s * (e.deltaY < 0 ? 1.15 : .87))); pon(); }, { passive: false });
     v.querySelector('button').addEventListener('click', function () { v.remove(); });
     d.body.appendChild(v);
-    if (x.id) fetch(GAS + '?lee=doc&obra=' + encodeURIComponent(ob.id) + '&id=' + encodeURIComponent(x.id) + '&clave=neo-pruebas-2026').then(function (r) { return r.json(); }).then(function (j) { var sp = v.querySelector('span'); if (j.ok && /^data:image\//.test(j.datos || '')) { im.src = j.datos; if (sp) sp.textContent = 'original · amplía con dos dedos'; } else if (sp) sp.textContent = 'copia pequeña'; }).catch(function () { var sp = v.querySelector('span'); if (sp) sp.textContent = 'copia pequeña'; });
+    if (x.id) TK().then(function (tk) { return fetch(GAS + '?lee=doc&obra=' + encodeURIComponent(ob.id) + '&id=' + encodeURIComponent(x.id) + '&clave=neo-pruebas-2026&tk=' + encodeURIComponent(tk)); }).then(function (r) { return r.json(); }).then(function (j) { var sp = v.querySelector('span'); if (j.ok && /^data:image\//.test(j.datos || '')) { im.src = j.datos; if (sp) sp.textContent = 'original · amplía con dos dedos'; } else if (sp) sp.textContent = 'copia pequeña'; }).catch(function () { var sp = v.querySelector('span'); if (sp) sp.textContent = 'copia pequeña'; });
   }
   function bonito(c) {   // nombre de material leído de un escaneo: nunca en mayúsculas; minúsculas con la primera en mayúscula, sin espacios de más
     c = String(c || '').replace(/\s+/g, ' ').replace(/^[\s.,;:*\-]+|[\s,;:*\-]+$/g, ''); if (!c) return c;
@@ -737,7 +746,7 @@
   function uni(t) { t = String(t || ''); try { t = decodeURIComponent(escape(t)); } catch (z) {} return t; }   // el script devuelve los acentos a su manera
   function mueveDoc(ob, x) {   // se ha corregido a mano el proveedor o la clase: el archivo cambia de carpeta y de nombre en Drive
     if (!x || !x.id || !x.p) return;
-    fetch(GAS, { method: 'POST', body: JSON.stringify({ clave: 'neo-pruebas-2026', tipo: 'docs', obra: ob.id, mueve: x.id, proveedor: x.p, clase: x.k }) })
+    TK().then(function (tk) { return fetch(GAS, { method: 'POST', body: JSON.stringify({ tk: tk, clave: 'neo-pruebas-2026', tipo: 'docs', obra: ob.id, mueve: x.id, proveedor: x.p, clase: x.k }) }); })
       .then(function (q) { return q.json(); }).then(function (j) { if (j.ok) { if (j.url) x.url = j.url; if (j.nombre) x.dn = j.nombre; guarda(D); } }).catch(function () {});
   }
   function tique(file, hecho) {   // una sola lectura del archivo: { mini, grande, recortado }
@@ -749,7 +758,7 @@
   }
   function aDrive(obraId, grande, g) {
     var corta = window.AbortController ? new AbortController() : null, reloj = setTimeout(function () { if (corta) corta.abort(); }, 45000);
-    fetch(GAS, { method: 'POST', body: JSON.stringify({ clave: 'neo-pruebas-2026', tipo: 'gastos', obra: obraId, datos: grande }), signal: corta ? corta.signal : undefined })
+    TK().then(function (tk) { return fetch(GAS, { method: 'POST', body: JSON.stringify({ tk: tk, clave: 'neo-pruebas-2026', tipo: 'gastos', obra: obraId, datos: grande }), signal: corta ? corta.signal : undefined }); })
       .then(function (r) { return r.json(); }).then(function (j) { clearTimeout(reloj); g.dr = j.ok ? 'ok' : 'no'; if (j.nombre) g.dn = j.nombre; if (j.id) g.id = j.id; if (j.importe) g.e = j.importe; if (j.comercio) g.c = j.comercio; repinta(); })   // el tique se lee solo: importe y comercio
       .catch(function () { clearTimeout(reloj); g.dr = 'no'; repinta(); });
   }
@@ -940,7 +949,7 @@
   // 20/12: la hoja de números es «Casa Gustavo Números» (cuenta NEO) y la lee su propio script, también de la cuenta NEO. Los tiques siguen de momento por GAS.
   var GAS_HOJA = 'https://script.google.com/macros/s/AKfycbyFaoc93znxgTEaiG9G5zVHDb7zYga9LZnqjXT3wDm_q9KAUZkBOqxoLnE75VB4B4UNFw/exec';
   function pideHoja(pon) {
-    return fetch(GAS_HOJA + '?lee=avance&clave=neo-pruebas-2026' + (pon ? '&pon=' + encodeURIComponent(pon) : '') + '&_=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.ok || !j.partidas) throw 0; return j; });
+    return TK().then(function (tk) { return fetch(GAS_HOJA + '?lee=avance&clave=neo-pruebas-2026&tk=' + encodeURIComponent(tk) + (pon ? '&pon=' + encodeURIComponent(pon) : '') + '&_=' + Date.now()); }).then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.ok || !j.partidas) throw 0; return j; });
   }
   function enlaza(o, filas) {   // pone a cada partida de la app el código de su fila: por nombre (largo o resumido) y, si se renombró, por importe
     var usado = {}, porNombre = {};
@@ -1102,7 +1111,7 @@
       if (cb.hasAttribute('data-revok')) { delete o.gastos[+cb.getAttribute('data-revok')].rev; repinta(); return; }
       if (cb.hasAttribute('data-lee')) {   // volver a leer el importe de un tique que ya está en Drive
         var gl = o.gastos[+cb.getAttribute('data-lee')]; gl.dr = 'sube'; repinta();
-        fetch(GAS + '?clave=neo-pruebas-2026&lee=' + encodeURIComponent(gl.id)).then(function (r) { return r.json(); }).then(function (j) { gl.dr = 'ok'; if (j.importe) gl.e = j.importe; if (j.comercio) gl.c = j.comercio; repinta(); }).catch(function () { gl.dr = 'ok'; repinta(); });
+        TK().then(function (tk) { return fetch(GAS + '?clave=neo-pruebas-2026&tk=' + encodeURIComponent(tk) + '&lee=' + encodeURIComponent(gl.id)); }).then(function (r) { return r.json(); }).then(function (j) { gl.dr = 'ok'; if (j.importe) gl.e = j.importe; if (j.comercio) gl.c = j.comercio; repinta(); }).catch(function () { gl.dr = 'ok'; repinta(); });
         return;
       }
     }
