@@ -1315,3 +1315,7 @@ form label.falta input::placeholder{color:#D5281F}
 .fila{isolation:isolate}
 .fila.ida,.fila:active{color:#EDE6DA;background:var(--ink)}
 .fila.ida:before,.fila:active:before{transform:none;transition:none}
+
+/* ---------- 23/12: los botones de la portada (Presupuesto contigo, Área clientes, Área empresa) van justo debajo de las fotos ---------- */
+.titular.bajo-pase{padding-top:clamp(18px,2.4vw,30px);padding-bottom:clamp(22px,3vw,40px)}
+.titular.bajo-pase .arranca{margin-top:0}
