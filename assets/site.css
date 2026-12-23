@@ -1369,3 +1369,6 @@ svg.largo>path:last-child{fill:#B4511B!important}
 
 /* ---------- 23/12 (3): la cinta vuelve a ir pegada a las fotos; los botones bajan hasta librar la franja de color ---------- */
 .titular.bajo-pase{padding-top:calc(2.62vw + clamp(16px,2.2vw,34px) + clamp(24px,3vw,40px))}
+
+/* ---------- 23/12 (4): la O del logo, quieta (antes giraba como una moneda) ---------- */
+.moneda .dona,.moneda .dona i{animation:none!important}

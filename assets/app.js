@@ -176,9 +176,12 @@
   function dentro() { try { return sessionStorage.getItem('neo-emp') === '1'; } catch (e) { return false; } }
   // PRUEBA (20/12): quién puede entrar al área de empresa (rol Dueño de NEO_PERSONAS). La clave es la inicial de pruebas; cuando el script lea la hoja, se comprobará allí.
   var USUARIOS = { 'marcos@neocontigo.es': 'Marcos', 'sara@neocontigo.es': 'Sara', 'gustavo@neocontigo.es': 'Gustavo' };
+  // 23/12: PERSONAL DE OBRA («PO»): usuario propio con la coletilla .po; solo ven su pantalla (fichar, fotos del día y materiales)
+  var OBREROS = { 'jose.po@neocontigo.es': 'José', 'rene.po@neocontigo.es': 'René', 'javi.po@neocontigo.es': 'Javi', 'david.po@neocontigo.es': 'David' };
+  function esPO() { try { return sessionStorage.getItem('neo-emp-po') === '1'; } catch (e) { return false; } }
   function quien() { try { return sessionStorage.getItem('neo-emp-u') || 'Marcos'; } catch (e) { return 'Marcos'; } }
-  function correoDe() { var n = quien(), c = 'marcos@neocontigo.es'; Object.keys(USUARIOS).forEach(function (k) { if (USUARIOS[k] === n) c = k; }); return c; }
-  function abreSesion(c) { try { sessionStorage.setItem('neo-emp', '1'); sessionStorage.setItem('neo-emp-u', USUARIOS[c] || 'Marcos'); localStorage.setItem('neo-emp-c', c); } catch (x) {} }
+  function correoDe() { var n = quien(), c = 'marcos@neocontigo.es'; Object.keys(USUARIOS).forEach(function (k) { if (USUARIOS[k] === n) c = k; }); Object.keys(OBREROS).forEach(function (k) { if (esPO() && OBREROS[k] === n) c = k; }); return c; }
+  function abreSesion(c) { try { sessionStorage.setItem('neo-emp', '1'); sessionStorage.setItem('neo-emp-u', USUARIOS[c] || OBREROS[c] || 'Marcos'); sessionStorage.setItem('neo-emp-po', OBREROS[c] ? '1' : '0'); localStorage.setItem('neo-emp-c', c); } catch (x) {} }
   function ultimo() { try { return localStorage.getItem('neo-emp-c') || 'marcos@neocontigo.es'; } catch (e) { return 'marcos@neocontigo.es'; } }
   function recupera() {   // PRUEBA: la recuperación está dibujada; todavía no se envía ningún correo
     franja('‹ Web', false);
@@ -286,7 +289,7 @@
     function dentroYa(u) {
       marca((u.providerData || []).some(function (p) { return p.providerId === 'google.com'; }));
       var c = (u.email || '').toLowerCase();
-      if (!USUARIOS[c]) { carga().then(function (a) { a.signOut(); }); pEntra('Este usuario no tiene acceso al área de empresa.'); return; }
+      if (!USUARIOS[c] && !OBREROS[c]) { carga().then(function (a) { a.signOut(); }); pEntra('Este usuario no tiene acceso al área de empresa.'); return; }
       pant = ''; abreSesion(c); lista(); window.scrollTo(0, 0);
     }
     function pasa(u) { if (!u.displayName) pClave(); else dentroYa(u); }   // primera vez (sin nombre guardado): la clave nueva es obligatoria
@@ -368,6 +371,7 @@
       '<dl><div><dt>Gastado</dt><dd>' + eur(g, 1) + '</dd></div><div><dt>Cobrado</dt><dd>' + eur(c, 1) + '</dd></div><div><dt>Por cobrar</dt><dd>' + eur(Math.max(0, (o.presupuesto || 0) - c), 1) + '</dd></div><div><dt>Hoy en obra</dt><dd>' + (hoy.length ? esc(hoy.join(', ')) : 'Nadie') + '</dd></div></dl></button>';
   }
   function lista() {
+    if (esPO() || PO.jefe) return PO.pinta();   // el personal de obra solo tiene su pantalla; los dueños la abren desde el botón «Personal de obra»
     var G = suma(D.obras, function (o) { return suma(o.gastos, function (x) { return x.e || 0; }); }), C = suma(D.obras, function (o) { return suma(o.huchas, function (x) { return x.e; }); }), P = suma(D.obras, function (o) { return o.presupuesto; });
     var hp = HOY.split('-'); franja('‹ Web', true);
     alDia();
@@ -375,6 +379,7 @@
       '<dl class="emp-tot"><div><dt>Gastado</dt><dd>' + eur(G, 1) + '</dd></div><div><dt>Cobrado</dt><dd>' + eur(C, 1) + '</dd></div><div><dt>Por cobrar</dt><dd>' + eur(P - C, 1) + '</dd></div></dl>' +
       (ACC.falta() ? '<p class="cli-nota"><b>Te falta un paso:</b> vincula tu Google y no te quedarás fuera si olvidas la clave. <button type="button" class="emp-olv" data-acc-mia>Vincular ahora</button></p>' : '') +
       '<p class="emp-tus mono">Tus obras</p><div class="emp-obras">' + D.obras.map(tarjeta).join('') + '</div>' +
+      '<p class="arranca"><button type="button" class="btn" data-po-abre>Personal de obra: fichajes, fotos y materiales</button></p>' +
       '<details class="emp-d emp-cta"><summary><span>Tu cuenta</span><b>' + esc(correoDe()) + '</b><i></i></summary><div class="emp-dc"><form class="emp-f" data-cuenta><label>Correo de recuperación<input name="rec" type="email" value="' + esc((D.rec || {})[correoDe()] || '') + '" placeholder="El general de NEO" autocomplete="email"></label>' +
       '<p class="arranca emp-entra"><button class="btn line" type="submit">Guardar</button></p><p class="cli-nota" data-aviso>Ahí te llega el enlace si olvidas la clave. Si lo dejas vacío, va al correo general de NEO.</p></form></div></details>' +
       (ACC.activo() ? '<p class="arranca"><button type="button" class="btn line" data-acc-mia>Mi acceso: clave y Google</button></p>' : '') +
@@ -1188,8 +1193,8 @@
   });
   emp.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('li[data-dia],li[data-tarea]')) { e.preventDefault(); e.target.click(); } });
   if (barra) {
-    bAtr.addEventListener('click', function (e) { if (bAtr.getAttribute('data-area-atras') === 'obras') { e.preventDefault(); abierta = null; AB = {}; lista(); window.scrollTo(0, 0); } });
-    bSal.addEventListener('click', function () { try { sessionStorage.removeItem('neo-emp'); } catch (x) {} ACC.sale(); abierta = null; entra(); window.scrollTo(0, 0); });
+    bAtr.addEventListener('click', function (e) { if (bAtr.getAttribute('data-area-atras') === 'obras') { e.preventDefault(); abierta = null; AB = {}; PO.jefe = false; lista(); window.scrollTo(0, 0); } });
+    bSal.addEventListener('click', function () { try { sessionStorage.removeItem('neo-emp'); sessionStorage.removeItem('neo-emp-po'); } catch (x) {} PO.cierra(); ACC.sale(); abierta = null; entra(); window.scrollTo(0, 0); });
   }
   (function () { var st = d.createElement('style'); st.textContent =
     '.emp-dr.sube{color:#C62828!important;font-weight:700;animation:titila 1.1s ease-in-out infinite}' +                                   // «Leyendo y subiendo…», en rojo hasta que termina
@@ -1217,6 +1222,97 @@
     D.obras.forEach(function (o) { var ds = o.docs || [], ps = ds.map(function (x) { return x.p; }); (o.gastos || []).forEach(function (g) { if (g.de == null || g.du != null || ps.indexOf(g.de) > -1) return; var m = ds.filter(function (x) { return x.f === g.f && x.p; }); if (m.length && m.every(function (x) { return x.p === m[0].p; })) { g.de = m[0].p; toca0 = true; } }); });   // 21/12: materiales que se quedaron con el nombre mal leído aunque el documento ya se corrigió
     D.obras.forEach(function (o) { (o.gastos || []).forEach(function (g) { if (g.de == null && !g.rev) return; var b = bonito(g.c); if (b && b !== g.c) { g.c = b; toca0 = true; } }); });   // 21/12: lo ya leído de escaneos, fuera mayúsculas
     if (toca0) guarda(D); })();
+
+  /* ---------- PERSONAL DE OBRA (23/12): fichar con ubicación, fotos del día y materiales. Todo se guarda en el servidor (script de Google), no en el móvil ---------- */
+  var PO = (function () {
+    var S = null, AV = '', OC = false, AP = { fi: false, fo: false, ma: false }, me = { jefe: false };
+    function llama(c, hecho) {
+      OC = true; pinta();
+      TK().then(function (tk) { c.tk = tk; c.tipo = 'po'; c.obra = 'gustavo'; return fetch(GAS, { method: 'POST', body: JSON.stringify(c) }); }).then(function (r) { return r.json(); })
+        .then(function (j) { OC = false; if (j && j.ok) { S = j; if (hecho) hecho(j); } else AV = j && j.error === 'clave' ? 'Tu sesión ha caducado: pulsa «Salir» y vuelve a entrar con tu usuario.' : 'No se ha podido guardar (' + esc((j && j.error) || 'sin respuesta') + '). Inténtalo otra vez.'; pinta(); })
+        .catch(function () { OC = false; AV = 'Sin conexión. Inténtalo otra vez cuando tengas cobertura.'; pinta(); });
+    }
+    function donde(hecho) {
+      if (!navigator.geolocation) return hecho(null);
+      navigator.geolocation.getCurrentPosition(function (p) { hecho({ lat: p.coords.latitude, lon: p.coords.longitude, prec: Math.round(p.coords.accuracy || 0) }); }, function () { hecho(null); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+    }
+    function dia(f) { var p = String(f).split('-'), D7 = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], x = new Date(+p[0], +p[1] - 1, +p[2]); return (S && f === S.hoy ? 'Hoy, ' : '') + D7[x.getDay()] + ' ' + (+p[2]) + '·' + p[1]; }
+    function porDia(filas) { var o = {}, k = []; filas.forEach(function (r) { if (!o[r[0]]) { o[r[0]] = []; k.push(r[0]); } o[r[0]].push(r); }); k.sort().reverse(); return k.map(function (f) { return [f, o[f]]; }); }
+    function est(r) { var mal = r[4] !== 'En obra'; return '<em class="' + (mal ? 'po-mal' : 'po-bien') + '">' + esc(r[4]) + (r[5] !== '' && mal && r[4] === 'Fuera de obra' ? ' · a ' + esc(r[5]) + ' m' : '') + '</em>'; }
+    function det(k, tit, dato, dentro) { return '<details class="emp-d" data-po-d="' + k + '"' + (AP[k] ? ' open' : '') + '><summary><span>' + tit + '</span><b>' + dato + '</b><i></i></summary><div class="emp-dc">' + dentro + '</div></details>'; }
+    function pinta() {
+      var jefe = me.jefe, hp = HOY.split('-');
+      franja(jefe ? '‹ Obras' : '‹ Web', true);
+      var h = '<div data-po><h2 class="xl emp-hola"><span>Hola, ' + esc(quien()) + (jefe ? '' : ' <em class="po-tag">PO</em>') + '<i class="acc">.</i></span><small>' + (+hp[2]) + '·' + hp[1] + '·' + hp[0].slice(2) + '</small></h2>';
+      if (!S) { emp.innerHTML = h + '<p class="emp-cuantas">' + (AV ? esc(AV) : 'Cargando…') + '</p>' + (AV ? '<p class="arranca"><button type="button" class="btn" data-po-b="lee">Reintentar</button></p>' : '') + '</div>'; if (!OC && !AV) llama({ accion: 'lee' }); return; }
+      h += '<p class="emp-cuantas">Personal de obra · ' + esc(S.obra.nombre) + '</p>';
+      var hoy = S.fichas.filter(function (r) { return r[0] === S.hoy; }), ult = hoy[hoy.length - 1];
+      if (!jefe) {
+        var sal = ult && ult[3] === 'Entrada';
+        h += '<div class="po-fi"><button type="button" class="btn po-gr' + (sal ? ' po-sal' : '') + '" data-po-b="ficha" data-c="' + (sal ? 'salida' : 'entrada') + '"' + (OC ? ' disabled' : '') + '>' + (OC ? 'Guardando…' : sal ? 'Fichar SALIDA' : 'Fichar ENTRADA') + '</button>' +
+          '<p class="po-est">' + (ult ? 'Último fichaje: <b>' + esc(ult[3]) + ' a las ' + esc(ult[1]) + '</b> · ' + est(ult) : 'Hoy todavía no has fichado.') + '</p>' +
+          '<p class="cli-nota">Al fichar se guardan la hora y el punto donde estás en ese momento. No se te sigue durante el día.</p></div>';
+      } else {
+        h += '<div class="po-fi"><p class="po-est">' + (S.obra.punto ? 'La obra tiene su punto fijado: se cuenta «en obra» a menos de <b>' + S.obra.radio + ' m</b>.' : '<b>La obra todavía no tiene punto fijado.</b> Fíjalo estando en la obra y los fichajes dirán si están dentro o fuera.') + '</p>' +
+          '<p class="arranca"><button type="button" class="btn line" data-po-b="geo"' + (OC ? ' disabled' : '') + '>' + (S.obra.punto ? 'Cambiar el punto: estoy en la obra' : 'Fijar aquí el punto de la obra') + '</button></p></div>';
+      }
+      if (AV) h += '<p class="po-av">' + esc(AV) + '</p>';
+      // fichajes, por días
+      var fd = porDia(S.fichas).map(function (g) { return '<p class="po-dia mono">' + esc(dia(g[0])) + '</p><ul class="po-l">' + g[1].map(function (r) { return '<li><b>' + esc(r[1]) + '</b><span>' + (jefe ? esc(r[2]) + ' · ' : '') + esc(r[3]) + '</span>' + est(r) + '</li>'; }).join('') + '</ul>'; }).join('');
+      h += det('fi', jefe ? 'Fichajes de todos' : 'Mis fichajes', hoy.length ? 'hoy ' + hoy.length : 'hoy 0', fd || '<p class="cli-nota">Todavía no hay fichajes.</p>');
+      // fotos del día
+      var ff = '<form class="emp-f po-ff" data-po-f="foto"><label class="sube"><input type="file" name="s" accept="image/*" data-po-foto><span>' + (me.foto ? 'Foto elegida ✓ (toca para cambiarla)' : 'Hacer o elegir una foto') + '</span></label><label>Comentario (opcional)<input name="n" maxlength="200" autocomplete="off" value="' + esc(me.nota || '') + '"></label><button class="btn" type="submit"' + (OC || !me.foto ? ' disabled' : '') + '>' + (OC ? 'Subiendo…' : 'Subir foto') + '</button></form>';
+      ff += porDia(S.fotos).map(function (g) { return '<p class="po-dia mono">' + esc(dia(g[0])) + ' · ' + g[1].length + (g[1].length === 1 ? ' foto' : ' fotos') + '</p><div class="po-fotos">' + g[1].map(function (r) { return '<figure>' + (r[4] ? '<img src="' + esc(r[4]) + '" alt="">' : '<i></i>') + '<figcaption><b>' + esc(r[2]) + ' · ' + esc(r[1]) + '</b>' + (r[3] ? '<span>' + esc(r[3]) + '</span>' : '') + '</figcaption></figure>'; }).join('') + '</div>'; }).join('');
+      var fh = S.fotos.filter(function (r) { return r[0] === S.hoy; }).length;
+      h += det('fo', 'Fotos de la obra', 'hoy ' + fh, ff);
+      // materiales: cuánto queda y qué se acaba
+      var ac = S.mats.filter(function (r) { return r[3]; }).length;
+      var mm = S.mats.length ? '<ul class="po-m">' + S.mats.map(function (r, i) { return '<li class="' + (r[3] ? 'po-acaba' : '') + '"><b>' + esc(r[0]) + '</b><span class="po-c"><button type="button" data-po-b="menos" data-k="' + i + '" aria-label="Uno menos">−</button><em>' + esc(String(r[1]).replace('.', ',')) + (r[2] ? ' <small>' + esc(r[2]) + '</small>' : '') + '</em><button type="button" data-po-b="mas" data-k="' + i + '" aria-label="Uno más">+</button></span>' +
+        '<button type="button" class="po-ac" data-po-b="acaba" data-k="' + i + '" aria-pressed="' + (r[3] ? 'true' : 'false') + '">' + (r[3] ? 'Se acaba: avisado' : 'Avisar: se acaba') + '</button><small class="po-q">' + esc(r[5]) + ' · ' + esc(String(r[4]).slice(5).replace('-', '·')) + (jefe ? ' <button type="button" class="po-x" data-po-b="quita" data-k="' + i + '">Quitar</button>' : '') + '</small></li>'; }).join('') + '</ul>' : '<p class="cli-nota">Todavía no hay materiales apuntados. Añade el primero.</p>';
+      mm += '<form class="emp-f po-mf" data-po-f="mat"><label>Material<input name="m" maxlength="60" autocomplete="off" placeholder="Sacas de arena" required></label><label>Cuántas hay<input name="c" inputmode="decimal" autocomplete="off" placeholder="0" required></label><label>Unidad<input name="u" maxlength="16" autocomplete="off" placeholder="sacas"></label><button class="btn" type="submit"' + (OC ? ' disabled' : '') + '>Añadir material</button></form>';
+      h += det('ma', 'Materiales', ac ? '<em class="po-mal">' + ac + (ac === 1 ? ' se acaba' : ' se acaban') + '</em>' : S.mats.length + '', mm);
+      h += '</div>' + (ACC.activo() ? '<p class="arranca"><button type="button" class="btn line" data-acc-mia>Mi acceso: clave y Google</button></p>' : '');
+      var y = window.scrollY; emp.innerHTML = h; window.scrollTo(0, y);
+    }
+    function mat(i, cambio) { var r = S.mats[i]; if (!r) return; var c = Math.max(0, (parseFloat(r[1]) || 0) + (cambio.d || 0)), ac = 'acaba' in cambio ? cambio.acaba : !!r[3]; AV = ''; llama({ accion: 'mat', nombre: r[0], cant: c, ud: r[2], acaba: ac ? 1 : 0 }); }
+    emp.addEventListener('click', function (e) {
+      if (e.target.closest('[data-po-abre]')) { e.stopPropagation(); me.jefe = true; api.jefe = true; S = null; AV = ''; pinta(); window.scrollTo(0, 0); return; }
+      if (!e.target.closest('[data-po]')) return;
+      e.stopPropagation();
+      var b = e.target.closest('[data-po-b]'); if (!b || OC) return;
+      var k = b.getAttribute('data-po-b'), i = +b.getAttribute('data-k'); AV = '';
+      if (k === 'lee') { llama({ accion: 'lee' }); }
+      else if (k === 'ficha') { var cl = b.getAttribute('data-c'); OC = true; pinta(); donde(function (p) { var c = { accion: 'ficha', clase: cl }; if (p) { c.lat = p.lat; c.lon = p.lon; c.prec = p.prec; } llama(c, function () { AV = p ? '' : 'Fichaje guardado SIN ubicación: activa la ubicación del móvil y permite que esta página la use.'; AP.fi = true; }); }); }
+      else if (k === 'geo') { OC = true; pinta(); donde(function (p) { if (!p) { OC = false; AV = 'No se ha podido leer la ubicación. Activa la ubicación del móvil y permite que esta página la use.'; pinta(); return; } llama({ accion: 'geo', lat: p.lat, lon: p.lon, prec: p.prec }, function () { AV = 'Punto de la obra guardado (precisión de ' + p.prec + ' m).'; }); }); }
+      else if (k === 'mas') mat(i, { d: 1 }); else if (k === 'menos') mat(i, { d: -1 });
+      else if (k === 'acaba') mat(i, { acaba: !S.mats[i][3] });
+      else if (k === 'quita') { if (S.mats[i]) llama({ accion: 'matquita', nombre: S.mats[i][0] }); }
+    }, true);
+    emp.addEventListener('submit', function (e) {
+      var f = e.target; if (!f.hasAttribute || !f.hasAttribute('data-po-f')) return;
+      e.preventDefault(); e.stopPropagation(); if (OC) return; AV = '';
+      if (f.getAttribute('data-po-f') === 'mat') { var n = (f.elements.m.value || '').trim(); if (!n) return; AP.ma = true; llama({ accion: 'mat', nombre: n, cant: (f.elements.c.value || '0').replace(',', '.'), ud: (f.elements.u.value || '').trim(), acaba: 0 }); return; }
+      if (!me.foto) return;
+      var file = me.foto, nota = (f.elements.n.value || '').trim(); me.nota = nota; OC = true; pinta();
+      achica(file, function (grande) { achica(file, function (mini) { llama({ accion: 'foto', datos: grande, mini: mini, nota: nota }, function () { me.foto = null; me.nota = ''; AP.fo = true; }); }, 280, .6); }, 1600, .8);
+    }, true);
+    emp.addEventListener('change', function (e) { if (!e.target.hasAttribute || !e.target.hasAttribute('data-po-foto')) return; e.stopPropagation(); me.foto = e.target.files[0] || null; var f = e.target.form; me.nota = f ? f.elements.n.value : ''; pinta(); }, true);
+    emp.addEventListener('input', function (e) { if (e.target.closest && e.target.closest('[data-po]')) e.stopPropagation(); }, true);
+    emp.addEventListener('toggle', function (e) { var t = e.target; if (t.getAttribute && t.getAttribute('data-po-d')) AP[t.getAttribute('data-po-d')] = t.open; }, true);
+    var st = d.createElement('style');
+    st.textContent = '.po-tag{font-style:normal;font:700 .42em Sora,system-ui,sans-serif;letter-spacing:.08em;vertical-align:middle;padding:.25em .55em;border:2px solid currentColor;border-radius:8px;margin-left:.2em}' +
+      '.po-fi{margin:18px 0 26px}.po-gr{display:block;width:100%;max-width:560px;justify-content:center;text-align:center;font-size:clamp(20px,5.4vw,26px)!important;font-weight:800;padding:26px 20px!important;border-radius:22px}.po-gr.po-sal{background:var(--ink);color:var(--paper)}' +
+      '.po-est{margin:14px 0 0;font-size:16px}.po-bien{font-style:normal;color:#2E7D32;font-weight:600}.po-mal{font-style:normal;color:#C62828;font-weight:700}.po-av{margin:0 0 18px;padding:12px 14px;border:1.5px solid currentColor;border-radius:12px;font-weight:600}' +
+      '.po-dia{margin:18px 0 6px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-size:12.5px}.po-l{list-style:none;margin:0;padding:0}.po-l li{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line);font-size:15.5px}.po-l li b{font-variant-numeric:tabular-nums}' +
+      '.po-ff,.po-mf{margin:6px 0 10px}.po-fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}.po-fotos figure{margin:0}.po-fotos img,.po-fotos figure>i{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--line)}.po-fotos figcaption{font-size:13px;margin-top:5px;line-height:1.3}.po-fotos figcaption b{display:block}.po-fotos figcaption span{color:var(--mute)}' +
+      '.po-m{list-style:none;margin:0 0 16px;padding:0}.po-m li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}.po-m li>b{font-size:17px}.po-m li.po-acaba>b{color:#C62828}' +
+      '.po-c{display:flex;align-items:center;gap:6px}.po-c button{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--ink);background:none;font:700 24px/1 Sora,system-ui,sans-serif;color:var(--ink);cursor:pointer}.po-c em{min-width:70px;text-align:center;font-style:normal;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}.po-c em small{font-weight:400;font-size:13px;color:var(--mute)}' +
+      '.po-ac{justify-self:start;border:1.5px solid var(--ink);background:none;border-radius:999px;padding:9px 14px;font:600 13.5px Sora,system-ui,sans-serif;color:var(--ink);cursor:pointer}.po-ac[aria-pressed=true]{background:#C62828;border-color:#C62828;color:#fff}.po-q{justify-self:end;color:var(--mute);font-size:12.5px}.po-x{border:0;background:none;text-decoration:underline;color:inherit;font:inherit;cursor:pointer;padding:0 0 0 8px}' +
+      '[data-po] button:disabled{opacity:.55}';
+    d.head.appendChild(st);
+    var api = { pinta: function () { me.jefe = !esPO() && api.jefe; pinta(); }, jefe: false, cierra: function () { S = null; AV = ''; OC = false; me = { jefe: false }; api.jefe = false; } };
+    return api;
+  })();
   ACC.engancha();
   dentro() ? lista() : entra();
 })();
