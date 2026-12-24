@@ -1260,7 +1260,8 @@
     function hh(h) { return /^\d:/.test(h) ? '0' + h : h; }
     function dia(f) { var p = String(f).split('-'), D7 = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], x = new Date(+p[0], +p[1] - 1, +p[2]); return (S && f === S.hoy ? 'Hoy, ' : '') + D7[x.getDay()] + ' ' + (+p[2]) + '·' + p[1]; }
     function porDia(filas) { var o = {}, k = []; filas.forEach(function (r) { if (!o[r[0]]) { o[r[0]] = []; k.push(r[0]); } o[r[0]].push(r); }); k.sort().reverse(); return k.map(function (f) { return [f, o[f]]; }); }
-    function est(r) { var mal = r[4] !== 'En obra'; return '<em class="' + (mal ? 'po-mal' : 'po-bien') + '">' + esc(r[4]) + (r[5] !== '' && mal && r[4] === 'Fuera de obra' ? ' · a ' + esc(r[5]) + ' m' : '') + '</em>'; }
+    function est(r) { if (r[4] === 'Obra sin punto fijado') return '<em class="po-neu">Ubicación guardada</em>';   // el fichaje está bien: solo falta que un dueño fije el punto de la obra
+      var mal = r[4] !== 'En obra'; return '<em class="' + (mal ? 'po-mal' : 'po-bien') + '">' + esc(r[4]) + (r[5] !== '' && mal && r[4] === 'Fuera de obra' ? ' · a ' + esc(r[5]) + ' m' : '') + '</em>'; }
     function det(k, tit, dato, dentro) { return '<details class="emp-d" data-po-d="' + k + '"' + (AP[k] ? ' open' : '') + '><summary><span>' + tit + '</span><b>' + dato + '</b><i></i></summary><div class="emp-dc">' + dentro + '</div></details>'; }
     function pinta() {
       var jefe = me.jefe, hp = HOY.split('-');
@@ -1324,7 +1325,7 @@
     var st = d.createElement('style');
     st.textContent = '.po-tag{font-style:normal;font:700 .42em Sora,system-ui,sans-serif;letter-spacing:.08em;vertical-align:middle;padding:.25em .55em;border:2px solid currentColor;border-radius:8px;margin-left:.2em}' +
       '.po-fi{margin:18px 0 26px}.po-gr{display:block;width:100%;max-width:560px;justify-content:center;text-align:center;font-size:clamp(20px,5.4vw,26px)!important;font-weight:800;padding:26px 20px!important;border-radius:22px}.po-gr.po-sal{background:var(--ink);color:var(--paper)}' +
-      '.po-est{margin:14px 0 0;font-size:16px}.po-bien{font-style:normal;color:#2E7D32;font-weight:600}.po-mal{font-style:normal;color:#C62828;font-weight:700}.po-av{margin:0 0 18px;padding:12px 14px;border:1.5px solid currentColor;border-radius:12px;font-weight:600}' +
+      '.po-est{margin:14px 0 0;font-size:16px}.po-bien{font-style:normal;color:#2E7D32;font-weight:600}.po-neu{font-style:normal;color:var(--mute);font-weight:600}.po-mal{font-style:normal;color:#C62828;font-weight:700}.po-av{margin:0 0 18px;padding:12px 14px;border:1.5px solid currentColor;border-radius:12px;font-weight:600}' +
       '.po-dia{margin:18px 0 6px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-size:12.5px}.po-l{list-style:none;margin:0;padding:0}.po-l li{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line);font-size:15.5px}.po-l li b{font-variant-numeric:tabular-nums}' +
       '.po-ff,.po-mf{margin:6px 0 10px}.po-fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}.po-fotos figure{margin:0}.po-fotos img,.po-fotos figure>i{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--line)}.po-fotos figcaption{font-size:13px;margin-top:5px;line-height:1.3}.po-fotos figcaption b{display:block}.po-fotos figcaption span{color:var(--mute)}' +
       '.po-m{list-style:none;margin:0 0 16px;padding:0}.po-m li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}.po-m li>b{font-size:17px}.po-m li.po-acaba>b{color:#C62828}' +
