@@ -1225,7 +1225,7 @@
 
   /* ---------- PERSONAL DE OBRA (23/12): fichar con ubicación, fotos del día y materiales. Todo se guarda en el servidor (script de Google), no en el móvil ---------- */
   var PO = (function () {
-    var S = null, AV = '', OC = false, UB = false, AP = { fi: false, fo: false, ma: false }, me = { jefe: false };
+    var S = null, AV = '', OC = false, UB = false, SU = '', AP = { fi: false, fo: false, ma: false }, me = { jefe: false };
     function llama(c, hecho) {
       OC = true; pinta();
       TK().then(function (tk) { c.tk = tk; c.tipo = 'po'; c.obra = 'gustavo'; return fetch(GAS, { method: 'POST', body: JSON.stringify(c) }); }).then(function (r) { return r.json(); })
@@ -1284,7 +1284,10 @@
       var fd = porDia(S.fichas).map(function (g) { return '<p class="po-dia mono">' + esc(dia(g[0])) + '</p><ul class="po-l">' + g[1].map(function (r) { return '<li><b>' + esc(hh(r[1])) + '</b><span>' + (jefe ? esc(r[2]) + ' · ' : '') + esc(r[3]) + '</span>' + est(r) + '</li>'; }).join('') + '</ul>'; }).join('');
       h += det('fi', jefe ? 'Fichajes de todos' : 'Mis fichajes', hoy.length ? 'hoy ' + hoy.length : 'hoy 0', fd || '<p class="cli-nota">Todavía no hay fichajes.</p>');
       // fotos del día
-      var ff = '<form class="emp-f po-ff" data-po-f="foto"><label class="sube"><input type="file" name="s" accept="image/*" data-po-foto><span>' + (me.foto ? 'Foto elegida ✓ (toca para cambiarla)' : 'Hacer o elegir una foto') + '</span></label><label>Comentario (opcional)<input name="n" maxlength="200" autocomplete="off" value="' + esc(me.nota || '') + '"></label><button class="btn" type="submit"' + (OC || !me.foto ? ' disabled' : '') + '>' + (OC ? 'Subiendo…' : 'Subir foto') + '</button></form>';
+      // dos botones y nada más: «Hacer foto» abre la cámara y «Cargar foto» la galería; al elegir, la foto se sube sola
+      var ff = '<div class="po-fb' + (OC ? ' po-off' : '') + '"><label class="btn po-bf"><input type="file" accept="image/*" capture="environment" data-po-foto>Hacer foto</label><label class="btn line po-bf"><input type="file" accept="image/*" multiple data-po-foto>Cargar foto</label></div>' +
+        (OC && SU ? '<p class="po-sub">' + esc(SU) + '</p>' : '') +
+        '<div class="emp-f po-ff"><label>Comentario (opcional, antes de la foto)<input data-po-nota maxlength="200" autocomplete="off" value="' + esc(me.nota || '') + '"></label></div>';
       ff += porDia(S.fotos).map(function (g) { return '<p class="po-dia mono">' + esc(dia(g[0])) + ' · ' + g[1].length + (g[1].length === 1 ? ' foto' : ' fotos') + '</p><div class="po-fotos">' + g[1].map(function (r) { return '<figure>' + (r[4] ? '<img src="' + esc(r[4]) + '" alt="">' : '<i></i>') + '<figcaption><b>' + esc(r[2]) + ' · ' + esc(r[1]) + '</b>' + (r[3] ? '<span>' + esc(r[3]) + '</span>' : '') + '</figcaption></figure>'; }).join('') + '</div>'; }).join('');
       var fh = S.fotos.filter(function (r) { return r[0] === S.hoy; }).length;
       h += det('fo', 'Fotos de la obra', 'hoy ' + fh, ff);
@@ -1315,19 +1318,21 @@
       var f = e.target; if (!f.hasAttribute || !f.hasAttribute('data-po-f')) return;
       e.preventDefault(); e.stopPropagation(); if (OC) return; AV = '';
       if (f.getAttribute('data-po-f') === 'mat') { var n = (f.elements.m.value || '').trim(); if (!n) return; AP.ma = true; llama({ accion: 'mat', nombre: n, cant: (f.elements.c.value || '0').replace(',', '.'), ud: (f.elements.u.value || '').trim(), acaba: 0 }); return; }
-      if (!me.foto) return;
-      var file = me.foto, nota = (f.elements.n.value || '').trim(); me.nota = nota; OC = true; pinta();
-      achica(file, function (grande) { achica(file, function (mini) { llama({ accion: 'foto', datos: grande, mini: mini, nota: nota }, function () { me.foto = null; me.nota = ''; AP.fo = true; }); }, 280, .6); }, 1600, .8);
     }, true);
-    emp.addEventListener('change', function (e) { if (!e.target.hasAttribute || !e.target.hasAttribute('data-po-foto')) return; e.stopPropagation(); me.foto = e.target.files[0] || null; var f = e.target.form; me.nota = f ? f.elements.n.value : ''; pinta(); }, true);
-    emp.addEventListener('input', function (e) { if (e.target.closest && e.target.closest('[data-po]')) e.stopPropagation(); }, true);
+    function sube(fs, i, nota) {
+      if (i >= fs.length) { me.nota = ''; SU = ''; pinta(); return; }
+      SU = fs.length > 1 ? 'Subiendo foto ' + (i + 1) + ' de ' + fs.length + '…' : 'Subiendo la foto…'; OC = true; pinta();
+      achica(fs[i], function (grande) { achica(fs[i], function (mini) { llama({ accion: 'foto', datos: grande, mini: mini, nota: nota }, function () { AP.fo = true; sube(fs, i + 1, nota); }); }, 280, .6); }, 1600, .8);
+    }
+    emp.addEventListener('change', function (e) { if (!e.target.hasAttribute || !e.target.hasAttribute('data-po-foto')) return; e.stopPropagation(); var fs = [].slice.call(e.target.files || []).slice(0, 10); if (!fs.length || OC) return; AV = ''; sube(fs, 0, (me.nota || '').trim()); }, true);
+    emp.addEventListener('input', function (e) { if (e.target.closest && e.target.closest('[data-po]')) { e.stopPropagation(); if (e.target.hasAttribute('data-po-nota')) me.nota = e.target.value; } }, true);
     emp.addEventListener('toggle', function (e) { var t = e.target; if (t.getAttribute && t.getAttribute('data-po-d')) AP[t.getAttribute('data-po-d')] = t.open; }, true);
     var st = d.createElement('style');
     st.textContent = '.po-tag{font-style:normal;font:700 .42em Sora,system-ui,sans-serif;letter-spacing:.08em;vertical-align:middle;padding:.25em .55em;border:2px solid currentColor;border-radius:8px;margin-left:.2em}' +
       '.po-fi{margin:18px 0 26px}.po-gr{display:block;width:100%;max-width:560px;justify-content:center;text-align:center;font-size:clamp(20px,5.4vw,26px)!important;font-weight:800;padding:26px 20px!important;border-radius:22px}.po-gr.po-sal{background:var(--ink);color:var(--paper)}' +
       '.po-est{margin:14px 0 0;font-size:16px}.po-bien{font-style:normal;color:#2E7D32;font-weight:600}.po-neu{font-style:normal;color:var(--mute);font-weight:600}.po-mal{font-style:normal;color:#C62828;font-weight:700}.po-av{margin:0 0 18px;padding:12px 14px;border:1.5px solid currentColor;border-radius:12px;font-weight:600}' +
       '.po-dia{margin:18px 0 6px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-size:12.5px}.po-l{list-style:none;margin:0;padding:0}.po-l li{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line);font-size:15.5px}.po-l li b{font-variant-numeric:tabular-nums}' +
-      '.po-ff,.po-mf{margin:6px 0 10px}.po-fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}.po-fotos figure{margin:0}.po-fotos img,.po-fotos figure>i{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--line)}.po-fotos figcaption{font-size:13px;margin-top:5px;line-height:1.3}.po-fotos figcaption b{display:block}.po-fotos figcaption span{color:var(--mute)}' +
+      '.po-fb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}.po-bf{position:relative;justify-content:center;text-align:center;cursor:pointer;padding-inline:10px!important}.po-bf input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.po-off{opacity:.5;pointer-events:none}.po-sub{margin:0 0 10px;font-weight:700}.po-ff,.po-mf{margin:6px 0 10px}div.po-ff label{display:block;font-size:14.5px;color:var(--mute)}div.po-ff input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px 0;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;background:none;font:500 17px Sora,system-ui,sans-serif;color:var(--ink);outline:0}.po-fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}.po-fotos figure{margin:0}.po-fotos img,.po-fotos figure>i{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--line)}.po-fotos figcaption{font-size:13px;margin-top:5px;line-height:1.3}.po-fotos figcaption b{display:block}.po-fotos figcaption span{color:var(--mute)}' +
       '.po-m{list-style:none;margin:0 0 16px;padding:0}.po-m li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}.po-m li>b{font-size:17px}.po-m li.po-acaba>b{color:#C62828}' +
       '.po-c{display:flex;align-items:center;gap:6px}.po-c button{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--ink);background:none;font:700 24px/1 Sora,system-ui,sans-serif;color:var(--ink);cursor:pointer}.po-c em{min-width:70px;text-align:center;font-style:normal;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}.po-c em small{font-weight:400;font-size:13px;color:var(--mute)}' +
       '.po-ac{justify-self:start;border:1.5px solid var(--ink);background:none;border-radius:999px;padding:9px 14px;font:600 13.5px Sora,system-ui,sans-serif;color:var(--ink);cursor:pointer}.po-ac[aria-pressed=true]{background:#C62828;border-color:#C62828;color:#fff}.po-q{justify-self:end;color:var(--mute);font-size:12.5px}.po-x{border:0;background:none;text-decoration:underline;color:inherit;font:inherit;cursor:pointer;padding:0 0 0 8px}' +
