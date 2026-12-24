@@ -1274,8 +1274,7 @@
         var sal = ult && ult[3] === 'Entrada', fin = ult && ult[3] === 'Salida';   // una entrada y una salida al día: tras la salida el botón queda apagado hasta las 00:00
         h += '<div class="po-fi"><button type="button" class="btn po-gr' + (sal ? ' po-sal' : '') + (fin ? ' po-fin' : '') + '" data-po-b="ficha" data-c="' + (sal ? 'salida' : 'entrada') + '"' + (OC || fin ? ' disabled' : '') + '>' + (fin ? 'Jornada fichada' : UB ? 'Buscando tu ubicación…' : OC ? 'Guardando…' : sal ? 'Fichar SALIDA' : 'Fichar ENTRADA') + '</button>' +
           (fin ? '<p class="po-est"><b>Mañana se activa de nuevo el botón de fichar.</b></p>' : '') +
-          '<p class="po-est">' + (ult ? 'Último fichaje: <b>' + esc(ult[3]) + ' a las ' + esc(hh(ult[1])) + '</b> · ' + est(ult) : 'Hoy todavía no has fichado.') + '</p>' +
-          '<p class="cli-nota">Al fichar se guardan la hora y el punto exacto donde estás en ese momento. Sin ubicación precisa no se puede fichar. No se te sigue durante el día.</p></div>';
+          '<p class="po-est">' + (ult ? 'Último fichaje: <b>' + esc(ult[3]) + ' a las ' + esc(hh(ult[1])) + '</b> · ' + est(ult) : 'Hoy todavía no has fichado.') + '</p></div>';
       } else {
         h += '<div class="po-fi"><p class="po-est">' + (S.obra.punto ? 'La obra tiene su punto fijado: se cuenta «en obra» a menos de <b>' + S.obra.radio + ' m</b>.' : '<b>La obra todavía no tiene punto fijado.</b> Fíjalo estando en la obra y los fichajes dirán si están dentro o fuera.') + '</p>' +
           '<p class="arranca"><button type="button" class="btn line" data-po-b="geo"' + (OC ? ' disabled' : '') + '>' + (UB ? 'Buscando tu ubicación…' : S.obra.punto ? 'Cambiar el punto: estoy en la obra' : 'Fijar aquí el punto de la obra') + '</button></p></div>';
