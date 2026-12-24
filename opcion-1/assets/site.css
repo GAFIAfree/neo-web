@@ -1334,3 +1334,10 @@ form label.falta input::placeholder{color:#D5281F}
 
 /* ---------- 23/12 (4): la O del logo, quieta (antes giraba como una moneda) ---------- */
 .moneda .dona,.moneda .dona i{animation:none!important}
+
+/* ---------- 24/12: en la portada la cinta va recta, justo debajo de las fotos y algo más despacio; los tres botones, centrados en el hueco hasta «Elige y te lo contamos» ---------- */
+.pase + .banda .cinta{transform:none;margin:0}
+.pase + .banda .cinta div{animation-duration:38s}
+.pase + .banda:after{display:none}
+.titular.bajo-pase{padding-top:clamp(40px,5vw,72px);padding-bottom:0}
+.titular.bajo-pase + .seccion{padding-top:clamp(40px,5vw,72px)}
