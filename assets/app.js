@@ -177,7 +177,7 @@
   // PRUEBA (20/12): quién puede entrar al área de empresa (rol Dueño de NEO_PERSONAS). La clave es la inicial de pruebas; cuando el script lea la hoja, se comprobará allí.
   var USUARIOS = { 'marcos@neocontigo.es': 'Marcos', 'sara@neocontigo.es': 'Sara', 'gustavo@neocontigo.es': 'Gustavo' };
   // 23/12: PERSONAL DE OBRA («PO»): usuario propio con la coletilla .po; solo ven su pantalla (fichar, fotos del día y materiales)
-  var OBREROS = { 'jose.po@neocontigo.es': 'José', 'rene.po@neocontigo.es': 'René', 'javi.po@neocontigo.es': 'Javi', 'david.po@neocontigo.es': 'David' };
+  var OBREROS = { 'jose.po@neocontigo.es': 'José', 'rene.po@neocontigo.es': 'René', 'javi.po@neocontigo.es': 'Javi', 'david.po@neocontigo.es': 'David', 'trabajador@neocontigo.es': 'Trabajador' };   // trabajador@ es el usuario de PRUEBA para enseñar la app sin tocar los reales
   function esPO() { try { return sessionStorage.getItem('neo-emp-po') === '1'; } catch (e) { return false; } }
   function quien() { try { return sessionStorage.getItem('neo-emp-u') || 'Marcos'; } catch (e) { return 'Marcos'; } }
   function correoDe() { var n = quien(), c = 'marcos@neocontigo.es'; Object.keys(USUARIOS).forEach(function (k) { if (USUARIOS[k] === n) c = k; }); Object.keys(OBREROS).forEach(function (k) { if (esPO() && OBREROS[k] === n) c = k; }); return c; }
@@ -1225,17 +1225,39 @@
 
   /* ---------- PERSONAL DE OBRA (23/12): fichar con ubicación, fotos del día y materiales. Todo se guarda en el servidor (script de Google), no en el móvil ---------- */
   var PO = (function () {
-    var S = null, AV = '', OC = false, AP = { fi: false, fo: false, ma: false }, me = { jefe: false };
+    var S = null, AV = '', OC = false, UB = false, AP = { fi: false, fo: false, ma: false }, me = { jefe: false };
     function llama(c, hecho) {
       OC = true; pinta();
       TK().then(function (tk) { c.tk = tk; c.tipo = 'po'; c.obra = 'gustavo'; return fetch(GAS, { method: 'POST', body: JSON.stringify(c) }); }).then(function (r) { return r.json(); })
         .then(function (j) { OC = false; if (j && j.ok) { S = j; if (hecho) hecho(j); } else AV = j && j.error === 'clave' ? 'Tu sesión ha caducado: pulsa «Salir» y vuelve a entrar con tu usuario.' : 'No se ha podido guardar (' + esc((j && j.error) || 'sin respuesta') + '). Inténtalo otra vez.'; pinta(); })
         .catch(function () { OC = false; AV = 'Sin conexión. Inténtalo otra vez cuando tengas cobertura.'; pinta(); });
     }
+    /* Ubicación para fichar: se escucha el GPS unos segundos y se queda la lectura más fina. Sin ubicación precisa NO se ficha.
+       El reloj no corre mientras el aviso de permiso del móvil está abierto (antes se agotaba y fichaba «sin ubicación»). */
     function donde(hecho) {
-      if (!navigator.geolocation) return hecho(null);
-      navigator.geolocation.getCurrentPosition(function (p) { hecho({ lat: p.coords.latitude, lon: p.coords.longitude, prec: Math.round(p.coords.accuracy || 0) }); }, function () { hecho(null); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+      if (!navigator.geolocation) return hecho(null, 'nada');
+      var mejor = null, fin = false, id = null, t = 0, tope = setTimeout(function () { acaba(); }, 90000);
+      function acaba(err) {
+        if (fin) return; fin = true; clearTimeout(t); clearTimeout(tope); try { navigator.geolocation.clearWatch(id); } catch (e) {}
+        if (mejor && mejor.prec <= 150) return hecho(mejor);
+        hecho(null, err || (mejor ? 'aprox' : 'nada'), mejor);
+      }
+      function reloj() { if (!t && !fin) t = setTimeout(function () { acaba(); }, 25000); }
+      id = navigator.geolocation.watchPosition(function (p) {
+        var q = { lat: p.coords.latitude, lon: p.coords.longitude, prec: Math.round(p.coords.accuracy || 0) };
+        if (!mejor || q.prec < mejor.prec) mejor = q; reloj(); if (q.prec <= 30) acaba();
+      }, function (e) { if (e && e.code === 1) acaba('denegada'); else reloj(); }, { enableHighAccuracy: true, maximumAge: 0 });
+      if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'geolocation' }).then(function (s) {
+        if (s.state === 'granted') reloj(); else if (s.state === 'denied') acaba('denegada');
+        else s.onchange = function () { if (s.state === 'granted') reloj(); else if (s.state === 'denied') acaba('denegada'); };
+      }, reloj); else reloj();
     }
+    function sinUbi(err, m) {
+      return err === 'denegada' ? 'No se ha fichado: esta página no tiene permiso de ubicación. Toca los tres puntos o el candado de arriba › Permisos › Ubicación › Permitir, y vuelve a pulsar.'
+        : err === 'aprox' ? 'No se ha fichado: la ubicación llega aproximada (±' + (m ? m.prec : '?') + ' m). En el aviso del móvil elige «Precisa», sal a cielo abierto y vuelve a pulsar.'
+        : 'No se ha fichado: no llega la ubicación. Activa la ubicación del móvil (GPS) y vuelve a pulsar.';
+    }
+    function hh(h) { return /^\d:/.test(h) ? '0' + h : h; }
     function dia(f) { var p = String(f).split('-'), D7 = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], x = new Date(+p[0], +p[1] - 1, +p[2]); return (S && f === S.hoy ? 'Hoy, ' : '') + D7[x.getDay()] + ' ' + (+p[2]) + '·' + p[1]; }
     function porDia(filas) { var o = {}, k = []; filas.forEach(function (r) { if (!o[r[0]]) { o[r[0]] = []; k.push(r[0]); } o[r[0]].push(r); }); k.sort().reverse(); return k.map(function (f) { return [f, o[f]]; }); }
     function est(r) { var mal = r[4] !== 'En obra'; return '<em class="' + (mal ? 'po-mal' : 'po-bien') + '">' + esc(r[4]) + (r[5] !== '' && mal && r[4] === 'Fuera de obra' ? ' · a ' + esc(r[5]) + ' m' : '') + '</em>'; }
@@ -1249,16 +1271,16 @@
       var hoy = S.fichas.filter(function (r) { return r[0] === S.hoy; }), ult = hoy[hoy.length - 1];
       if (!jefe) {
         var sal = ult && ult[3] === 'Entrada';
-        h += '<div class="po-fi"><button type="button" class="btn po-gr' + (sal ? ' po-sal' : '') + '" data-po-b="ficha" data-c="' + (sal ? 'salida' : 'entrada') + '"' + (OC ? ' disabled' : '') + '>' + (OC ? 'Guardando…' : sal ? 'Fichar SALIDA' : 'Fichar ENTRADA') + '</button>' +
-          '<p class="po-est">' + (ult ? 'Último fichaje: <b>' + esc(ult[3]) + ' a las ' + esc(ult[1]) + '</b> · ' + est(ult) : 'Hoy todavía no has fichado.') + '</p>' +
-          '<p class="cli-nota">Al fichar se guardan la hora y el punto donde estás en ese momento. No se te sigue durante el día.</p></div>';
+        h += '<div class="po-fi"><button type="button" class="btn po-gr' + (sal ? ' po-sal' : '') + '" data-po-b="ficha" data-c="' + (sal ? 'salida' : 'entrada') + '"' + (OC ? ' disabled' : '') + '>' + (UB ? 'Buscando tu ubicación…' : OC ? 'Guardando…' : sal ? 'Fichar SALIDA' : 'Fichar ENTRADA') + '</button>' +
+          '<p class="po-est">' + (ult ? 'Último fichaje: <b>' + esc(ult[3]) + ' a las ' + esc(hh(ult[1])) + '</b> · ' + est(ult) : 'Hoy todavía no has fichado.') + '</p>' +
+          '<p class="cli-nota">Al fichar se guardan la hora y el punto exacto donde estás en ese momento. Sin ubicación precisa no se puede fichar. No se te sigue durante el día.</p></div>';
       } else {
         h += '<div class="po-fi"><p class="po-est">' + (S.obra.punto ? 'La obra tiene su punto fijado: se cuenta «en obra» a menos de <b>' + S.obra.radio + ' m</b>.' : '<b>La obra todavía no tiene punto fijado.</b> Fíjalo estando en la obra y los fichajes dirán si están dentro o fuera.') + '</p>' +
-          '<p class="arranca"><button type="button" class="btn line" data-po-b="geo"' + (OC ? ' disabled' : '') + '>' + (S.obra.punto ? 'Cambiar el punto: estoy en la obra' : 'Fijar aquí el punto de la obra') + '</button></p></div>';
+          '<p class="arranca"><button type="button" class="btn line" data-po-b="geo"' + (OC ? ' disabled' : '') + '>' + (UB ? 'Buscando tu ubicación…' : S.obra.punto ? 'Cambiar el punto: estoy en la obra' : 'Fijar aquí el punto de la obra') + '</button></p></div>';
       }
       if (AV) h += '<p class="po-av">' + esc(AV) + '</p>';
       // fichajes, por días
-      var fd = porDia(S.fichas).map(function (g) { return '<p class="po-dia mono">' + esc(dia(g[0])) + '</p><ul class="po-l">' + g[1].map(function (r) { return '<li><b>' + esc(r[1]) + '</b><span>' + (jefe ? esc(r[2]) + ' · ' : '') + esc(r[3]) + '</span>' + est(r) + '</li>'; }).join('') + '</ul>'; }).join('');
+      var fd = porDia(S.fichas).map(function (g) { return '<p class="po-dia mono">' + esc(dia(g[0])) + '</p><ul class="po-l">' + g[1].map(function (r) { return '<li><b>' + esc(hh(r[1])) + '</b><span>' + (jefe ? esc(r[2]) + ' · ' : '') + esc(r[3]) + '</span>' + est(r) + '</li>'; }).join('') + '</ul>'; }).join('');
       h += det('fi', jefe ? 'Fichajes de todos' : 'Mis fichajes', hoy.length ? 'hoy ' + hoy.length : 'hoy 0', fd || '<p class="cli-nota">Todavía no hay fichajes.</p>');
       // fotos del día
       var ff = '<form class="emp-f po-ff" data-po-f="foto"><label class="sube"><input type="file" name="s" accept="image/*" data-po-foto><span>' + (me.foto ? 'Foto elegida ✓ (toca para cambiarla)' : 'Hacer o elegir una foto') + '</span></label><label>Comentario (opcional)<input name="n" maxlength="200" autocomplete="off" value="' + esc(me.nota || '') + '"></label><button class="btn" type="submit"' + (OC || !me.foto ? ' disabled' : '') + '>' + (OC ? 'Subiendo…' : 'Subir foto') + '</button></form>';
@@ -1282,8 +1304,8 @@
       var b = e.target.closest('[data-po-b]'); if (!b || OC) return;
       var k = b.getAttribute('data-po-b'), i = +b.getAttribute('data-k'); AV = '';
       if (k === 'lee') { llama({ accion: 'lee' }); }
-      else if (k === 'ficha') { var cl = b.getAttribute('data-c'); OC = true; pinta(); donde(function (p) { var c = { accion: 'ficha', clase: cl }; if (p) { c.lat = p.lat; c.lon = p.lon; c.prec = p.prec; } llama(c, function () { AV = p ? '' : 'Fichaje guardado SIN ubicación: activa la ubicación del móvil y permite que esta página la use.'; AP.fi = true; }); }); }
-      else if (k === 'geo') { OC = true; pinta(); donde(function (p) { if (!p) { OC = false; AV = 'No se ha podido leer la ubicación. Activa la ubicación del móvil y permite que esta página la use.'; pinta(); return; } llama({ accion: 'geo', lat: p.lat, lon: p.lon, prec: p.prec }, function () { AV = 'Punto de la obra guardado (precisión de ' + p.prec + ' m).'; }); }); }
+      else if (k === 'ficha') { var cl = b.getAttribute('data-c'); OC = true; UB = true; pinta(); donde(function (p, err, m) { UB = false; if (!p) { OC = false; AV = sinUbi(err, m); pinta(); return; } llama({ accion: 'ficha', clase: cl, lat: p.lat, lon: p.lon, prec: p.prec }, function () { AV = ''; AP.fi = true; }); }); }
+      else if (k === 'geo') { OC = true; UB = true; pinta(); donde(function (p, err, m) { UB = false; if (!p) { OC = false; AV = sinUbi(err, m).replace('No se ha fichado', 'No se ha guardado el punto').replace(/vuelve a pulsar/, 'vuelve a pulsar'); pinta(); return; } llama({ accion: 'geo', lat: p.lat, lon: p.lon, prec: p.prec }, function () { AV = 'Punto de la obra guardado (precisión de ' + p.prec + ' m).'; }); }); }
       else if (k === 'mas') mat(i, { d: 1 }); else if (k === 'menos') mat(i, { d: -1 });
       else if (k === 'acaba') mat(i, { acaba: !S.mats[i][3] });
       else if (k === 'quita') { if (S.mats[i]) llama({ accion: 'matquita', nombre: S.mats[i][0] }); }
@@ -1310,7 +1332,7 @@
       '.po-ac{justify-self:start;border:1.5px solid var(--ink);background:none;border-radius:999px;padding:9px 14px;font:600 13.5px Sora,system-ui,sans-serif;color:var(--ink);cursor:pointer}.po-ac[aria-pressed=true]{background:#C62828;border-color:#C62828;color:#fff}.po-q{justify-self:end;color:var(--mute);font-size:12.5px}.po-x{border:0;background:none;text-decoration:underline;color:inherit;font:inherit;cursor:pointer;padding:0 0 0 8px}' +
       '[data-po] button:disabled{opacity:.55}';
     d.head.appendChild(st);
-    var api = { pinta: function () { me.jefe = !esPO() && api.jefe; pinta(); }, jefe: false, cierra: function () { S = null; AV = ''; OC = false; me = { jefe: false }; api.jefe = false; } };
+    var api = { pinta: function () { me.jefe = !esPO() && api.jefe; pinta(); }, jefe: false, cierra: function () { S = null; AV = ''; OC = false; UB = false; me = { jefe: false }; api.jefe = false; } };
     return api;
   })();
   ACC.engancha();
