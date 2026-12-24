@@ -1229,7 +1229,7 @@
     function llama(c, hecho) {
       OC = true; pinta();
       TK().then(function (tk) { c.tk = tk; c.tipo = 'po'; c.obra = 'gustavo'; return fetch(GAS, { method: 'POST', body: JSON.stringify(c) }); }).then(function (r) { return r.json(); })
-        .then(function (j) { OC = false; if (j && j.ok) { S = j; if (hecho) hecho(j); } else AV = j && j.error === 'jornada' ? 'Hoy ya has fichado la entrada y la salida. Mañana podrás fichar otra vez.' : j && j.error === 'cerrado' ? 'Ese comentario ya no se puede cambiar: quedó guardado al fichar la salida. Puedes escribir otro.' : j && j.error === 'clave' ? 'Tu sesión ha caducado: pulsa «Salir» y vuelve a entrar con tu usuario.' : 'No se ha podido guardar (' + esc((j && j.error) || 'sin respuesta') + '). Inténtalo otra vez.'; pinta(); })
+        .then(function (j) { OC = false; if (j && j.ok) { S = j; if (hecho) hecho(j); } else AV = j && j.error === 'jornada' ? 'Hoy ya has fichado la entrada y la salida. Mañana se activa de nuevo el botón de fichar.' : j && j.error === 'cerrado' ? 'Ese comentario ya no se puede cambiar: quedó guardado al fichar la salida. Puedes escribir otro.' : j && j.error === 'clave' ? 'Tu sesión ha caducado: pulsa «Salir» y vuelve a entrar con tu usuario.' : 'No se ha podido guardar (' + esc((j && j.error) || 'sin respuesta') + '). Inténtalo otra vez.'; pinta(); })
         .catch(function () { OC = false; AV = 'Sin conexión. Inténtalo otra vez cuando tengas cobertura.'; pinta(); });
     }
     /* Ubicación para fichar: se escucha el GPS unos segundos y se queda la lectura más fina. Sin ubicación precisa NO se ficha.
@@ -1273,7 +1273,7 @@
       if (!jefe) {
         var sal = ult && ult[3] === 'Entrada', fin = ult && ult[3] === 'Salida';   // una entrada y una salida al día: tras la salida el botón queda apagado hasta las 00:00
         h += '<div class="po-fi"><button type="button" class="btn po-gr' + (sal ? ' po-sal' : '') + (fin ? ' po-fin' : '') + '" data-po-b="ficha" data-c="' + (sal ? 'salida' : 'entrada') + '"' + (OC || fin ? ' disabled' : '') + '>' + (fin ? 'Jornada fichada' : UB ? 'Buscando tu ubicación…' : OC ? 'Guardando…' : sal ? 'Fichar SALIDA' : 'Fichar ENTRADA') + '</button>' +
-          (fin ? '<p class="po-est"><b>Mañana, desde las 00:00, podrás fichar la entrada otra vez.</b></p>' : '') +
+          (fin ? '<p class="po-est"><b>Mañana se activa de nuevo el botón de fichar.</b></p>' : '') +
           '<p class="po-est">' + (ult ? 'Último fichaje: <b>' + esc(ult[3]) + ' a las ' + esc(hh(ult[1])) + '</b> · ' + est(ult) : 'Hoy todavía no has fichado.') + '</p>' +
           '<p class="cli-nota">Al fichar se guardan la hora y el punto exacto donde estás en ese momento. Sin ubicación precisa no se puede fichar. No se te sigue durante el día.</p></div>';
       } else {
