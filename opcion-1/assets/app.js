@@ -1229,7 +1229,7 @@
     function llama(c, hecho) {
       OC = true; pinta();
       TK().then(function (tk) { c.tk = tk; c.tipo = 'po'; c.obra = 'gustavo'; return fetch(GAS, { method: 'POST', body: JSON.stringify(c) }); }).then(function (r) { return r.json(); })
-        .then(function (j) { OC = false; if (j && j.ok) { S = j; if (hecho) hecho(j); } else AV = j && j.error === 'cerrado' ? 'Ese comentario ya no se puede cambiar: quedó guardado al fichar la salida. Puedes escribir otro.' : j && j.error === 'clave' ? 'Tu sesión ha caducado: pulsa «Salir» y vuelve a entrar con tu usuario.' : 'No se ha podido guardar (' + esc((j && j.error) || 'sin respuesta') + '). Inténtalo otra vez.'; pinta(); })
+        .then(function (j) { OC = false; if (j && j.ok) { S = j; if (hecho) hecho(j); } else AV = j && j.error === 'jornada' ? 'Hoy ya has fichado la entrada y la salida. Mañana podrás fichar otra vez.' : j && j.error === 'cerrado' ? 'Ese comentario ya no se puede cambiar: quedó guardado al fichar la salida. Puedes escribir otro.' : j && j.error === 'clave' ? 'Tu sesión ha caducado: pulsa «Salir» y vuelve a entrar con tu usuario.' : 'No se ha podido guardar (' + esc((j && j.error) || 'sin respuesta') + '). Inténtalo otra vez.'; pinta(); })
         .catch(function () { OC = false; AV = 'Sin conexión. Inténtalo otra vez cuando tengas cobertura.'; pinta(); });
     }
     /* Ubicación para fichar: se escucha el GPS unos segundos y se queda la lectura más fina. Sin ubicación precisa NO se ficha.
@@ -1271,8 +1271,9 @@
       h += '<p class="emp-cuantas">Personal de obra · ' + esc(S.obra.nombre) + '</p>';
       var hoy = S.fichas.filter(function (r) { return r[0] === S.hoy; }), ult = hoy[hoy.length - 1];
       if (!jefe) {
-        var sal = ult && ult[3] === 'Entrada';
-        h += '<div class="po-fi"><button type="button" class="btn po-gr' + (sal ? ' po-sal' : '') + '" data-po-b="ficha" data-c="' + (sal ? 'salida' : 'entrada') + '"' + (OC ? ' disabled' : '') + '>' + (UB ? 'Buscando tu ubicación…' : OC ? 'Guardando…' : sal ? 'Fichar SALIDA' : 'Fichar ENTRADA') + '</button>' +
+        var sal = ult && ult[3] === 'Entrada', fin = ult && ult[3] === 'Salida';   // una entrada y una salida al día: tras la salida el botón queda apagado hasta las 00:00
+        h += '<div class="po-fi"><button type="button" class="btn po-gr' + (sal ? ' po-sal' : '') + (fin ? ' po-fin' : '') + '" data-po-b="ficha" data-c="' + (sal ? 'salida' : 'entrada') + '"' + (OC || fin ? ' disabled' : '') + '>' + (fin ? 'Jornada fichada' : UB ? 'Buscando tu ubicación…' : OC ? 'Guardando…' : sal ? 'Fichar SALIDA' : 'Fichar ENTRADA') + '</button>' +
+          (fin ? '<p class="po-est"><b>Mañana, desde las 00:00, podrás fichar la entrada otra vez.</b></p>' : '') +
           '<p class="po-est">' + (ult ? 'Último fichaje: <b>' + esc(ult[3]) + ' a las ' + esc(hh(ult[1])) + '</b> · ' + est(ult) : 'Hoy todavía no has fichado.') + '</p>' +
           '<p class="cli-nota">Al fichar se guardan la hora y el punto exacto donde estás en ese momento. Sin ubicación precisa no se puede fichar. No se te sigue durante el día.</p></div>';
       } else {
@@ -1366,7 +1367,7 @@
       '.po-m{list-style:none;margin:0 0 16px;padding:0}.po-m li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}.po-m li>b{font-size:17px}.po-m li.po-acaba>b{color:#C62828}' +
       '.po-c{display:flex;align-items:center;gap:6px}.po-c button{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--ink);background:none;font:700 24px/1 Sora,system-ui,sans-serif;color:var(--ink);cursor:pointer}.po-c em{min-width:70px;text-align:center;font-style:normal;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}.po-c em small{font-weight:400;font-size:13px;color:var(--mute)}' +
       '.po-ac{justify-self:start;border:1.5px solid var(--ink);background:none;border-radius:999px;padding:9px 14px;font:600 13.5px Sora,system-ui,sans-serif;color:var(--ink);cursor:pointer}.po-ac[aria-pressed=true]{background:#C62828;border-color:#C62828;color:#fff}.po-q{justify-self:end;color:var(--mute);font-size:12.5px}.po-x{border:0;background:none;text-decoration:underline;color:inherit;font:inherit;cursor:pointer;padding:0 0 0 8px}' +
-      '[data-po] button:disabled{opacity:.55}';
+      '[data-po] button:disabled{opacity:.55}.po-gr.po-fin{background:none;color:var(--mute);border:2px dashed var(--mute);opacity:1!important;cursor:default}';
     d.head.appendChild(st);
     var api = { pinta: function () { me.jefe = !esPO() && api.jefe; pinta(); }, jefe: false, cierra: function () { S = null; AV = ''; OC = false; UB = false; me = { jefe: false }; api.jefe = false; } };
     return api;
