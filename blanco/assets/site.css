@@ -1477,16 +1477,19 @@ html.neo-negro .portada .logo-caja:before{display:none}
 html.neo-negro .portada .logo .forma,html.neo-negro .portada .moneda .dona{opacity:1}
 /* 26/12 (8): las cuatro filas que abren cada sección (Reformamos, Construimos, Diseñamos, Arreglamos) llevan FONDO
    de color, en taupes de oscuro a claro, con la letra en blanco y en negrita; al pasar por encima, café */
-.fila{background:#7D6B5B;color:#fff;border-top-color:rgba(255,255,255,.28)}
-.fila + .fila{background:#8A7765}
-.fila + .fila + .fila{background:#978473}
-.fila + .fila + .fila + .fila{background:#A39180}
+.fila{background:#6F5E4F;color:#fff;border-top-color:rgba(255,255,255,.28)}
+.fila + .fila{background:#7B6957}
+.fila + .fila + .fila{background:#877563}
+.fila + .fila + .fila + .fila{background:#93816F}
 .fila .v{font-weight:600;letter-spacing:-.04em}
 .fila .n,.fila:hover .n,.fila.ida .n{color:#E9E1D8}
 .fila .d{color:rgba(255,255,255,.9)}
 .fila .uve{border-color:#fff}
-.fila:before{background:#4A3728}
-.fila.ida,.fila:active{background:#4A3728;color:#fff}
+.fila:before{background:#3E2E22}
+.fila.ida,.fila:active{background:#3E2E22;color:#fff}
+/* 26/12 (9): la tira de palabras pasa derecha: ninguna se agranda ni cambia de tono al llegar al centro */
+.banda-neo a{transform:none!important;color:#4A4A47!important}
+.banda-neo a:hover{color:var(--taupe2)!important}
 /* las uves que abren cada sección: mismo tamaño, la mitad de gruesas */
 .uve{border-top-width:3px;border-right-width:3px}
 .menu .abre:not([aria-expanded=true]) .mas:before{border-width:0 2px 2px 0}
