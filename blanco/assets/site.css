@@ -1475,5 +1475,9 @@ html.neo-claro .portada .logo-caja:before{-webkit-backdrop-filter:invert(1) hue-
 html.neo-neg .portada .logo-caja:before{-webkit-backdrop-filter:invert(1);backdrop-filter:invert(1)}
 html.neo-negro .portada .logo-caja:before{display:none}
 html.neo-negro .portada .logo .forma,html.neo-negro .portada .moneda .dona{opacity:1}
+/* 26/12 (7): la tira de palabras (Reformamos, Diseñamos…) sobre TAUPE oscuro, con letra clara; la del centro, en negrita */
+.banda-neo{background:#85725F;border-color:#85725F}
+.banda-neo a{color:#DED4C9;font-weight:400}
+.banda-neo a:hover{color:#fff!important}
 /* área de empresa: el botón de guardar comentario, negro como el resto */
 .po-ok{background:var(--ink)!important}

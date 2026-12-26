@@ -749,7 +749,7 @@
         var d = Math.abs((r.left + r.right) / 2 - c) / r.width, t = 1 - (d - .18) / .5;
         t = t < 0 ? 0 : t > 1 ? 1 : t; t = t * t * (3 - 2 * t);
         if (t > 0) {
-          var gr = Math.round(133 - 111 * t); as[i].style.color = 'rgb(' + gr + ',' + gr + ',' + gr + ')';
+          as[i].style.color = 'rgb(' + Math.round(222 + 33 * t) + ',' + Math.round(212 + 43 * t) + ',' + Math.round(201 + 54 * t) + ')'; as[i].style.webkitTextStroke = (t * .055).toFixed(3) + 'em currentColor';
           as[i].style.transform = 'scale(' + (1 + .2 * t).toFixed(3) + ')'; as[i].classList.toggle('on', t > .5); ahora.push(as[i]);
         }
       }
