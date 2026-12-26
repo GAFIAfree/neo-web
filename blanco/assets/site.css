@@ -1453,5 +1453,9 @@ svg.largo>path:last-child{fill:var(--vino)!important}
 .cora-t{color:var(--vino)}
 .cora-i{fill:var(--vino)}
 .compromiso{--cora-fondo:rgba(151,132,115,.13)}
+/* 26/12 (3): «Reformas y construcción.», lo primero del titular, en negrita y en café */
+.titular h1 .gr{font-weight:600;color:#4A3728;letter-spacing:-.04em}
+/* 26/12 (4): la barra del menú (Contigo, Equipo, Menú…), con fondo beige claro; las letras, igual */
+.menu{background:color-mix(in srgb,var(--soft) 96%,transparent)}
 /* área de empresa: el botón de guardar comentario, negro como el resto */
 .po-ok{background:var(--ink)!important}
