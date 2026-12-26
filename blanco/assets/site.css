@@ -1462,15 +1462,15 @@ svg.largo>path:last-child{fill:var(--vino)!important}
 .portada .collage{animation-duration:100s}
 /* 26/12 (6): el NEO grande deja de ser negro macizo: es un FILTRO. Las letras son un cristal por el que se ven
    pasar las fotos de detrás, cambiadas; fuera de las letras siguen a todo color y nítidas.
-   Por defecto «claroscuro»: dentro de las letras se invierte la luz de la foto (lo claro pasa a oscuro y al revés)
-   conservando sus colores. Otras pruebas: ?neo=negativo (negativo puro, vira a azules), ?neo=byn (blanco y negro
-   contrastado), ?neo=cristal (esmerilado) y ?neo=negro (el negro macizo de antes). */
+   Por defecto «CRISTAL ESMERILADO» (elegido por Gustavo el 26/12): dentro de las letras la foto se ve desenfocada y
+   en blanco y negro. Otras pruebas: ?neo=claroscuro (se invierte la luz conservando colores), ?neo=negativo
+   (negativo puro), ?neo=byn (blanco y negro nítido) y ?neo=negro (el negro macizo de antes). */
 .portada .logo .forma,.portada .moneda .dona{opacity:0}
 .portada .logo-caja:before{content:"";position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;
-  -webkit-backdrop-filter:invert(1) hue-rotate(180deg) saturate(1.25);backdrop-filter:invert(1) hue-rotate(180deg) saturate(1.25);
+  -webkit-backdrop-filter:blur(.9cqw) grayscale(1) contrast(1.25);backdrop-filter:blur(.9cqw) grayscale(1) contrast(1.25);
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -2 253.4 104' preserveAspectRatio='none'%3E%3Cpath d='M0 0H26V100H0Z M0 0H30L96 100H70Z M70 0H96V100H70Z M70 0H152V22H70Z M70 39H144V61H70Z M70 78H152V100H70Z'/%3E%3Cpath fill-rule='evenodd' d='M153.4 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z M177.2 50a26.2 26.2 0 1 0 52.4 0a26.2 26.2 0 1 0 -52.4 0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -2 253.4 104' preserveAspectRatio='none'%3E%3Cpath d='M0 0H26V100H0Z M0 0H30L96 100H70Z M70 0H96V100H70Z M70 0H152V22H70Z M70 39H144V61H70Z M70 78H152V100H70Z'/%3E%3Cpath fill-rule='evenodd' d='M153.4 50a50 50 0 1 0 100 0a50 50 0 1 0 -100 0Z M177.2 50a26.2 26.2 0 1 0 52.4 0a26.2 26.2 0 1 0 -52.4 0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 html.neo-byn .portada .logo-caja:before{-webkit-backdrop-filter:grayscale(1) contrast(1.9);backdrop-filter:grayscale(1) contrast(1.9)}
-html.neo-cristal .portada .logo-caja:before{-webkit-backdrop-filter:blur(.9cqw) grayscale(1) contrast(1.25);backdrop-filter:blur(.9cqw) grayscale(1) contrast(1.25)}
+html.neo-claro .portada .logo-caja:before{-webkit-backdrop-filter:invert(1) hue-rotate(180deg) saturate(1.25);backdrop-filter:invert(1) hue-rotate(180deg) saturate(1.25)}
 html.neo-neg .portada .logo-caja:before{-webkit-backdrop-filter:invert(1);backdrop-filter:invert(1)}
 html.neo-negro .portada .logo-caja:before{display:none}
 html.neo-negro .portada .logo .forma,html.neo-negro .portada .moneda .dona{opacity:1}

@@ -954,4 +954,4 @@
   a.setAttribute('href', a.getAttribute('href').replace(/equipo\/?$/, cli ? 'clientes/' : 'empresa/'));
 })();
 
-;(function(){var m=/[?&]neo=(byn|negativo|negro|cristal)/.exec(location.search);if(m)document.documentElement.classList.add({byn:'neo-byn',negativo:'neo-neg',negro:'neo-negro',cristal:'neo-cristal'}[m[1]]);})();
+;(function(){var m=/[?&]neo=(byn|negativo|negro|claroscuro)/.exec(location.search);if(m)document.documentElement.classList.add({byn:'neo-byn',negativo:'neo-neg',negro:'neo-negro',claroscuro:'neo-claro'}[m[1]]);})();
