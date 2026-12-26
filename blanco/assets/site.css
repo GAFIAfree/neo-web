@@ -1475,9 +1475,20 @@ html.neo-claro .portada .logo-caja:before{-webkit-backdrop-filter:invert(1) hue-
 html.neo-neg .portada .logo-caja:before{-webkit-backdrop-filter:invert(1);backdrop-filter:invert(1)}
 html.neo-negro .portada .logo-caja:before{display:none}
 html.neo-negro .portada .logo .forma,html.neo-negro .portada .moneda .dona{opacity:1}
-/* 26/12 (7): la tira de palabras (Reformamos, Diseñamos…) sobre TAUPE oscuro, con letra clara; la del centro, en negrita */
-.banda-neo{background:#85725F;border-color:#85725F}
-.banda-neo a{color:#DED4C9;font-weight:400}
-.banda-neo a:hover{color:#fff!important}
+/* 26/12 (8): las cuatro filas que abren cada sección (Reformamos, Construimos, Diseñamos, Arreglamos) llevan FONDO
+   de color, en taupes de oscuro a claro, con la letra en blanco y en negrita; al pasar por encima, café */
+.fila{background:#7D6B5B;color:#fff;border-top-color:rgba(255,255,255,.28)}
+.fila + .fila{background:#8A7765}
+.fila + .fila + .fila{background:#978473}
+.fila + .fila + .fila + .fila{background:#A39180}
+.fila .v{font-weight:600;letter-spacing:-.04em}
+.fila .n,.fila:hover .n,.fila.ida .n{color:#E9E1D8}
+.fila .d{color:rgba(255,255,255,.9)}
+.fila .uve{border-color:#fff}
+.fila:before{background:#4A3728}
+.fila.ida,.fila:active{background:#4A3728;color:#fff}
+/* las uves que abren cada sección: mismo tamaño, la mitad de gruesas */
+.uve{border-top-width:3px;border-right-width:3px}
+.menu .abre:not([aria-expanded=true]) .mas:before{border-width:0 2px 2px 0}
 /* área de empresa: el botón de guardar comentario, negro como el resto */
 .po-ok{background:var(--ink)!important}
