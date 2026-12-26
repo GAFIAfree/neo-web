@@ -1493,5 +1493,25 @@ html.neo-negro .portada .logo .forma,html.neo-negro .portada .moneda .dona{opaci
 /* las uves que abren cada sección: mismo tamaño, la mitad de gruesas */
 .uve{border-top-width:3px;border-right-width:3px}
 .menu .abre:not([aria-expanded=true]) .mas:before{border-width:0 2px 2px 0}
+/* 26/12 (10): la barra del menú (logo, Contigo, Equipo, Menú) sobre GRIS oscuro, sin llegar a negro; logo, corazón y letras, en claro */
+.menu{background:color-mix(in srgb,#5B5957 97%,transparent);border-block-color:#5B5957;color:#F3EEE8}
+.menu a{border-right-color:rgba(255,255,255,.16);color:#F3EEE8}
+.menu .marca.con + a{border-left-color:rgba(255,255,255,.16)}
+.menu .marca svg path,.menu .marca.con svg:not(.largo),.menu .marca.con svg:not(.largo) path:not(.cora),.menu .marca .largo .n,.menu .marca .largo .c{fill:#F3EEE8}
+.menu .marca .cora,.menu a.marca.con:hover .cora,.menu a.marca.con[aria-current=page] .cora,.menu .marca svg.largo>path:last-child{fill:#E3D3BF!important}
+.menu .marca .largo [stroke]{stroke:#5B5957}
+.menu a:hover,.menu a[aria-current=page]{background:#3F3D3B;color:#fff}
+.menu .abre{color:#F3EEE8}
+.menu svg.largo .n,.menu svg.largo .c,.menu a svg path:not(.cora){fill:#F3EEE8}
+.menu svg.largo>path:last-child{fill:#E3D3BF!important}
+.menu a.cta,.menu .cta,.menu a.cta span{color:#fff}
+.menu.abierto a.nc .n,.menu.abierto a.nc .c,.menu a.nc svg .n,.menu a.nc svg .c{fill:#F3EEE8}
+.menu.abierto a.nc [stroke],.menu a.nc svg [stroke]{stroke:#5B5957}
+.menu.abierto a,.menu.abierto a.cta,.menu.abierto a:not(.marca):not(.eq):not(.tel):not(.atras){color:#F3EEE8;border-top-color:rgba(255,255,255,.16)}
+.menu.abierto .marca,.menu.abierto .eq,.menu.abierto .abre,.menu.abierto .atras{box-shadow:0 1px 0 rgba(255,255,255,.25)}
+.menu .abre .mas:before,.menu .abre .mas:after{background:#F3EEE8}
+.menu .abre:not([aria-expanded=true]) .mas:before{background:none;border-color:#F3EEE8}
+/* los nombres de las personas en la historia de cada proyecto (foto ampliada): beige y en negrita */
+.visor .desc-v b{color:#E3D3BF;font-weight:600}
 /* área de empresa: el botón de guardar comentario, negro como el resto */
 .po-ok{background:var(--ink)!important}
