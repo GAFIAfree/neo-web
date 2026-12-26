@@ -953,3 +953,5 @@
   a.textContent = cli ? 'Mi obra' : 'Empresa'; a.removeAttribute('aria-current'); a.classList.add('mia');
   a.setAttribute('href', a.getAttribute('href').replace(/equipo\/?$/, cli ? 'clientes/' : 'empresa/'));
 })();
+
+;(function(){var m=/[?&]neo=(byn|negativo|negro|cristal)/.exec(location.search);if(m)document.documentElement.classList.add({byn:'neo-byn',negativo:'neo-neg',negro:'neo-negro',cristal:'neo-cristal'}[m[1]]);})();
