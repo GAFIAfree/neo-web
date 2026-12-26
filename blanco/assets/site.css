@@ -1386,7 +1386,7 @@ svg.largo>path:last-child{fill:#978473!important}
    Todo lo de arriba es la hoja de la versión definitiva pasada a esta gama;
    aquí va solo lo que cambia de forma.
    ===================================================================== */
-:root{--rojo:#161616;--ink:#161616;--paper:#FFFFFF;--acc:#978473;--line:#E4E1DC;--mute:#858581;--soft:#F3EEE8;--taupe:#978473;--taupe2:#7D6B5B;--arena:#D9CEC1;--vino:#5E1B2A}
+:root{--rojo:#161616;--ink:#161616;--paper:#FFFFFF;--acc:#978473;--line:#E4E1DC;--mute:#858581;--soft:#F3EEE8;--taupe:#978473;--taupe2:#7D6B5B;--arena:#D9CEC1;--vino:#6F5E4F}   /* 26/12: el corazón, en el taupe oscuro de las filas (antes vino #5E1B2A); la variable conserva el nombre */
 body{font-weight:300;letter-spacing:.004em}
 b,strong{font-weight:500}
 .xl{font-weight:200;letter-spacing:-.045em;line-height:1}
@@ -1454,7 +1454,7 @@ svg.largo>path:last-child{fill:var(--vino)!important}
 .cora-i{fill:var(--vino)}
 .compromiso{--cora-fondo:rgba(151,132,115,.13)}
 /* 26/12 (3): «Reformas y construcción.», lo primero del titular, en negrita y en café */
-.titular h1 .gr{font-weight:600;color:#4A3728;letter-spacing:-.04em}
+.titular h1 .gr,.titular h1 .gr2,.titular h1 .cont{font-weight:600;color:#4A3728;letter-spacing:-.04em}   /* «Reformamos y construimos.», «diseñamos» y «contigo ;)»: misma negrita y mismo café */
 /* 26/12 (4): la barra del menú (Contigo, Equipo, Menú…), con fondo beige claro; las letras, igual */
 .menu{background:color-mix(in srgb,var(--soft) 96%,transparent)}
 /* 26/12 (5): el collage de detrás de NEO, sin velo (la foto tal cual) y algo más rápido (antes 136 s por vuelta) */
