@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instalar NEO Cafés</title><meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="../manifest.webmanifest?v=989235"><link rel="apple-touch-icon" href="../assets/img/app-192.png"><meta name="theme-color" content="#EDE6DA">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:#EDE6DA;color:#2B211B;font:300 17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;place-items:center;padding:28px;text-align:center}
+main{max-width:420px}
+img{width:112px;height:112px;border-radius:24px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+h1{font-weight:300;font-size:34px;letter-spacing:-.03em;margin:22px 0 6px}
+p{margin:0 0 18px}
+button,a.b{display:block;width:100%;border:0;background:#2B211B;color:#EDE6DA;font:500 18px system-ui,sans-serif;padding:20px;cursor:pointer;text-decoration:none;margin:0 0 12px}
+a.b.l{background:none;color:#2B211B;box-shadow:inset 0 0 0 1px #2B211B}
+ol{text-align:left;padding-left:22px;margin:0 0 18px}li{margin:0 0 8px}
+.ok{color:#B4511B;font-weight:500}[hidden]{display:none!important}
+</style></head><body><main>
+<img src="../assets/img/app-192.png" alt="">
+<h1>NEO Cafés</h1>
+<p id="e">Preparando la instalación…</p>
+<button id="b" hidden>Instalar NEO Cafés</button>
+<div id="m" hidden>
+<p>Este navegador no deja instalarla con un botón. Hazlo así:</p>
+<ol><li>Abre esta misma página en <b>Chrome</b> (no dentro de otra app).</li><li>Toca los <b>tres puntos</b> de arriba a la derecha.</li><li>Elige <b>«Instalar aplicación»</b> o <b>«Añadir a pantalla de inicio»</b>.</li></ol>
+<button id="c" type="button">Copiar el enlace de esta página</button>
+</div>
+<a class="b l" href="../">Abrir NEO Cafés sin instalar</a>
+</main><script>
+(function(){var e=document.getElementById('e'),b=document.getElementById('b'),m=document.getElementById('m'),c=document.getElementById('c'),ev=null,N='NEO Cafés';
+if(window.matchMedia('(display-mode: standalone)').matches){e.textContent='Ya estás dentro de '+N+' instalada.';e.className='ok';return;}
+window.addEventListener('beforeinstallprompt',function(x){x.preventDefault();ev=x;e.textContent='Se instala como una app aparte, con su propio icono.';b.hidden=false;m.hidden=true;});
+b.addEventListener('click',function(){if(!ev)return;ev.prompt();ev.userChoice.then(function(r){if(r.outcome==='accepted'){b.hidden=true;e.textContent='Instalando '+N+'… búscala por ese nombre en tu pantalla de inicio.';e.className='ok';}ev=null;});});
+window.addEventListener('appinstalled',function(){b.hidden=true;m.hidden=true;e.textContent=N+' ya está instalada. Búscala por ese nombre.';e.className='ok';});
+setTimeout(function(){if(!ev&&b.hidden&&e.className!=='ok'){e.textContent='';m.hidden=false;}},3500);
+c.addEventListener('click',function(){var u=location.href;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){c.textContent='Enlace copiado: pégalo en Chrome';},function(){prompt('Copia este enlace y pégalo en Chrome:',u);});});
+})();
+</script></body></html>
