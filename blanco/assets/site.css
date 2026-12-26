@@ -1457,5 +1457,8 @@ svg.largo>path:last-child{fill:var(--vino)!important}
 .titular h1 .gr{font-weight:600;color:#4A3728;letter-spacing:-.04em}
 /* 26/12 (4): la barra del menú (Contigo, Equipo, Menú…), con fondo beige claro; las letras, igual */
 .menu{background:color-mix(in srgb,var(--soft) 96%,transparent)}
+/* 26/12 (5): el collage de detrás de NEO, sin velo (la foto tal cual) y algo más rápido (antes 136 s por vuelta) */
+.portada .collage i:after{opacity:0!important}
+.portada .collage{animation-duration:100s}
 /* área de empresa: el botón de guardar comentario, negro como el resto */
 .po-ok{background:var(--ink)!important}
